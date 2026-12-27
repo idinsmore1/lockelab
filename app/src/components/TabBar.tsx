@@ -19,7 +19,7 @@ export interface TabBarProps {
 
 export const TabBar = memo(function TabBar({ tabs, activeTabId, onActivate, onClose, onCloseClosableTabs, onOpenSearch, rightSlot }: TabBarProps): ReactElement {
   const isCompact = useIsCompact();
-  const { variant, isLab } = usePrototype();
+  const { shellVariant: variant, isLab } = usePrototype();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const navRef = useRef<HTMLElement | null>(null);
   const tabRefs = useRef<Record<string, HTMLDivElement | null>>({});

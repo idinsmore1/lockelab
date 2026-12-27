@@ -61,7 +61,7 @@ export const MobileOmniPillDock = memo(function MobileOmniPillDock({
 }: MobileOmniPillDockProps): ReactElement {
   const pillRef = useRef<HTMLDivElement | null>(null);
   const resetTimerRef = useRef<number | null>(null);
-  const { variant, isLab } = usePrototype();
+  const { shellVariant: variant, isLab } = usePrototype();
   const gestureRef = useRef<{
     startX: number;
     startY: number;

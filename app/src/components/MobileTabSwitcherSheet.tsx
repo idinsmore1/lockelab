@@ -40,7 +40,7 @@ export function MobileTabSwitcherSheet({
 }: MobileTabSwitcherSheetProps): ReactElement | null {
   const pinnedTabs = tabs.filter((t) => isPinnedTab(t.kind));
   const researchTabs = tabs.filter((t) => !isPinnedTab(t.kind));
-  const { variant, isLab } = usePrototype();
+  const { shellVariant: variant, isLab } = usePrototype();
   const isCalcActive = activeDestinationId === "mode:calc";
   const isEditorActive = workspaceMode === "editor";
   const totalOpenCount = tabs.length + 1 + (isEditorActive ? 1 : 0);

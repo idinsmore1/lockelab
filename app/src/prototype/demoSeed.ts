@@ -34,7 +34,7 @@ export function createPrototypeDemoRuns(): PersistedRunsV1 {
     name: "Platinum Hardcore #4",
     attemptNumber: 4,
     playerGender: "male",
-    rules: ["hardcore", "level_caps", "set_mode", "no_items_in_battle", "dupes_clause"],
+    rules: ["first-encounter", "dupes-clause", "level-caps", "nicknames", "set-mode", "no-items-in-battle"],
     createdAt: "2026-12-18T14:00:00.000Z",
     partyOrder: [
       "starter",
@@ -59,6 +59,8 @@ export function createPrototypeDemoRuns(): PersistedRunsV1 {
         nature: "jolly",
         heldItem: "charcoal",
         moves: ["flame-wheel", "mach-punch", "taunt", "power-up-punch"],
+        ivs: { hp: 24, attack: 31, defense: 18, sp_atk: 22, sp_def: 14, speed: 29 },
+        evs: { hp: 12, attack: 84, defense: 4, sp_atk: 0, sp_def: 8, speed: 76 },
       },
       "sinnoh-route-201": {
         encounterId: "proto-enc-201",
@@ -74,6 +76,8 @@ export function createPrototypeDemoRuns(): PersistedRunsV1 {
         nature: "adamant",
         heldItem: "sharp-beak",
         moves: ["wing-attack", "quick-attack", "endeavor", "double-team"],
+        ivs: { hp: 19, attack: 28, defense: 15, sp_atk: 8, sp_def: 17, speed: 31 },
+        evs: { hp: 8, attack: 68, defense: 12, sp_atk: 0, sp_def: 4, speed: 64 },
       },
       "lake-verity": {
         encounterId: "proto-enc-verity",
@@ -112,7 +116,7 @@ export function createPrototypeDemoRuns(): PersistedRunsV1 {
         pokemonSlug: "bibarel",
         nickname: "Timber",
         level: 21,
-        status: "box",
+        status: "released",
         deathNote: "",
         caughtAt: "2026-12-18T15:00:00.000Z",
         ability: "simple",
@@ -132,6 +136,8 @@ export function createPrototypeDemoRuns(): PersistedRunsV1 {
         ability: "inner-focus",
         nature: "timid",
         moves: ["bite", "wing-attack", "confuse-ray", "poison-fang"],
+        ivs: { hp: 27, attack: 12, defense: 21, sp_atk: 19, sp_def: 26, speed: 31 },
+        evs: { hp: 24, attack: 0, defense: 16, sp_atk: 12, sp_def: 20, speed: 52 },
       },
       "oreburgh-mine": {
         encounterId: "proto-enc-mine",
@@ -268,6 +274,8 @@ export function createPrototypeDemoRuns(): PersistedRunsV1 {
         nature: "adamant",
         heldItem: "soft-sand",
         moves: ["dragon-rage", "dig", "sand-tomb", "slash"],
+        ivs: { hp: 22, attack: 30, defense: 25, sp_atk: 10, sp_def: 18, speed: 27 },
+        evs: { hp: 16, attack: 52, defense: 8, sp_atk: 0, sp_def: 0, speed: 40 },
       },
       "mt-coronet": {
         encounterId: "proto-enc-coronet",
@@ -319,7 +327,7 @@ export function createPrototypeDemoRuns(): PersistedRunsV1 {
     gameId: "emerald",
     name: "Emerald Hardcore #2",
     attemptNumber: 2,
-    rules: ["hardcore", "level_caps", "set_mode"],
+    rules: ["first-encounter", "dupes-clause", "level-caps", "nicknames", "set-mode", "no-items-in-battle"],
     createdAt: "2026-11-01T12:00:00.000Z",
     encounters: {},
     beatenTrainers: {},

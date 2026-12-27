@@ -9,6 +9,8 @@ import { normalizeSlug } from "../data/format";
 import { useMediaQuery } from "../hooks/useMediaQuery";
 import { useRunActions } from "../state/runStore";
 import { useIsCompact } from "../state/settingsStore";
+import { usePrototype } from "../prototype/prototypeContext";
+import { LabRunView } from "../prototype/RunViewVariants";
 import type { GameBundle, PokemonEntry } from "../types/bundle";
 import {
   BUNDLE_STARTER_LOCATION_ID, isStarterLocationId, STARTER_LOCATION_ID,
@@ -828,4 +830,24 @@ function RunViewImpl({
 }
 
 /** Memoised: re-renders only when its props change, not on every shell update. */
-export const RunView = memo(RunViewImpl);
+export const RunView = memo(function RunView(props: RunViewProps): ReactElement {
+  const { variant, isLab } = usePrototype();
+  const isCompact = useIsCompact();
+  if (isLab && variant !== "orig") {
+    return (
+      <LabRunView
+        variant={variant}
+        bundle={props.bundle}
+        dexIndex={props.dexIndex}
+        run={props.run}
+        isCompact={isCompact}
+        onOpenTab={props.onOpenTab}
+        onOpenInRoster={props.onOpenInRoster}
+        onOpenEncounterModal={props.onOpenEncounterModal}
+        onEditPokemonSet={props.onEditPokemonSet}
+        onSetPokemonStatus={props.onSetPokemonStatus}
+      />
+    );
+  }
+  return <RunViewImpl {...props} />;
+});

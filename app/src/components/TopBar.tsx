@@ -31,7 +31,7 @@ export const TopBar = memo(function TopBar({
   prepNoteOpen = false, prepNoteLineCount = 0, onTogglePrepNote,
 }: TopBarProps): ReactElement {
   const isCompact = useIsCompact();
-  const { variant, isLab } = usePrototype();
+  const { shellVariant: variant, isLab } = usePrototype();
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [pastRunsOpen, setPastRunsOpen] = useState(true);
   const [editingRunId, setEditingRunId] = useState<string | null>(null);
@@ -330,7 +330,7 @@ export const TopBar = memo(function TopBar({
         title={levelCapTitle}
         className={`inline-flex min-h-[34px] md:min-h-0 cursor-pointer items-center gap-1 rounded-md bg-[var(--ce-accent)] px-2 md:px-2.5 py-1 text-[11px] md:text-xs font-bold text-[var(--ce-accent-fg,#fff)] tabular-nums shadow-xs transition hover:bg-[var(--ce-accent-hover)] active:scale-95 disabled:cursor-default ${FOCUS_RING} ${ctrlH} md:py-0`}
       >
-        <span className="opacity-85">Cap</span>
+        <span className="opacity-85">Lv.</span>
         <span>{levelCap}</span>
       </button>
     );
@@ -355,7 +355,7 @@ export const TopBar = memo(function TopBar({
             title={levelCapTitle}
             className="inline-flex h-full min-h-[34px] md:min-h-0 cursor-pointer items-center gap-1 border-l border-[var(--ce-header-chip-border)] bg-[var(--ce-accent)] px-2 text-[11px] md:text-xs font-bold text-[var(--ce-accent-fg,#fff)] tabular-nums transition hover:bg-[var(--ce-accent-hover)]"
           >
-            <span className="opacity-85">Lv</span>
+            <span className="opacity-85">Lv.</span>
             <span>{levelCap}</span>
           </button>
         )}

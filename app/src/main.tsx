@@ -4,6 +4,7 @@ import { App } from "./App";
 import { ErrorBoundary, RootErrorFallback } from "./components/ErrorBoundary";
 import "./index.css";
 import "./prototype/shellVariants.css";
+import "./prototype/trackerVariants.css";
 
 const rootEl = document.getElementById("root");
 if (!rootEl) {

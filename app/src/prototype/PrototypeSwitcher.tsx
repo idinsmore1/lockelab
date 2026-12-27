@@ -15,13 +15,13 @@ import {
   Columns3,
   Eye,
   EyeOff,
-  Layers,
+  MapPin,
   Monitor,
   Palette,
-  Search,
-  Settings,
   Smartphone,
+  Swords,
   Tablet,
+  Users,
 } from "lucide-react";
 import { ACCENTS, THEMES, useSettingsStore, type AccentId, type ThemeId } from "../state/settingsStore";
 import { LAB_ACCENT_SWATCHES, LAB_THEME_PREVIEWS } from "./labThemeMeta";
@@ -29,7 +29,7 @@ import {
   SHELL_VARIANTS,
   usePrototype,
   type ExternalSyncMessage,
-  type PrototypeSurface,
+  type PrototypeTabView,
   type PrototypeViewportMode,
 } from "./prototypeContext";
 
@@ -113,11 +113,12 @@ export function PrototypeSwitcher(): ReactElement | null {
     variantMeta,
     isLab,
     surface,
+    protoTab,
     viewport,
     isEmbedded,
     setVariant,
     cycleVariant,
-    setSurface,
+    setProtoTab,
     setViewport,
   } = usePrototype();
   const { settings, effectiveTheme, setTheme, setAccent, setDensity } = useSettingsStore();
@@ -135,11 +136,12 @@ export function PrototypeSwitcher(): ReactElement | null {
       accent: settings.accent,
       density: settings.density,
       surface,
+      protoTab,
     };
     for (const iframe of Object.values(iframeRefs.current)) {
       iframe?.contentWindow?.postMessage(msg, window.location.origin);
     }
-  }, [variant, effectiveTheme, settings.accent, settings.density, surface, viewport, isEmbedded]);
+  }, [variant, effectiveTheme, settings.accent, settings.density, surface, protoTab, viewport, isEmbedded]);
 
   if (isEmbedded) return null;
 
@@ -147,6 +149,8 @@ export function PrototypeSwitcher(): ReactElement | null {
     const url = new URL(window.location.href);
     url.searchParams.set("proto_embed", "1");
     url.searchParams.set("variant", variant);
+    if (protoTab !== "run") url.searchParams.set("tab", protoTab);
+    else url.searchParams.delete("tab");
     if (surface !== "none") url.searchParams.set("surface", surface);
     else url.searchParams.delete("surface");
     url.searchParams.delete("vp");
@@ -158,11 +162,10 @@ export function PrototypeSwitcher(): ReactElement | null {
       ? VIEWPORT_FRAMES
       : VIEWPORT_FRAMES.filter((f) => f.id === viewport);
 
-  const surfaceButtons: Array<{ id: PrototypeSurface; label: string; icon: ReactElement }> = [
-    { id: "none", label: "Chrome", icon: <Monitor className="h-3 w-3" /> },
-    { id: "search", label: "Omnisearch", icon: <Search className="h-3 w-3" /> },
-    { id: "settings", label: "Settings", icon: <Settings className="h-3 w-3" /> },
-    { id: "deck", label: "Mobile Deck", icon: <Layers className="h-3 w-3" /> },
+  const tabButtons: Array<{ id: PrototypeTabView; label: string; icon: ReactElement }> = [
+    { id: "run", label: "Encounters", icon: <MapPin className="h-3 w-3" /> },
+    { id: "bosses", label: "Bosses", icon: <Swords className="h-3 w-3" /> },
+    { id: "roster", label: "Roster", icon: <Users className="h-3 w-3" /> },
   ];
 
   const handleSelectTheme = (id: ThemeId) => {
@@ -183,7 +186,7 @@ export function PrototypeSwitcher(): ReactElement | null {
               <div>
                 <div className="flex items-center gap-2">
                   <span className="rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-bold tracking-wider text-amber-300 uppercase">
-                    Prototype #50
+                    Prototype #51
                   </span>
                   <h2 className="text-sm font-bold text-white">{variantMeta.label}</h2>
                   <span className="rounded bg-slate-800 px-2 py-0.5 text-[11px] font-medium text-slate-300">
@@ -305,7 +308,7 @@ export function PrototypeSwitcher(): ReactElement | null {
               className="inline-flex cursor-pointer items-center gap-1.5 px-1 py-0.5 text-xs font-bold text-amber-300"
             >
               <Eye className="h-3.5 w-3.5" />
-              <span>Proto #50: {variantMeta.shortName}</span>
+              <span>Proto #51: {variantMeta.shortName}</span>
             </button>
           ) : (
             <>
@@ -349,21 +352,21 @@ export function PrototypeSwitcher(): ReactElement | null {
 
               <span className="hidden h-4 w-px bg-slate-700 sm:inline-block" />
 
-              {/* Surface quick-launch */}
+              {/* Core View quick-switch */}
               <div className="flex items-center gap-0.5 rounded-lg bg-slate-800/90 p-0.5">
-                {surfaceButtons.map((sb) => (
+                {tabButtons.map((tb) => (
                   <button
-                    key={sb.id}
+                    key={tb.id}
                     type="button"
-                    onClick={() => setSurface(sb.id)}
+                    onClick={() => setProtoTab(tb.id)}
                     className={`inline-flex cursor-pointer items-center gap-1 rounded-md px-2 py-1 text-[11px] font-semibold transition ${
-                      surface === sb.id
+                      protoTab === tb.id
                         ? "bg-indigo-500 text-white"
                         : "text-slate-300 hover:bg-slate-700 hover:text-white"
                     }`}
                   >
-                    {sb.icon}
-                    <span className="hidden sm:inline">{sb.label}</span>
+                    {tb.icon}
+                    <span className="hidden sm:inline">{tb.label}</span>
                   </button>
                 ))}
               </div>

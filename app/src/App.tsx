@@ -234,7 +234,12 @@ export function WorkspaceShell({
   const [overlay, setOverlay] = useState<WorkspaceOverlay>({ kind: "none" });
   const overlayRef = useRef(overlay);
   overlayRef.current = overlay;
-  const { surface: protoSurface } = usePrototype();
+  const { surface: protoSurface, protoTab } = usePrototype();
+  useEffect(() => {
+    const targetId = protoTab === "bosses" ? BOSSES_TAB.id : protoTab === "roster" ? "roster" : ENCOUNTERS_TAB.id;
+    setWorkspaceMode("tracker");
+    window.setTimeout(() => activateTab(targetId), 0);
+  }, [protoTab, activateTab]);
   useEffect(() => {
     if (protoSurface === "search") {
       setHasOpenedSearch(true);
@@ -460,7 +465,7 @@ export function WorkspaceShell({
     if (whatsNewCheckedRef.current) return;
     if (anyOverlayOpen || isWalkthroughOpen) return;
     whatsNewCheckedRef.current = true;
-    if (shouldAutoShowWhatsNew({ hasExistingRuns: runs.length > 0 })) {
+    if (!import.meta.env.DEV && shouldAutoShowWhatsNew({ hasExistingRuns: runs.length > 0 })) {
       setOverlay({ kind: "whatsNew" });
     }
   }, [anyOverlayOpen, isWalkthroughOpen, runs.length]);
@@ -1045,7 +1050,7 @@ export function WorkspaceShell({
   }, [handleOpenCalcForTrainer]);
 
   return (
-    <div className={`min-h-screen min-h-[100dvh] bg-slate-100 text-slate-900 flex flex-col ${isLockedTrackerWorkspace ? "h-dvh overflow-clip" : ""}`}>
+    <div className={`ce-lab-canvas min-h-screen min-h-[100dvh] bg-slate-100 text-slate-900 flex flex-col ${isLockedTrackerWorkspace ? "h-dvh overflow-clip" : ""}`}>
       <div className={`ce-chrome-top z-30 bg-[var(--ce-header-bg)] ${isLockedTrackerWorkspace ? "relative shrink-0 md:sticky md:top-0" : "fixed inset-x-0 top-0 md:sticky md:inset-x-auto"}`}>
         <TopBar
           activeRun={activeRun} runs={runs} gameName={bundle.meta.name} badgesEarned={badgesEarned} totalBadges={totalBadges}
@@ -1137,6 +1142,7 @@ export function WorkspaceShell({
                 <>
                   <RunWorkspaceHeader
                     tabKind={activeTab.kind}
+                    bundle={bundle}
                     dexIndex={dexIndex}
                     run={activeRun}
                     badgesEarned={badgesEarned}

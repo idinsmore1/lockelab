@@ -31,7 +31,7 @@ export function OmnisearchModal({
   const backdropRef = useRef<HTMLDivElement | null>(null);
   const panelRef = useRef<HTMLDivElement | null>(null);
   const resultsScrollRef = useRef<HTMLDivElement | null>(null);
-  const { variant, isLab } = usePrototype();
+  const { shellVariant: variant, isLab } = usePrototype();
 
   const {
     query,

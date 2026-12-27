@@ -996,7 +996,11 @@ export function RunProvider({ children }: RunProviderProps): ReactNode {
   const [storeState, dispatch] = useReducer(runStoreReducer, undefined, () => {
     const initialRaw = readWithLegacyMigration(RUNS_STORAGE_KEY, LEGACY_RUNS_STORAGE_KEY);
     const persisted = parsePersistedRunsRaw(initialRaw);
-    if (persisted.runs.length === 0 && !persisted.recovered && !persisted.recoveryFailed) {
+    const hasAnyEncounters = persisted.runs.some((r) => Object.keys(r.encounters).length > 0);
+    const hasStaleProtoRules = persisted.runs.some(
+      (r) => r.id === "proto-platinum-run-4" && r.rules.includes("level_caps"),
+    );
+    if ((persisted.runs.length === 0 || !hasAnyEncounters || hasStaleProtoRules) && !persisted.recovered && !persisted.recoveryFailed) {
       // THROWAWAY PROTOTYPE: pre-populate in-memory Platinum run so views render real data immediately
       const demo = createPrototypeDemoRuns();
       lastKnownDiskRawRef.current = initialRaw;

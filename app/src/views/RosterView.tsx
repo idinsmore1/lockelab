@@ -8,6 +8,8 @@ import { TypeBadge } from "../components/TypeBadge";
 import { Card, FOCUS_RING, SearchFilterBar } from "../components/ui";
 import { getLockedFieldsList, sortPartyByOrder } from "../state/runStore";
 import { useIsCompact } from "../state/settingsStore";
+import { usePrototype } from "../prototype/prototypeContext";
+import { LabRosterView } from "../prototype/RosterViewVariants";
 import type { GameBundle } from "../types/bundle";
 import type { PokemonStatus, RunState, TabKind } from "../types/run";
 
@@ -54,7 +56,7 @@ function QuickStatusButton({ label, disabled = false, tone, icon, onClick }: {
   );
 }
 
-export const RosterView = memo(function RosterView({
+function OriginalRosterView({
   bundle, run, selectedLocationId, onSelectLocationId, inspectorOpenRequest = null, onConsumeInspectorRequest,
   onOpenTab, onSetPokemonStatus,
   onSwapPartyMember, onReorderParty, onEvolvePokemon, onEditPokemonSet, onOpenEncounterModal,
@@ -397,4 +399,25 @@ export const RosterView = memo(function RosterView({
     )}
     </>
   );
+}
+
+export const RosterView = memo(function RosterView(props: RosterViewProps): ReactElement {
+  const { variant, isLab } = usePrototype();
+  if (isLab && variant !== "orig") {
+    return (
+      <LabRosterView
+        variant={variant}
+        bundle={props.bundle}
+        run={props.run}
+        selectedLocationId={props.selectedLocationId}
+        onSelectLocationId={props.onSelectLocationId}
+        onOpenTab={props.onOpenTab}
+        onSetPokemonStatus={props.onSetPokemonStatus}
+        onEditPokemonSet={props.onEditPokemonSet}
+        onOpenEncounterModal={props.onOpenEncounterModal}
+        onOpenCalc={props.onOpenCalc}
+      />
+    );
+  }
+  return <OriginalRosterView {...props} />;
 });

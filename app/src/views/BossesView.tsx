@@ -20,6 +20,8 @@ import {
 import { titleCaseSlug } from "../data/format";
 import { extractBadgeName, getGymBadgeIconUrl } from "../data/sprites";
 import { useSettingsStore } from "../state/settingsStore";
+import { usePrototype } from "../prototype/prototypeContext";
+import { LabBossesView } from "../prototype/BossesViewVariants";
 import type { GameBundle, TrainerEntry } from "../types/bundle";
 import type { RunState, TabKind } from "../types/run";
 import { PartyPokemonCard } from "./TrainerView";
@@ -738,4 +740,21 @@ function BossInspectorPane({
   );
 }
 
-export const BossesView = memo(BossesViewImpl);
+export const BossesView = memo(function BossesView(props: BossesViewProps): ReactElement {
+  const { variant, isLab } = usePrototype();
+  if (isLab && variant !== "orig") {
+    return (
+      <LabBossesView
+        variant={variant}
+        bundle={props.bundle}
+        dexIndex={props.dexIndex}
+        run={props.run}
+        onOpenTab={props.onOpenTab}
+        onToggleTrainerBeaten={props.onToggleTrainerBeaten}
+        onOpenCalcForTrainer={props.onOpenCalcForTrainer}
+        onWipedHere={props.onWipedHere}
+      />
+    );
+  }
+  return <BossesViewImpl {...props} />;
+});

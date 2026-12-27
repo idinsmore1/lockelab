@@ -1,0 +1,377 @@
+/* ============================================================================
+   THROWAWAY PROTOTYPE — Wayfinder #51 Run Tracker, Bosses & Roster Primitives
+   Scoped strictly to html[data-ui-style="lab"] so Original stays 100% untouched.
+   Built on the 4-plane elevation hierarchy (#47) and 12-theme / 6-accent tokens (#48).
+   ============================================================================ */
+
+/* Semantic Nuzlocke status tokens (mode-aware, contrast-verified across all 12 themes) */
+html[data-ui-style="lab"] {
+  --lab-caught-bg: #ecfdf5;
+  --lab-caught-fg: #065f46;
+  --lab-caught-border: #a7f3d0;
+  --lab-caught-bar: #10b981;
+
+  --lab-dead-bg: #fff1f2;
+  --lab-dead-fg: #be123c;
+  --lab-dead-border: #fecdd3;
+  --lab-dead-bar: #e11d48;
+
+  --lab-missed-bg: #fffbeb;
+  --lab-missed-fg: #92400e;
+  --lab-missed-border: #fde68a;
+  --lab-missed-bar: #d97706;
+
+  --lab-open-bg: var(--ce-well);
+  --lab-open-fg: var(--ce-text-muted);
+  --lab-open-border: var(--ce-border);
+
+  /* Color-coded Boss Role Markers (soft tonal outlined chips — distinct from solid TypeBadges) */
+  --lab-role-leader-bg: #ecfdf5;
+  --lab-role-leader-fg: #047857;
+  --lab-role-leader-border: #a7f3d0;
+
+  --lab-role-rival-bg: #f0f9ff;
+  --lab-role-rival-fg: #0369a1;
+  --lab-role-rival-border: #bae6fd;
+
+  --lab-role-evil-bg: #fff1f2;
+  --lab-role-evil-fg: #be123c;
+  --lab-role-evil-border: #fecdd3;
+
+  --lab-role-e4-bg: #f5f3ff;
+  --lab-role-e4-fg: #6d28d9;
+  --lab-role-e4-border: #ddd6fe;
+
+  --lab-role-champion-bg: #fffbeb;
+  --lab-role-champion-fg: #b45309;
+  --lab-role-champion-border: #fde68a;
+
+  --lab-role-story-bg: var(--ce-surface-2);
+  --lab-role-story-fg: var(--ce-text-muted);
+  --lab-role-story-border: var(--ce-border);
+
+  --lab-row-hover: color-mix(in srgb, var(--ce-well) 55%, var(--ce-surface));
+  --lab-row-selected: var(--ce-accent-soft);
+  --lab-divider: color-mix(in srgb, var(--ce-border) 68%, transparent);
+}
+
+html[data-ui-style="lab"][data-theme-mode="dark"] {
+  --lab-caught-bg: rgba(16, 185, 129, 0.16);
+  --lab-caught-fg: #6ee7b7;
+  --lab-caught-border: rgba(52, 211, 153, 0.35);
+  --lab-caught-bar: #34d399;
+
+  --lab-dead-bg: rgba(244, 63, 94, 0.16);
+  --lab-dead-fg: #fda4af;
+  --lab-dead-border: rgba(251, 113, 133, 0.35);
+  --lab-dead-bar: #fb7185;
+
+  --lab-missed-bg: rgba(245, 158, 11, 0.16);
+  --lab-missed-fg: #fcd34d;
+  --lab-missed-border: rgba(251, 191, 36, 0.35);
+  --lab-missed-bar: #fbbf24;
+
+  --lab-role-leader-bg: rgba(16, 185, 129, 0.14);
+  --lab-role-leader-fg: #6ee7b7;
+  --lab-role-leader-border: rgba(52, 211, 153, 0.32);
+
+  --lab-role-rival-bg: rgba(14, 165, 233, 0.15);
+  --lab-role-rival-fg: #7dd3fc;
+  --lab-role-rival-border: rgba(56, 189, 248, 0.34);
+
+  --lab-role-evil-bg: rgba(244, 63, 94, 0.15);
+  --lab-role-evil-fg: #fda4af;
+  --lab-role-evil-border: rgba(251, 113, 133, 0.34);
+
+  --lab-role-e4-bg: rgba(139, 92, 246, 0.16);
+  --lab-role-e4-fg: #c4b5fd;
+  --lab-role-e4-border: rgba(167, 139, 250, 0.35);
+
+  --lab-role-champion-bg: rgba(245, 158, 11, 0.16);
+  --lab-role-champion-fg: #fcd34d;
+  --lab-role-champion-border: rgba(251, 191, 36, 0.36);
+
+  --lab-role-story-bg: var(--ce-surface-2);
+  --lab-role-story-fg: var(--ce-text-muted);
+  --lab-role-story-border: var(--ce-border);
+
+  --lab-row-hover: color-mix(in srgb, var(--ce-surface-2) 60%, var(--ce-floating));
+  --lab-divider: color-mix(in srgb, var(--ce-border) 65%, transparent);
+}
+
+/* Override outer app canvas so Lab views sit on --ce-bg instead of Tailwind bg-slate-100 */
+html[data-ui-style="lab"] .ce-lab-canvas {
+  background-color: var(--ce-bg) !important;
+  color: var(--ce-text) !important;
+}
+
+/* Plane 3: Elevated Archival Sheet */
+html[data-ui-style="lab"] .lab-sheet {
+  background-color: var(--ce-surface);
+  border: 1px solid var(--ce-border);
+  border-radius: var(--ce-radius-sheet);
+  box-shadow: var(--ce-shadow-sheet), var(--ce-rim-top);
+  color: var(--ce-text);
+}
+
+@media (max-width: 767px) {
+  html[data-ui-style="lab"] .lab-sheet-bleed-mobile {
+    border-radius: 0;
+    border-left-width: 0;
+    border-right-width: 0;
+    border-bottom-width: 0;
+    box-shadow: none;
+  }
+}
+
+/* Plane 2: Recessed Well (no drop shadow; holds trays, party slots, filter groups, opponent grids) */
+html[data-ui-style="lab"] .lab-well {
+  background-color: var(--ce-well);
+  border: 1px solid var(--lab-divider);
+  border-radius: 12px;
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.05);
+}
+
+html[data-ui-style="lab"][data-theme-mode="dark"] .lab-well {
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+
+/* Tactile inner tile inside a well or sheet (flat border, zero heavy shadow) */
+html[data-ui-style="lab"] .lab-tile {
+  background-color: var(--ce-surface);
+  border: 1px solid var(--ce-border);
+  border-radius: 10px;
+  transition: border-color var(--ce-dur-micro) var(--ce-ease),
+    background-color var(--ce-dur-micro) var(--ce-ease),
+    transform var(--ce-dur-micro) var(--ce-ease);
+}
+
+html[data-ui-style="lab"] .lab-tile:hover {
+  border-color: var(--ce-accent-border);
+}
+
+html[data-ui-style="lab"] .lab-tile-selected {
+  background-color: var(--ce-accent-soft);
+  border-color: var(--ce-accent);
+  box-shadow: inset 0 0 0 1px var(--ce-accent);
+}
+
+/* Plane 4: Floating surface (slide-over drawers, floating popovers) */
+html[data-ui-style="lab"] .lab-floating {
+  background-color: var(--ce-floating);
+  border: 1px solid var(--ce-border);
+  border-radius: var(--ce-radius-floating);
+  box-shadow: var(--ce-shadow-floating);
+  color: var(--ce-text);
+}
+
+/* Tactile Controls */
+html[data-ui-style="lab"] .lab-btn {
+  background-color: var(--ce-surface);
+  border: 1px solid var(--ce-border);
+  border-radius: var(--ce-radius-control);
+  color: var(--ce-text);
+  box-shadow: 0 1px 0 rgba(15, 23, 42, 0.04), var(--ce-rim-top);
+  transition: background-color var(--ce-dur-micro) var(--ce-ease),
+    border-color var(--ce-dur-micro) var(--ce-ease),
+    color var(--ce-dur-micro) var(--ce-ease);
+}
+
+html[data-ui-style="lab"] .lab-btn:hover {
+  background-color: var(--ce-surface-2);
+  border-color: var(--ce-accent-border);
+}
+
+html[data-ui-style="lab"] .lab-btn-accent {
+  background-color: var(--ce-accent);
+  border: 1px solid var(--ce-accent);
+  border-radius: var(--ce-radius-control);
+  color: var(--ce-accent-fg);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  transition: background-color var(--ce-dur-micro) var(--ce-ease),
+    border-color var(--ce-dur-micro) var(--ce-ease);
+}
+
+html[data-ui-style="lab"] .lab-btn-accent:hover {
+  background-color: var(--ce-accent-hover);
+  border-color: var(--ce-accent-hover);
+}
+
+html[data-ui-style="lab"] .lab-btn-danger {
+  background-color: var(--lab-dead-bg);
+  border: 1px solid var(--lab-dead-border);
+  border-radius: var(--ce-radius-control);
+  color: var(--lab-dead-fg);
+  transition: background-color var(--ce-dur-micro) var(--ce-ease),
+    border-color var(--ce-dur-micro) var(--ce-ease);
+}
+
+/* Recessed Segmented Track */
+html[data-ui-style="lab"] .lab-seg-track {
+  background-color: var(--ce-well);
+  border: 1px solid var(--lab-divider);
+  border-radius: var(--ce-radius-control);
+  padding: 2px;
+}
+
+html[data-ui-style="lab"] .lab-seg-active {
+  background-color: var(--ce-accent);
+  color: var(--ce-accent-fg);
+  border-radius: 6px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.14);
+}
+
+html[data-ui-style="lab"] .lab-seg-idle {
+  color: var(--ce-text-muted);
+  border-radius: 6px;
+}
+
+html[data-ui-style="lab"] .lab-seg-idle:hover {
+  color: var(--ce-text);
+  background-color: color-mix(in srgb, var(--ce-surface) 60%, transparent);
+}
+
+/* Recessed Input */
+html[data-ui-style="lab"] .lab-input {
+  background-color: var(--ce-well);
+  border: 1px solid var(--lab-divider);
+  border-radius: var(--ce-radius-control);
+  color: var(--ce-text);
+  transition: background-color var(--ce-dur-micro) var(--ce-ease),
+    border-color var(--ce-dur-micro) var(--ce-ease);
+}
+
+html[data-ui-style="lab"] .lab-input::placeholder {
+  color: var(--ce-text-muted);
+  opacity: 0.8;
+}
+
+html[data-ui-style="lab"] .lab-input:focus {
+  background-color: var(--ce-surface);
+  border-color: var(--ce-accent);
+  outline: none;
+  box-shadow: 0 0 0 2px var(--ce-accent-soft);
+}
+
+/* Rectangular Badges & Status Chips (strictly rounded-md / 6px, tabular-nums) */
+html[data-ui-style="lab"] .lab-badge {
+  border-radius: var(--ce-radius-badge);
+  font-variant-numeric: tabular-nums;
+}
+
+html[data-ui-style="lab"] .lab-status-party {
+  background-color: var(--ce-accent-soft);
+  color: var(--ce-accent-text);
+  border: 1px solid var(--ce-accent-border);
+}
+
+html[data-ui-style="lab"] .lab-status-box {
+  background-color: var(--lab-caught-bg);
+  color: var(--lab-caught-fg);
+  border: 1px solid var(--lab-caught-border);
+}
+
+html[data-ui-style="lab"] .lab-status-dead {
+  background-color: var(--lab-dead-bg);
+  color: var(--lab-dead-fg);
+  border: 1px solid var(--lab-dead-border);
+}
+
+html[data-ui-style="lab"] .lab-status-missed {
+  background-color: var(--lab-missed-bg);
+  color: var(--lab-missed-fg);
+  border: 1px solid var(--lab-missed-border);
+}
+
+html[data-ui-style="lab"] .lab-status-open {
+  background-color: var(--lab-open-bg);
+  color: var(--lab-open-fg);
+  border: 1px solid var(--lab-open-border);
+}
+
+html[data-ui-style="lab"] .lab-role-leader {
+  background-color: var(--lab-role-leader-bg);
+  color: var(--lab-role-leader-fg);
+  border: 1px solid var(--lab-role-leader-border);
+}
+
+html[data-ui-style="lab"] .lab-role-rival {
+  background-color: var(--lab-role-rival-bg);
+  color: var(--lab-role-rival-fg);
+  border: 1px solid var(--lab-role-rival-border);
+}
+
+html[data-ui-style="lab"] .lab-role-evil {
+  background-color: var(--lab-role-evil-bg);
+  color: var(--lab-role-evil-fg);
+  border: 1px solid var(--lab-role-evil-border);
+}
+
+html[data-ui-style="lab"] .lab-role-e4 {
+  background-color: var(--lab-role-e4-bg);
+  color: var(--lab-role-e4-fg);
+  border: 1px solid var(--lab-role-e4-border);
+}
+
+html[data-ui-style="lab"] .lab-role-champion {
+  background-color: var(--lab-role-champion-bg);
+  color: var(--lab-role-champion-fg);
+  border: 1px solid var(--lab-role-champion-border);
+}
+
+html[data-ui-style="lab"] .lab-role-story {
+  background-color: var(--lab-role-story-bg);
+  color: var(--lab-role-story-fg);
+  border: 1px solid var(--lab-role-story-border);
+}
+
+/* Ledger table rows */
+html[data-ui-style="lab"] .lab-ledger-row {
+  border-bottom: 1px solid var(--lab-divider);
+  transition: background-color var(--ce-dur-micro) var(--ce-ease);
+}
+
+html[data-ui-style="lab"] .lab-ledger-row:hover {
+  background-color: var(--lab-row-hover);
+}
+
+/* Eyebrow typography (#47) */
+html[data-ui-style="lab"] .lab-eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ce-text-muted);
+}
+
+/* Neutralize dark-mode/warm unlayered bg-white overrides inside Lab prototype views */
+html[data-ui-style="lab"] .lab-text {
+  color: var(--ce-text);
+}
+
+html[data-ui-style="lab"] .lab-muted {
+  color: var(--ce-text-muted);
+}
+
+html[data-ui-style="lab"] .lab-accent-text {
+  color: var(--ce-accent-text);
+}
+
+html[data-ui-style="lab"] .lab-border {
+  border-color: var(--lab-divider);
+}
+
+/* Thin subtle scrollbars for multi-pane rails */
+html[data-ui-style="lab"] .lab-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+html[data-ui-style="lab"] .lab-scroll::-webkit-scrollbar-thumb {
+  background-color: color-mix(in srgb, var(--ce-text-muted) 28%, transparent);
+  border-radius: 3px;
+}
+
+html[data-ui-style="lab"] .lab-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}

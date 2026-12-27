@@ -6,8 +6,10 @@ import {
   type DerivedDexIndex,
 } from "../data/dex";
 import { summarizeRunCounts } from "../state/runQueries";
-import type { TrainerEntry } from "../types/bundle";
+import type { GameBundle, TrainerEntry } from "../types/bundle";
 import { BUNDLE_STARTER_LOCATION_ID, STARTER_LOCATION_ID, type RunState } from "../types/run";
+import { usePrototype } from "../prototype/prototypeContext";
+import { LabRunWorkspaceHeader } from "../prototype/RunHeaderVariants";
 import { RunRulesBadge } from "./RunRulesBadge";
 import { FOCUS_RING } from "./ui";
 
@@ -15,6 +17,7 @@ export type RunWorkspaceHeaderTab = "run" | "bosses" | "roster";
 
 export interface RunWorkspaceHeaderProps {
   tabKind: RunWorkspaceHeaderTab;
+  bundle?: GameBundle;
   dexIndex: DerivedDexIndex;
   run: RunState;
   badgesEarned: number;
@@ -26,7 +29,7 @@ export interface RunWorkspaceHeaderProps {
   onUpdateRules?: (rules: string[]) => void;
 }
 
-export const RunWorkspaceHeader = memo(function RunWorkspaceHeader({
+function OriginalRunWorkspaceHeader({
   tabKind,
   dexIndex,
   run,
@@ -156,4 +159,12 @@ export const RunWorkspaceHeader = memo(function RunWorkspaceHeader({
       <p className={`hidden md:block ${isCompact ? "text-xs text-slate-500" : "text-sm text-slate-500"}`}>{subtitle}</p>
     </header>
   );
+}
+
+export const RunWorkspaceHeader = memo(function RunWorkspaceHeader(props: RunWorkspaceHeaderProps): ReactElement {
+  const { variant, isLab } = usePrototype();
+  if (isLab && variant !== "orig") {
+    return <LabRunWorkspaceHeader variant={variant} {...props} />;
+  }
+  return <OriginalRunWorkspaceHeader {...props} />;
 });
