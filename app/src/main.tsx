@@ -6,6 +6,7 @@ import "./index.css";
 import "./prototype/shellVariants.css";
 import "./prototype/trackerVariants.css";
 import "./prototype/calcPokemonVariants.css";
+import "./prototype/saveEditorVariants.css";
 
 const rootEl = document.getElementById("root");
 if (!rootEl) {

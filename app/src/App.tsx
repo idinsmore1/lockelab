@@ -236,6 +236,11 @@ export function WorkspaceShell({
   overlayRef.current = overlay;
   const { surface: protoSurface, protoTab } = usePrototype();
   useEffect(() => {
+    if (protoTab === "editor") {
+      setHasOpenedEditor(true);
+      setWorkspaceMode("editor");
+      return;
+    }
     if (protoTab === "calc") {
       setHasOpenedCalc(true);
       setWorkspaceMode("calc");

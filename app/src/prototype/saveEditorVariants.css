@@ -1,0 +1,185 @@
+/* ============================================================================
+   THROWAWAY PROTOTYPE — Wayfinder #55 Save Editor Workspace
+   Scoped strictly to html[data-ui-style="lab"] so Original stays 100% untouched.
+   Follows #47 4-plane surface grammar, #48 12 themes + 6 accents, and #53 .ce-*
+   primitives.
+   ============================================================================ */
+
+html[data-ui-style="lab"] {
+  /* Semantic status surfaces — Light Mode */
+  --lab-ok-bg: #ecfdf5;
+  --lab-ok-fg: #047857;
+  --lab-ok-border: #a7f3d0;
+
+  --lab-warn-bg: #fffbeb;
+  --lab-warn-fg: #92400e;
+  --lab-warn-border: #fcd34d;
+
+  --lab-danger-bg: #fff1f2;
+  --lab-danger-fg: #be123c;
+  --lab-danger-border: #fecdd3;
+
+  --lab-info-bg: #f0f9ff;
+  --lab-info-fg: #0369a1;
+  --lab-info-border: #bae6fd;
+
+  --lab-stat-up: #047857;
+  --lab-stat-down: #be123c;
+  --lab-ev-track: color-mix(in srgb, var(--ce-well) 85%, var(--ce-border));
+}
+
+html[data-ui-style="lab"][data-theme-mode="dark"] {
+  /* Semantic status surfaces — Dark Mode */
+  --lab-ok-bg: rgba(16, 185, 129, 0.14);
+  --lab-ok-fg: #6ee7b7;
+  --lab-ok-border: rgba(52, 211, 153, 0.36);
+
+  --lab-warn-bg: rgba(245, 158, 11, 0.14);
+  --lab-warn-fg: #fcd34d;
+  --lab-warn-border: rgba(251, 191, 36, 0.36);
+
+  --lab-danger-bg: rgba(244, 63, 94, 0.14);
+  --lab-danger-fg: #fda4af;
+  --lab-danger-border: rgba(251, 113, 133, 0.36);
+
+  --lab-info-bg: rgba(14, 165, 233, 0.14);
+  --lab-info-fg: #7dd3fc;
+  --lab-info-border: rgba(56, 189, 248, 0.36);
+
+  --lab-stat-up: #6ee7b7;
+  --lab-stat-down: #fda4af;
+  --lab-ev-track: color-mix(in srgb, var(--ce-well) 70%, rgba(255, 255, 255, 0.08));
+}
+
+/* Reusable #53-aligned Lab primitives scoped to Lab prototype */
+html[data-ui-style="lab"] .se-sheet {
+  background-color: var(--ce-surface);
+  border: 1px solid var(--ce-border);
+  border-radius: var(--ce-radius-sheet);
+  box-shadow: var(--ce-shadow-sheet), var(--ce-rim-top);
+}
+
+html[data-ui-style="lab"] .se-well {
+  background-color: var(--ce-well);
+  border: 1px solid var(--ce-border);
+  border-radius: var(--ce-radius-control);
+}
+
+html[data-ui-style="lab"] .se-floating {
+  background-color: var(--ce-floating);
+  border: 1px solid var(--ce-border);
+  border-radius: var(--ce-radius-floating);
+  box-shadow: var(--ce-shadow-floating), var(--ce-rim-top);
+}
+
+html[data-ui-style="lab"] .se-input {
+  background-color: var(--ce-surface-2);
+  border: 1px solid var(--ce-border);
+  border-radius: var(--ce-radius-control);
+  color: var(--ce-text);
+  transition: border-color var(--ce-dur-micro) var(--ce-ease), box-shadow var(--ce-dur-micro) var(--ce-ease);
+}
+
+html[data-ui-style="lab"] .se-input:focus {
+  outline: none;
+  border-color: var(--ce-accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ce-accent) 20%, transparent);
+}
+
+html[data-ui-style="lab"] .se-input:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+html[data-ui-style="lab"] .se-btn-primary {
+  background-color: var(--ce-accent);
+  color: var(--ce-accent-fg);
+  border: 1px solid var(--ce-accent);
+  border-radius: var(--ce-radius-control);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  transition: background-color var(--ce-dur-micro) var(--ce-ease), transform 100ms ease;
+}
+
+html[data-ui-style="lab"] .se-btn-primary:hover:not(:disabled) {
+  background-color: var(--ce-accent-hover);
+}
+
+html[data-ui-style="lab"] .se-btn-secondary {
+  background-color: var(--ce-surface-2);
+  color: var(--ce-text);
+  border: 1px solid var(--ce-border);
+  border-radius: var(--ce-radius-control);
+  transition: background-color var(--ce-dur-micro) var(--ce-ease), border-color var(--ce-dur-micro) var(--ce-ease);
+}
+
+html[data-ui-style="lab"] .se-btn-secondary:hover:not(:disabled) {
+  background-color: var(--ce-well);
+}
+
+html[data-ui-style="lab"] .se-badge-ok {
+  background-color: var(--lab-ok-bg);
+  color: var(--lab-ok-fg);
+  border: 1px solid var(--lab-ok-border);
+  border-radius: var(--ce-radius-badge);
+}
+
+html[data-ui-style="lab"] .se-badge-warn {
+  background-color: var(--lab-warn-bg);
+  color: var(--lab-warn-fg);
+  border: 1px solid var(--lab-warn-border);
+  border-radius: var(--ce-radius-badge);
+}
+
+html[data-ui-style="lab"] .se-badge-danger {
+  background-color: var(--lab-danger-bg);
+  color: var(--lab-danger-fg);
+  border: 1px solid var(--lab-danger-border);
+  border-radius: var(--ce-radius-badge);
+}
+
+html[data-ui-style="lab"] .se-badge-info {
+  background-color: var(--lab-info-bg);
+  color: var(--lab-info-fg);
+  border: 1px solid var(--lab-info-border);
+  border-radius: var(--ce-radius-badge);
+}
+
+/* Bookmark underline sub-tab */
+html[data-ui-style="lab"] .se-tab-underline {
+  position: relative;
+  color: var(--ce-text-muted);
+  transition: color var(--ce-dur-micro) var(--ce-ease);
+}
+
+html[data-ui-style="lab"] .se-tab-underline:hover {
+  color: var(--ce-text);
+}
+
+html[data-ui-style="lab"] .se-tab-underline[data-active="true"] {
+  color: var(--ce-accent-text);
+}
+
+html[data-ui-style="lab"] .se-tab-underline[data-active="true"]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2.5px;
+  border-radius: 2px 2px 0 0;
+  background-color: var(--ce-accent);
+}
+
+/* Active specimen row / tile */
+html[data-ui-style="lab"] .se-row-active {
+  background-color: var(--ce-accent-soft);
+  border-color: var(--ce-accent-border);
+}
+
+html[data-ui-style="lab"] .se-sticky-bar {
+  background-color: color-mix(in srgb, var(--ce-floating) 94%, transparent);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--ce-border);
+  border-radius: var(--ce-radius-sheet);
+  box-shadow: var(--ce-shadow-floating), var(--ce-rim-top);
+}

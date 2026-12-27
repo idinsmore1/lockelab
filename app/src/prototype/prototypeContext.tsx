@@ -29,8 +29,8 @@ import {
 import type { AccentId, ThemeId, UiDensity } from "../state/settingsStore";
 
 export type ShellVariantId = "orig" | "A" | "B" | "C";
-export type PrototypeSurface = "none" | "search" | "settings" | "deck";
-export type PrototypeTabView = "calc" | "pokemon" | "run" | "bosses" | "roster";
+export type PrototypeSurface = "none" | "search" | "settings" | "deck" | "export";
+export type PrototypeTabView = "editor" | "calc" | "pokemon" | "run" | "bosses" | "roster";
 export type PrototypeViewportMode = "current" | "all3" | "desktop" | "narrow" | "mobile";
 
 export interface ShellVariantMeta {
@@ -46,37 +46,37 @@ export const SHELL_VARIANTS: readonly ShellVariantMeta[] = [
     id: "orig",
     shortName: "Original",
     label: "Original (Baseline)",
-    tagline: "Untouched production LockeLab chrome, Damage Calculator, and Pokédex views.",
-    chromeSummary: "Original chrome · dark roll bar · balanced 50/50 pickers · 3-col config",
+    tagline: "Untouched production SaveEditorWorkspace layout and styling.",
+    chromeSummary: "Original card strip · pill sub-tabs · 4/8 roster + editor split",
   },
   {
     id: "A",
-    shortName: "A · Lab Classic",
-    label: "A · Lab Classic (Original + Lab Polish)",
-    tagline: "Original's exact 3-band layout (50/50 pickers → 2-col matchup + tonal roll strip → 3-col config) elevated with Lab surfaces & inline damage bars.",
-    chromeSummary: "50/50 pickers + queue rail · inline damage bars · tonal roll strip · 3-col config",
+    shortName: "A · Lab Ledger",
+    label: "A · Lab Ledger (Refined Split Desk)",
+    tagline: "Unified top safety ledger strip with fused bookmark sub-tabs, 4/8 split desk, and clean specimen/bag sheets.",
+    chromeSummary: "Unified safety header · bookmark sub-tabs · 4/8 split desk · tabular EV ledger",
   },
   {
     id: "B",
-    shortName: "B · Unified Arena",
-    label: "B · Unified Arena & Field Ribbon",
-    tagline: "Balanced 50/50 pickers on top, ONE Unified Matchup Ledger sheet, horizontal Field Ribbon across all sizes, and wider 50/50 bottom desks.",
-    chromeSummary: "50/50 pickers + queue rail · unified Matchup Ledger · Field Ribbon · wide 50/50 desks",
+    shortName: "B · Workbench",
+    label: "B · Surgical Workbench & Live Patch Rail",
+    tagline: "Fused command header, horizontal Party/Box strip, 2-column non-scrolling specimen desk, and docked Live Patch & Safety Rail.",
+    chromeSummary: "Fused header · horizontal roster strip · 2-col specimen desk · docked Live Patch Rail",
   },
   {
     id: "C",
-    shortName: "C · Arena-First",
-    label: "C · Arena-First Balanced Deck",
-    tagline: "Unified Matchup Ledger anchored at top so damage numbers never jump when switching Pokémon or stepping through a route/E4 queue.",
-    chromeSummary: "Top Matchup Ledger · compact 50/50 pickers + queue rail · 3-col config",
+    shortName: "C · Box Board",
+    label: "C · Compact Box Board & Sticky Safety Bar",
+    tagline: "Visual 2–3 col PC Box Grid, tabbed specimen editor with visual stat bars, dense tabular bag, and sticky bottom Safety Bar.",
+    chromeSummary: "Visual PC Box Grid · tabbed editor + stat bars · dense bag · sticky bottom Safety Bar",
   },
 ];
 
 export const SHELL_VARIANT_ORDER: readonly ShellVariantId[] = ["orig", "A", "B", "C"];
 
 const VALID_VARIANTS = new Set<string>(SHELL_VARIANT_ORDER);
-const VALID_SURFACES = new Set<string>(["none", "search", "settings", "deck"]);
-const VALID_TABS = new Set<string>(["calc", "pokemon", "run", "bosses", "roster"]);
+const VALID_SURFACES = new Set<string>(["none", "search", "settings", "deck", "export"]);
+const VALID_TABS = new Set<string>(["editor", "calc", "pokemon", "run", "bosses", "roster"]);
 const VALID_VIEWPORTS = new Set<string>(["current", "all3", "desktop", "narrow", "mobile"]);
 
 function readInitialParams(): {
@@ -87,19 +87,19 @@ function readInitialParams(): {
   isEmbedded: boolean;
 } {
   if (typeof window === "undefined") {
-    return { variant: "A", surface: "none", protoTab: "calc", viewport: "current", isEmbedded: false };
+    return { variant: "A", surface: "none", protoTab: "editor", viewport: "current", isEmbedded: false };
   }
   const params = new URLSearchParams(window.location.search);
   const rawVariant = params.get("variant") ?? "A";
   const rawSurface = params.get("surface") ?? "none";
-  const rawTab = params.get("tab") ?? "calc";
+  const rawTab = params.get("tab") ?? "editor";
   const rawVp = params.get("vp") ?? "current";
   const isEmbedded = params.get("proto_embed") === "1";
 
   return {
     variant: VALID_VARIANTS.has(rawVariant) ? (rawVariant as ShellVariantId) : "A",
     surface: VALID_SURFACES.has(rawSurface) ? (rawSurface as PrototypeSurface) : "none",
-    protoTab: VALID_TABS.has(rawTab) ? (rawTab as PrototypeTabView) : "calc",
+    protoTab: VALID_TABS.has(rawTab) ? (rawTab as PrototypeTabView) : "editor",
     viewport: isEmbedded
       ? "current"
       : VALID_VIEWPORTS.has(rawVp)
@@ -151,7 +151,7 @@ function syncUrlParams(
   url.searchParams.set("variant", variant);
   if (surface === "none") url.searchParams.delete("surface");
   else url.searchParams.set("surface", surface);
-  if (protoTab === "calc") url.searchParams.delete("tab");
+  if (protoTab === "editor") url.searchParams.delete("tab");
   else url.searchParams.set("tab", protoTab);
   if (viewport === "current") url.searchParams.delete("vp");
   else url.searchParams.set("vp", viewport);

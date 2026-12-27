@@ -17,8 +17,10 @@ import {
   Columns3,
   Eye,
   EyeOff,
+  HardDrive,
   Monitor,
   Palette,
+  Save,
   Smartphone,
   Tablet,
 } from "lucide-react";
@@ -117,6 +119,7 @@ export function PrototypeSwitcher(): ReactElement | null {
     isEmbedded,
     setVariant,
     cycleVariant,
+    setSurface,
     setProtoTab,
     setViewport,
   } = usePrototype();
@@ -148,7 +151,7 @@ export function PrototypeSwitcher(): ReactElement | null {
     const url = new URL(window.location.href);
     url.searchParams.set("proto_embed", "1");
     url.searchParams.set("variant", variant);
-    if (protoTab !== "calc") url.searchParams.set("tab", protoTab);
+    if (protoTab !== "editor") url.searchParams.set("tab", protoTab);
     else url.searchParams.delete("tab");
     if (surface !== "none") url.searchParams.set("surface", surface);
     else url.searchParams.delete("surface");
@@ -162,7 +165,8 @@ export function PrototypeSwitcher(): ReactElement | null {
       : VIEWPORT_FRAMES.filter((f) => f.id === viewport);
 
   const tabButtons: Array<{ id: PrototypeTabView; label: string; icon: ReactElement }> = [
-    { id: "calc", label: "Damage Calc", icon: <Calculator className="h-3 w-3" /> },
+    { id: "editor", label: "Save Editor", icon: <HardDrive className="h-3 w-3" /> },
+    { id: "calc", label: "Calc", icon: <Calculator className="h-3 w-3" /> },
     { id: "pokemon", label: "Pokédex", icon: <BookOpen className="h-3 w-3" /> },
   ];
 
@@ -184,7 +188,7 @@ export function PrototypeSwitcher(): ReactElement | null {
               <div>
                 <div className="flex items-center gap-2">
                   <span className="rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-bold tracking-wider text-amber-300 uppercase">
-                    Prototype #52
+                    Prototype #55
                   </span>
                   <h2 className="text-sm font-bold text-white">{variantMeta.label}</h2>
                   <span className="rounded bg-slate-800 px-2 py-0.5 text-[11px] font-medium text-slate-300">
@@ -306,7 +310,7 @@ export function PrototypeSwitcher(): ReactElement | null {
               className="inline-flex cursor-pointer items-center gap-1.5 px-1 py-0.5 text-xs font-bold text-amber-300"
             >
               <Eye className="h-3.5 w-3.5" />
-              <span>Proto #51: {variantMeta.shortName}</span>
+              <span>Proto #55: {variantMeta.shortName}</span>
             </button>
           ) : (
             <>
@@ -367,6 +371,19 @@ export function PrototypeSwitcher(): ReactElement | null {
                     <span className="hidden sm:inline">{tb.label}</span>
                   </button>
                 ))}
+                <button
+                  type="button"
+                  onClick={() => setSurface(surface === "export" ? "none" : "export")}
+                  title="Toggle Verified Save Patch Preview modal across all viewports"
+                  className={`inline-flex cursor-pointer items-center gap-1 rounded-md px-2 py-1 text-[11px] font-semibold transition ${
+                    surface === "export"
+                      ? "bg-emerald-500 text-slate-950"
+                      : "text-slate-300 hover:bg-slate-700 hover:text-white"
+                  }`}
+                >
+                  <Save className="h-3 w-3" />
+                  <span className="hidden sm:inline">Export Modal</span>
+                </button>
               </div>
 
               <span className="hidden h-4 w-px bg-slate-700 sm:inline-block" />

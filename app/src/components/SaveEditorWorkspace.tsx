@@ -82,6 +82,7 @@ import { PokemonSprite } from "./PokemonSprite";
 import { SaveFileDropzone } from "./SaveFileGuide";
 import { TypeBadge } from "./TypeBadge";
 import { Card, FOCUS_RING } from "./ui";
+import { SaveEditorVariants } from "../prototype/SaveEditorVariants";
 
 export interface EditorDraftController {
   downloadDraftCopy: () => boolean;
@@ -673,7 +674,24 @@ export function EmulatorCloseConfirmation({
   );
 }
 
-export const SaveEditorWorkspace = memo(function SaveEditorWorkspace({
+export const SaveEditorWorkspace = memo(function SaveEditorWorkspace(
+  props: SaveEditorWorkspaceProps,
+): ReactElement {
+  if (import.meta.env.DEV) {
+    return (
+      <SaveEditorVariants
+        bundle={props.bundle}
+        dexIndex={props.dexIndex}
+        levelCap={props.levelCap}
+        levelCapTrainerName={props.levelCapTrainerName}
+        onOpenTab={props.onOpenTab}
+      />
+    );
+  }
+  return <SaveEditorWorkspaceReal {...props} />;
+});
+
+const SaveEditorWorkspaceReal = memo(function SaveEditorWorkspaceReal({
   bundle,
   dexIndex,
   run,
