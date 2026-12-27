@@ -10,18 +10,17 @@
  */
 import { useEffect, useRef, useState, type ReactElement } from "react";
 import {
+  BookOpen,
+  Calculator,
   ChevronLeft,
   ChevronRight,
   Columns3,
   Eye,
   EyeOff,
-  MapPin,
   Monitor,
   Palette,
   Smartphone,
-  Swords,
   Tablet,
-  Users,
 } from "lucide-react";
 import { ACCENTS, THEMES, useSettingsStore, type AccentId, type ThemeId } from "../state/settingsStore";
 import { LAB_ACCENT_SWATCHES, LAB_THEME_PREVIEWS } from "./labThemeMeta";
@@ -149,7 +148,7 @@ export function PrototypeSwitcher(): ReactElement | null {
     const url = new URL(window.location.href);
     url.searchParams.set("proto_embed", "1");
     url.searchParams.set("variant", variant);
-    if (protoTab !== "run") url.searchParams.set("tab", protoTab);
+    if (protoTab !== "calc") url.searchParams.set("tab", protoTab);
     else url.searchParams.delete("tab");
     if (surface !== "none") url.searchParams.set("surface", surface);
     else url.searchParams.delete("surface");
@@ -163,9 +162,8 @@ export function PrototypeSwitcher(): ReactElement | null {
       : VIEWPORT_FRAMES.filter((f) => f.id === viewport);
 
   const tabButtons: Array<{ id: PrototypeTabView; label: string; icon: ReactElement }> = [
-    { id: "run", label: "Encounters", icon: <MapPin className="h-3 w-3" /> },
-    { id: "bosses", label: "Bosses", icon: <Swords className="h-3 w-3" /> },
-    { id: "roster", label: "Roster", icon: <Users className="h-3 w-3" /> },
+    { id: "calc", label: "Damage Calc", icon: <Calculator className="h-3 w-3" /> },
+    { id: "pokemon", label: "Pokédex", icon: <BookOpen className="h-3 w-3" /> },
   ];
 
   const handleSelectTheme = (id: ThemeId) => {
@@ -186,7 +184,7 @@ export function PrototypeSwitcher(): ReactElement | null {
               <div>
                 <div className="flex items-center gap-2">
                   <span className="rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-bold tracking-wider text-amber-300 uppercase">
-                    Prototype #51
+                    Prototype #52
                   </span>
                   <h2 className="text-sm font-bold text-white">{variantMeta.label}</h2>
                   <span className="rounded bg-slate-800 px-2 py-0.5 text-[11px] font-medium text-slate-300">

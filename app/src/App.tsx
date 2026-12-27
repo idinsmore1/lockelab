@@ -236,7 +236,19 @@ export function WorkspaceShell({
   overlayRef.current = overlay;
   const { surface: protoSurface, protoTab } = usePrototype();
   useEffect(() => {
-    const targetId = protoTab === "bosses" ? BOSSES_TAB.id : protoTab === "roster" ? "roster" : ENCOUNTERS_TAB.id;
+    if (protoTab === "calc") {
+      setHasOpenedCalc(true);
+      setWorkspaceMode("calc");
+      return;
+    }
+    const targetId =
+      protoTab === "pokemon"
+        ? "pokemon:gabite"
+        : protoTab === "bosses"
+          ? BOSSES_TAB.id
+          : protoTab === "roster"
+            ? "roster"
+            : ENCOUNTERS_TAB.id;
     setWorkspaceMode("tracker");
     window.setTimeout(() => activateTab(targetId), 0);
   }, [protoTab, activateTab]);

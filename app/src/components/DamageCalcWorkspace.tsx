@@ -38,6 +38,8 @@ import { CalcCompactFieldBar } from "./CalcCompactFieldBar";
 import { PokemonBoxIcon, PokemonSprite } from "./PokemonSprite";
 import { CategoryBadge, POKEMONDB_TYPE_COLORS, TypeBadge } from "./TypeBadge";
 import { BufferedNumberInput, HoverTooltip, SegmentedControl, StatSpreadEditor, formatMoveTooltip } from "./ui";
+import { CalcViewVariants } from "../prototype/CalcViewVariants";
+import { usePrototype } from "../prototype/prototypeContext";
 
 export interface CalcTrainerQueue { title: string; trainerIds: string[] }
 
@@ -680,7 +682,7 @@ const CalcSidePanel = memo(function CalcSidePanel({
   );
 });
 
-export const DamageCalcWorkspace = memo(function DamageCalcWorkspace({
+const DamageCalcWorkspaceOriginal = memo(function DamageCalcWorkspace({
   bundle, dexIndex, run, isActive = true, levelCap = null, initialTrainerId, initialPartyIndex,
   playerRequest = null, onConsumePlayerRequest, onOpenTab,
   trainerQueue = null, onActivateTrainerQueue, onClearTrainerQueue, onToggleTrainerBeaten, onPinCalcNote,
@@ -1699,4 +1701,12 @@ export const DamageCalcWorkspace = memo(function DamageCalcWorkspace({
       </div>
     </div>
   );
+});
+
+export const DamageCalcWorkspace = memo(function DamageCalcWorkspaceRouter(props: DamageCalcWorkspaceProps): ReactElement {
+  const { variant } = usePrototype();
+  if (import.meta.env.DEV && variant !== "orig") {
+    return <CalcViewVariants {...props} variant={variant} />;
+  }
+  return <DamageCalcWorkspaceOriginal {...props} />;
 });

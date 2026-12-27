@@ -13,6 +13,8 @@ import { getLocationDisplayName } from "../state/runQueries";
 import { useIsCompact } from "../state/settingsStore";
 import type { GameBundle, MoveCategory, MoveEntry, PokemonEntry } from "../types/bundle";
 import type { EncounterRecord, PokemonStatus, RunState, TabKind } from "../types/run";
+import { PokemonViewVariants } from "../prototype/PokemonViewVariants";
+import { usePrototype } from "../prototype/prototypeContext";
 
 export interface PokemonViewProps {
   bundle: GameBundle; dexIndex: DerivedDexIndex; run: RunState; pokemonSlug: string;
@@ -389,4 +391,10 @@ function PokemonViewImpl({ bundle, dexIndex, run, pokemonSlug, onOpenTab, onOpen
   );
 }
 
-export const PokemonView = memo(PokemonViewImpl);
+export const PokemonView = memo(function PokemonViewRouter(props: PokemonViewProps): ReactElement {
+  const { variant } = usePrototype();
+  if (import.meta.env.DEV && variant !== "orig") {
+    return <PokemonViewVariants {...props} variant={variant} />;
+  }
+  return <PokemonViewImpl {...props} />;
+});

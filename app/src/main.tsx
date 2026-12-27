@@ -5,6 +5,7 @@ import { ErrorBoundary, RootErrorFallback } from "./components/ErrorBoundary";
 import "./index.css";
 import "./prototype/shellVariants.css";
 import "./prototype/trackerVariants.css";
+import "./prototype/calcPokemonVariants.css";
 
 const rootEl = document.getElementById("root");
 if (!rootEl) {

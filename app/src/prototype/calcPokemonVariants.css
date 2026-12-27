@@ -1,0 +1,193 @@
+/* ============================================================================
+   THROWAWAY PROTOTYPE — Wayfinder #52 Damage Calculator & Pokédex / Pokémon
+   Scoped strictly to html[data-ui-style="lab"] so Original stays 100% untouched.
+   Preserves fixed Indigo (Player) / Rose (Opponent) calc semantics (#48)
+   across all 12 Color Themes and 6 Accents.
+   ============================================================================ */
+
+html[data-ui-style="lab"] {
+  /* Fixed Player (Indigo) vs Opponent (Rose) Calc Semantics — Light Mode */
+  --lab-calc-player: #4338ca;
+  --lab-calc-player-fill: #4f46e5;
+  --lab-calc-player-fg: #ffffff;
+  --lab-calc-player-soft: #eef2ff;
+  --lab-calc-player-border: #c7d2fe;
+  --lab-calc-player-bar: #4f46e5;
+  --lab-calc-player-bar-range: rgba(79, 70, 229, 0.34);
+
+  --lab-calc-opp: #be123c;
+  --lab-calc-opp-fill: #e11d48;
+  --lab-calc-opp-fg: #ffffff;
+  --lab-calc-opp-soft: #fff1f2;
+  --lab-calc-opp-border: #fecdd3;
+  --lab-calc-opp-bar: #e11d48;
+  --lab-calc-opp-bar-range: rgba(225, 29, 72, 0.34);
+
+  /* Semantic KO badge tones (Light) */
+  --lab-ko-ohko-player-bg: #ecfdf5;
+  --lab-ko-ohko-player-fg: #047857;
+  --lab-ko-ohko-player-border: #6ee7b7;
+
+  --lab-ko-ohko-opp-bg: #fff1f2;
+  --lab-ko-ohko-opp-fg: #be123c;
+  --lab-ko-ohko-opp-border: #fda4af;
+
+  --lab-ko-2hko-bg: #fffbeb;
+  --lab-ko-2hko-fg: #b45309;
+  --lab-ko-2hko-border: #fcd34d;
+
+  --lab-ko-neutral-bg: var(--ce-well);
+  --lab-ko-neutral-fg: var(--ce-text-muted);
+  --lab-ko-neutral-border: var(--ce-border);
+
+  /* Crit toggle */
+  --lab-crit-bg: #fef3c7;
+  --lab-crit-fg: #92400e;
+  --lab-crit-border: #f59e0b;
+
+  /* Roll bar track */
+  --lab-bar-track: color-mix(in srgb, var(--ce-well) 85%, var(--ce-border));
+}
+
+html[data-ui-style="lab"][data-theme-mode="dark"] {
+  /* Fixed Player (Indigo) vs Opponent (Rose) Calc Semantics — Dark Mode */
+  --lab-calc-player: #a5b4fc;
+  --lab-calc-player-fill: #4f46e5;
+  --lab-calc-player-fg: #ffffff;
+  --lab-calc-player-soft: rgba(99, 102, 241, 0.16);
+  --lab-calc-player-border: rgba(129, 140, 248, 0.38);
+  --lab-calc-player-bar: #818cf8;
+  --lab-calc-player-bar-range: rgba(129, 140, 248, 0.35);
+
+  --lab-calc-opp: #fda4af;
+  --lab-calc-opp-fill: #e11d48;
+  --lab-calc-opp-fg: #ffffff;
+  --lab-calc-opp-soft: rgba(244, 63, 94, 0.16);
+  --lab-calc-opp-border: rgba(251, 113, 133, 0.38);
+  --lab-calc-opp-bar: #fb7185;
+  --lab-calc-opp-bar-range: rgba(251, 113, 133, 0.35);
+
+  /* Semantic KO badge tones (Dark) */
+  --lab-ko-ohko-player-bg: rgba(16, 185, 129, 0.18);
+  --lab-ko-ohko-player-fg: #6ee7b7;
+  --lab-ko-ohko-player-border: rgba(52, 211, 153, 0.42);
+
+  --lab-ko-ohko-opp-bg: rgba(244, 63, 94, 0.18);
+  --lab-ko-ohko-opp-fg: #fda4af;
+  --lab-ko-ohko-opp-border: rgba(251, 113, 133, 0.42);
+
+  --lab-ko-2hko-bg: rgba(245, 158, 11, 0.16);
+  --lab-ko-2hko-fg: #fcd34d;
+  --lab-ko-2hko-border: rgba(251, 191, 36, 0.38);
+
+  --lab-ko-neutral-bg: var(--ce-well);
+  --lab-ko-neutral-fg: var(--ce-text-muted);
+  --lab-ko-neutral-border: var(--ce-border);
+
+  /* Crit toggle */
+  --lab-crit-bg: rgba(245, 158, 11, 0.22);
+  --lab-crit-fg: #fcd34d;
+  --lab-crit-border: rgba(251, 191, 36, 0.48);
+
+  --lab-bar-track: color-mix(in srgb, var(--ce-well) 70%, rgba(255, 255, 255, 0.08));
+}
+
+/* Calc Side Spine Helpers */
+html[data-ui-style="lab"] .lab-calc-spine-player {
+  border-left: 3px solid var(--lab-calc-player-bar);
+}
+
+html[data-ui-style="lab"] .lab-calc-spine-opp {
+  border-left: 3px solid var(--lab-calc-opp-bar);
+}
+
+html[data-ui-style="lab"] .lab-calc-chip-player {
+  background-color: var(--lab-calc-player-soft);
+  color: var(--lab-calc-player);
+  border: 1px solid var(--lab-calc-player-border);
+}
+
+html[data-ui-style="lab"] .lab-calc-chip-opp {
+  background-color: var(--lab-calc-opp-soft);
+  color: var(--lab-calc-opp);
+  border: 1px solid var(--lab-calc-opp-border);
+}
+
+html[data-ui-style="lab"] .lab-calc-btn-player-on {
+  background-color: var(--lab-calc-player-fill);
+  color: var(--lab-calc-player-fg);
+  border: 1px solid var(--lab-calc-player-fill);
+}
+
+html[data-ui-style="lab"] .lab-calc-btn-opp-on {
+  background-color: var(--lab-calc-opp-fill);
+  color: var(--lab-calc-opp-fg);
+  border: 1px solid var(--lab-calc-opp-fill);
+}
+
+/* Matchup Move Row */
+html[data-ui-style="lab"] .lab-move-row {
+  background-color: var(--ce-surface);
+  border: 1px solid var(--lab-divider);
+  border-radius: 9px;
+  transition: border-color var(--ce-dur-micro) var(--ce-ease),
+    background-color var(--ce-dur-micro) var(--ce-ease);
+}
+
+html[data-ui-style="lab"] .lab-move-row:hover {
+  background-color: var(--lab-row-hover);
+}
+
+html[data-ui-style="lab"] .lab-move-row-sel-player {
+  background-color: var(--lab-calc-player-soft);
+  border-color: var(--lab-calc-player-border);
+  box-shadow: inset 0 0 0 1px var(--lab-calc-player-border);
+}
+
+html[data-ui-style="lab"] .lab-move-row-sel-opp {
+  background-color: var(--lab-calc-opp-soft);
+  border-color: var(--lab-calc-opp-border);
+  box-shadow: inset 0 0 0 1px var(--lab-calc-opp-border);
+}
+
+/* Compact Select / Input inside Calc & Dex */
+html[data-ui-style="lab"] .lab-select {
+  background-color: var(--ce-surface);
+  border: 1px solid var(--ce-border);
+  border-radius: var(--ce-radius-control);
+  color: var(--ce-text);
+  transition: border-color var(--ce-dur-micro) var(--ce-ease),
+    background-color var(--ce-dur-micro) var(--ce-ease);
+}
+
+html[data-ui-style="lab"] .lab-select:focus {
+  border-color: var(--ce-accent);
+  outline: none;
+  box-shadow: 0 0 0 2px var(--ce-accent-soft);
+}
+
+/* Sprite Pedestal Well */
+html[data-ui-style="lab"] .lab-pedestal {
+  background-color: var(--ce-well);
+  border: 1px solid var(--lab-divider);
+  border-radius: 12px;
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.05);
+}
+
+html[data-ui-style="lab"][data-theme-mode="dark"] .lab-pedestal {
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+
+/* In-Your-Run Bookmark Strip */
+html[data-ui-style="lab"] .lab-run-bookmark {
+  background-color: var(--ce-accent-soft);
+  border: 1px solid var(--ce-accent-border);
+  border-left: 3px solid var(--ce-accent);
+  border-radius: 10px;
+}
+
+/* Stat Bar Fill Tiers */
+html[data-ui-style="lab"] .lab-stat-track {
+  background-color: var(--lab-bar-track);
+  border-radius: 4px;
+}
