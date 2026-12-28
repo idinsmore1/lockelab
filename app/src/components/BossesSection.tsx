@@ -48,6 +48,74 @@ export function getBossTypeStyle(trainer: Pick<TrainerEntry, "specialty_type" | 
   return DEFAULT_BOSS_STYLE;
 }
 
+export type BossRoleKey = "leader" | "rival" | "evil_team" | "elite_four" | "champion" | "story";
+
+export interface BossRoleMeta {
+  key: BossRoleKey;
+  label: string;
+  /** Soft tonal outlined marker classes (mode-aware across all 12 light & dark Color Themes). */
+  className: string;
+}
+
+const BOSS_ROLE_CLASSES: Record<BossRoleKey, string> = {
+  leader: "border-emerald-300/80 bg-emerald-500/10 text-emerald-700 dark:border-emerald-400/35 dark:bg-emerald-500/15 dark:text-emerald-300",
+  rival: "border-sky-300/80 bg-sky-500/10 text-sky-700 dark:border-sky-400/35 dark:bg-sky-500/15 dark:text-sky-300",
+  evil_team: "border-rose-300/80 bg-rose-500/10 text-rose-700 dark:border-rose-400/35 dark:bg-rose-500/15 dark:text-rose-300",
+  elite_four: "border-violet-300/80 bg-violet-500/10 text-violet-700 dark:border-violet-400/35 dark:bg-violet-500/15 dark:text-violet-300",
+  champion: "border-amber-300/85 bg-amber-500/12 text-amber-800 dark:border-amber-400/38 dark:bg-amber-500/16 dark:text-amber-300",
+  story: "border-[var(--ce-border)] bg-[var(--ce-well)] text-[var(--ce-text-muted)]",
+};
+
+/**
+ * Resolves a consistent soft tonal outlined role marker for every boss:
+ * `Leader`, `Rival`, `Evil Team`, `E4`, `Champion`, `Story`, or the trainer class
+ * fallback for other games' boss archetypes (Kahuna, Totem, Titan, etc.).
+ */
+export function getBossRoleMeta(
+  trainer: Pick<TrainerEntry, "boss_category" | "trainer_class" | "badge_number">,
+): BossRoleMeta {
+  switch (trainer.boss_category) {
+    case "gym":
+      return { key: "leader", label: "Leader", className: BOSS_ROLE_CLASSES.leader };
+    case "elite_four":
+      return { key: "elite_four", label: "E4", className: BOSS_ROLE_CLASSES.elite_four };
+    case "champion":
+      return { key: "champion", label: "Champion", className: BOSS_ROLE_CLASSES.champion };
+    case "rival":
+      return { key: "rival", label: "Rival", className: BOSS_ROLE_CLASSES.rival };
+    case "evil_team":
+      return { key: "evil_team", label: "Evil Team", className: BOSS_ROLE_CLASSES.evil_team };
+    case "story":
+      return { key: "story", label: "Story", className: BOSS_ROLE_CLASSES.story };
+    default: {
+      const cls = trainer.trainer_class?.trim() ?? "";
+      if (/^gym leader$/i.test(cls) || trainer.badge_number != null) {
+        return { key: "leader", label: "Leader", className: BOSS_ROLE_CLASSES.leader };
+      }
+      if (/^elite four$/i.test(cls)) {
+        return { key: "elite_four", label: "E4", className: BOSS_ROLE_CLASSES.elite_four };
+      }
+      if (/^champion$/i.test(cls)) {
+        return { key: "champion", label: "Champion", className: BOSS_ROLE_CLASSES.champion };
+      }
+      return { key: "story", label: cls || "Boss", className: BOSS_ROLE_CLASSES.story };
+    }
+  }
+}
+
+export function isTypeSpecialistBoss(trainer: Pick<TrainerEntry, "specialty_type">): boolean {
+  return Boolean(trainer.specialty_type?.trim());
+}
+
+/**
+ * Only type-specialist bosses (Gym Leaders and Elite Four with a specialty type)
+ * receive a Pokémon-type color spine; non-type bosses use a neutral hairline spine.
+ */
+export function getBossSpineColor(trainer: Pick<TrainerEntry, "specialty_type" | "boss_category">): string {
+  if (isTypeSpecialistBoss(trainer)) return getBossTypeStyle(trainer).badgeBg;
+  return "var(--ce-border)";
+}
+
 export function formatBossSpecialty(trainer: Pick<TrainerEntry, "specialty_type" | "trainer_class" | "boss_category">): string {
   const trimmed = trainer.specialty_type?.trim();
   if (trimmed) return trimmed.charAt(0).toUpperCase() + trimmed.slice(1);
