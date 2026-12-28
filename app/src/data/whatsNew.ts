@@ -38,6 +38,52 @@ export const WHATS_NEW_SEEN_STORAGE_KEY = "lockelab:whats-new-seen:v1";
  */
 export const WHATS_NEW_RELEASES: readonly WhatsNewRelease[] = [
   {
+    version: "1.2.0",
+    date: "Dec 2026",
+    subtitle:
+      "Opt-in Lab UI Style Beta: tactile Field Notebook visuals, refined Color Themes & Accents, and revamped workspaces—while Original stays untouched.",
+    highlights: [
+      {
+        id: "lab-ui-style-beta",
+        badge: "beta",
+        title: "Opt-in Lab UI Style (Beta)",
+        shortTitle: "Lab UI Style Beta",
+        summary:
+          "Try LockeLab’s new tactile Field Notebook look from Appearance & Settings—featuring unified tonal light chrome, a 4-plane surface hierarchy, and crisp typography. Original remains the default and stays completely untouched whenever you want to switch back.",
+        mobileSummary:
+          "Try the new Lab UI Style in Appearance & Settings with unified light chrome and tactile surfaces. Original stays untouched.",
+        action: { id: "open-settings", label: "Open Appearance Settings" },
+      },
+      {
+        id: "lab-themes-and-accents",
+        badge: "improved",
+        title: "Refined 12 Color Themes & Mode-Aware Accents",
+        shortTitle: "Themes & Accents",
+        summary:
+          "All 4 light and 8 dark Color Themes are retuned for Lab with WCAG AA contrast across every Accent override, paired with live style-aware previews and instant in-place switching.",
+        mobileSummary:
+          "All 12 Color Themes and 6 Accents are retuned for Lab with live previews and instant switching.",
+        action: { id: "open-settings", label: "Preview Themes" },
+      },
+      {
+        id: "lab-flagship-workspaces",
+        badge: "improved",
+        title: "Revamped Flagship Workspaces & Mobile Capsule Dock",
+        shortTitle: "Revamped Workspaces",
+        summary:
+          "Run Tracker, Bosses, Roster, Damage Calc, Pokédex, and Save Editor gain Lab’s Split Desk, 3-Column Specimen Desk, and Surgical Workbench layouts alongside a streamlined mobile capsule omni dock.",
+        mobileSummary:
+          "Tracker, Bosses, Roster, Calc, Pokédex, Save Editor, and the mobile omni dock get Lab’s new layouts.",
+        action: { id: "open-calc", label: "Open Calc" },
+      },
+    ],
+    fixes: [
+      "Verified dual-style persistence and pre-paint theme-color bootstrap so switching between Original and Lab never flashes",
+      "Polished cross-theme contrast, dark-mode hover states, and modal/overlay inheritance across all 12 themes in Lab",
+      "Added Edge Cap and +50 quick-inject controls in the Lab Save Editor Workbench while preserving read-only safeguards",
+    ],
+  },
+  {
     version: "1.0.0",
     date: "Dec 2026",
     subtitle: "LockeLab 1.0: Radical Red v4.1 save import, Cloud Sync out of beta, unified run backups, and complete Gen 1–7 encounter data.",
