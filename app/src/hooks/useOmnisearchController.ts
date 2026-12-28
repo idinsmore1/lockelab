@@ -24,9 +24,12 @@ export interface UseOmnisearchControllerOptions {
   onEscape?: () => void;
 }
 
+export type OmnisearchScope = "all" | SearchCategory;
+
 export interface OmnisearchController {
   query: string;
   trimmedQuery: string;
+  scope: OmnisearchScope;
   safeActiveIndex: number;
   visibleGroups: VisibleGroup[];
   visibleItems: SearchResultItem[];
@@ -37,6 +40,7 @@ export interface OmnisearchController {
   itemRefs: RefObject<Array<HTMLButtonElement | null>>;
   shouldScrollRef: RefObject<boolean>;
   handleQueryChange: (nextQuery: string) => void;
+  handleScopeChange: (nextScope: OmnisearchScope) => void;
   resetQuery: (focusInput?: boolean) => void;
   expandCategory: (category: SearchCategory) => void;
   setHoveredIndex: (index: number) => void;
@@ -56,6 +60,7 @@ export function useOmnisearchController({
   onEscape,
 }: UseOmnisearchControllerOptions): OmnisearchController {
   const [query, setQuery] = useState("");
+  const [scope, setScope] = useState<OmnisearchScope>("all");
   const [activeIndex, setActiveIndex] = useState(0);
   const [expandedCategories, setExpandedCategories] = useState<Set<SearchCategory>>(() => new Set());
 
@@ -72,6 +77,7 @@ export function useOmnisearchController({
     nextBossId,
     categoryLimit,
     expandedCategories,
+    category: scope === "all" ? null : scope,
     enabled,
   });
 
@@ -104,9 +110,21 @@ export function useOmnisearchController({
     [clearExpanded, scrollOnInputChange],
   );
 
+  const handleScopeChange = useCallback(
+    (nextScope: OmnisearchScope): void => {
+      setScope(nextScope);
+      setActiveIndex(0);
+      clearExpanded();
+      if (scrollOnInputChange) shouldScrollRef.current = true;
+      inputRef.current?.focus();
+    },
+    [clearExpanded, scrollOnInputChange],
+  );
+
   const resetQuery = useCallback(
     (focusInput = false): void => {
       setQuery("");
+      setScope("all");
       setActiveIndex(0);
       clearExpanded();
       shouldScrollRef.current = false;
@@ -165,6 +183,7 @@ export function useOmnisearchController({
   return {
     query,
     trimmedQuery: query.trim(),
+    scope,
     safeActiveIndex,
     visibleGroups,
     visibleItems,
@@ -175,6 +194,7 @@ export function useOmnisearchController({
     itemRefs,
     shouldScrollRef,
     handleQueryChange,
+    handleScopeChange,
     resetQuery,
     expandCategory,
     setHoveredIndex,

@@ -191,6 +191,39 @@ describe("searchOmnisearch", () => {
     expect(locationGroup!.items.length).toBeGreaterThan(0);
   });
 
+  it("filters results by category scope for both empty and non-empty queries", () => {
+    const emptyPokemon = searchOmnisearch(platinumIndex, "", { category: "pokemon" });
+    expect(emptyPokemon).toHaveLength(1);
+    expect(emptyPokemon[0].category).toBe("pokemon");
+    expect(emptyPokemon[0].items.length).toBeGreaterThan(0);
+
+    const emptyMoves = searchOmnisearch(platinumIndex, "", { category: "move" });
+    expect(emptyMoves).toHaveLength(1);
+    expect(emptyMoves[0].category).toBe("move");
+    expect(emptyMoves[0].items.length).toBeGreaterThan(0);
+
+    const emptyLocations = searchOmnisearch(platinumIndex, "", { category: "location" });
+    expect(emptyLocations).toHaveLength(1);
+    expect(emptyLocations[0].category).toBe("location");
+    expect(emptyLocations[0].items.length).toBeGreaterThan(0);
+
+    const emptyTrainers = searchOmnisearch(platinumIndex, "", {
+      nextBossId: "leader-roark",
+      category: "trainer",
+    });
+    expect(emptyTrainers).toHaveLength(1);
+    expect(emptyTrainers[0].category).toBe("trainer");
+    expect(emptyTrainers[0].items[0].slug).toBe("leader-roark");
+
+    const scopedMoves = searchOmnisearch(platinumIndex, "rock", { category: "move" });
+    expect(scopedMoves).toHaveLength(1);
+    expect(scopedMoves[0].category).toBe("move");
+    expect(scopedMoves[0].items.every((item) => item.kind === "move")).toBe(true);
+
+    const noMatchesInScope = searchOmnisearch(platinumIndex, "garchomp", { category: "move" });
+    expect(noMatchesInScope).toEqual([]);
+  });
+
   it("caches buildOmnisearchIndex per GameBundle reference via WeakMap", () => {
     const first = buildOmnisearchIndex(platinumBundle);
     const second = buildOmnisearchIndex(platinumBundle);

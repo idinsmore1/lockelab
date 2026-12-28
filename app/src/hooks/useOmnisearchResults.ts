@@ -31,20 +31,21 @@ export interface OmnisearchResultsOptions {
   nextBossId: string | null;
   categoryLimit: number;
   expandedCategories: ReadonlySet<SearchCategory>;
+  category?: SearchCategory | null;
   enabled?: boolean;
 }
 
 export function useOmnisearchResults(
   index: OmnisearchIndex | null,
   query: string,
-  { nextBossId, categoryLimit, expandedCategories, enabled = true }: OmnisearchResultsOptions,
+  { nextBossId, categoryLimit, expandedCategories, category = null, enabled = true }: OmnisearchResultsOptions,
 ): { visibleGroups: VisibleGroup[]; visibleItems: SearchResultItem[] } {
   const allGroups = useMemo(
     () =>
       !enabled || !index
         ? []
-        : searchOmnisearch(index, query, { nextBossId, maxPerCategory: MAX_RESULTS_PER_CATEGORY }),
-    [enabled, index, query, nextBossId],
+        : searchOmnisearch(index, query, { nextBossId, maxPerCategory: MAX_RESULTS_PER_CATEGORY, category }),
+    [enabled, index, query, nextBossId, category],
   );
 
   return useMemo(() => {
