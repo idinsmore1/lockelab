@@ -22,6 +22,9 @@ import {
   Check,
   Download,
   HardDrive,
+  Lock,
+  Minus,
+  Plus,
   RefreshCw,
   RotateCcw,
   Save,
@@ -32,7 +35,7 @@ import {
   User,
 } from "lucide-react";
 import type { DerivedDexIndex } from "../data/dex";
-import { getNextEvolutions } from "../data/evolutions";
+import { getNextEvolutions, type EvolutionConditionBadge } from "../data/evolutions";
 import { titleCaseSlug } from "../data/format";
 import {
   assessSaveIdentityMismatch,
@@ -52,6 +55,8 @@ import {
   clampEditableBagItemTotal,
   countBagItemSlots,
   countPocketSlotsUsed,
+  edgeExpForLevel,
+  expForLevel,
   getAbilityIdToSlugMap,
   getMaxEditableBagItemTotal,
   getMoveIdToSlugMap,
@@ -73,7 +78,7 @@ import {
   type WriteLinkedSaveFileResult,
 } from "../hooks/useSaveFileHandle";
 import { usePopoverDismiss } from "../hooks/usePopoverDismiss";
-import { useSettingsStore } from "../state/settingsStore";
+import { useIsLab, useSettingsStore } from "../state/settingsStore";
 import type { GameBundle, PokemonEntry, StatSpread } from "../types/bundle";
 import type { RunState, TabKind } from "../types/run";
 import { ModalShell } from "./ModalShell";
@@ -81,7 +86,7 @@ import { ItemSprite } from "./ItemSprite";
 import { PokemonSprite } from "./PokemonSprite";
 import { SaveFileDropzone } from "./SaveFileGuide";
 import { TypeBadge } from "./TypeBadge";
-import { Card, FOCUS_RING } from "./ui";
+import { Card, FOCUS_RING, HoverTooltip } from "./ui";
 
 export interface EditorDraftController {
   downloadDraftCopy: () => boolean;
@@ -177,15 +182,15 @@ function PendingIncomingSaveBanner({
   return (
     <div
       role="alert"
-      className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-950"
+      className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-950 lab:rounded-[14px] lab:border-amber-300 lab:bg-amber-50 lab:text-amber-950 lab:dark:border-amber-400/35 lab:dark:bg-amber-500/15 lab:dark:text-amber-100"
     >
       <div className="flex items-start gap-2 min-w-0">
-        <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" aria-hidden="true" />
+        <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 lab:dark:text-amber-300" aria-hidden="true" />
         <div className="min-w-0">
           <div className="font-semibold">
             Newer active save accepted ({fileName}) while you have unsaved edits
           </div>
-          <p className="mt-0.5 text-[11px] text-amber-900">
+          <p className="mt-0.5 text-[11px] text-amber-900 lab:dark:text-amber-200">
             Your draft is preserved and direct linked writes are blocked until you load the incoming save.
           </p>
         </div>
@@ -195,7 +200,7 @@ function PendingIncomingSaveBanner({
           type="button"
           disabled={disabled}
           onClick={onDownloadDraft}
-          className={`inline-flex cursor-pointer items-center gap-1 rounded-lg border border-amber-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-amber-950 transition hover:bg-amber-100/70 disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS_RING}`}
+          className={`ce-btn-secondary inline-flex cursor-pointer items-center gap-1 px-2.5 py-1 text-[11px] font-semibold disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS_RING}`}
         >
           <Download className="h-3 w-3" aria-hidden="true" />
           <span>Download draft copy</span>
@@ -204,7 +209,7 @@ function PendingIncomingSaveBanner({
           type="button"
           disabled={disabled}
           onClick={onDiscardAndLoad}
-          className={`inline-flex cursor-pointer items-center gap-1 rounded-lg bg-[var(--ce-accent)] px-2.5 py-1 text-[11px] font-semibold text-white transition hover:bg-[var(--ce-accent-hover)] disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS_RING}`}
+          className={`ce-btn-primary inline-flex cursor-pointer items-center gap-1 px-2.5 py-1 text-[11px] font-semibold disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS_RING}`}
         >
           <span>Discard edits &amp; load incoming</span>
         </button>
@@ -212,7 +217,7 @@ function PendingIncomingSaveBanner({
           type="button"
           disabled={disabled}
           onClick={onDismiss}
-          className={`rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer ${FOCUS_RING}`}
+          className={`ce-btn-secondary cursor-pointer px-2.5 py-1 text-[11px] font-medium disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS_RING}`}
         >
           Keep editing draft
         </button>
@@ -285,6 +290,12 @@ function BufferedRangeSlider({
       className={className}
     />
   );
+}
+
+function formatEvolutionConditions(conditions: readonly EvolutionConditionBadge[]): string {
+  return conditions
+    .map((c) => (c.sublabel ? `${c.label} · ${c.sublabel}` : c.label))
+    .join(" / ");
 }
 
 function getNatureStatSummary(natureIdx: number): {
@@ -416,9 +427,9 @@ export function SaveEditorMismatchBanner({
   return (
     <div
       role="alert"
-      className={`flex items-start gap-2.5 bg-amber-50 text-xs text-amber-950 ${className}`}
+      className={`flex items-start gap-2.5 bg-amber-50 text-xs text-amber-950 lab:border-amber-300 lab:bg-amber-50 lab:text-amber-950 lab:dark:border-amber-400/35 lab:dark:bg-amber-500/15 lab:dark:text-amber-100 ${className}`}
     >
-      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" aria-hidden="true" />
+      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 lab:dark:text-amber-300" aria-hidden="true" />
       <div className="min-w-0 space-y-1">
         <div className="font-semibold">
           {!mismatch
@@ -430,11 +441,11 @@ export function SaveEditorMismatchBanner({
                 : "Save does not match this run's game"}
         </div>
         {mismatch?.reasons.map((reason) => (
-          <p key={reason} className="wrap-anywhere text-amber-900">
+          <p key={reason} className="wrap-anywhere text-amber-900 lab:dark:text-amber-200">
             {reason}
           </p>
         ))}
-        {detailNote && <p className="font-medium text-amber-900">{detailNote}</p>}
+        {detailNote && <p className="font-medium text-amber-900 lab:dark:text-amber-200">{detailNote}</p>}
       </div>
     </div>
   );
@@ -478,7 +489,7 @@ export function SaveEditorExportFooter({
     <div className="flex w-full flex-wrap items-center justify-between gap-3">
       {exportGuards.canSyncToRun && (
         <label
-          className={`inline-flex items-center gap-1.5 text-xs text-slate-700 select-none ${
+          className={`inline-flex items-center gap-1.5 text-xs text-slate-700 select-none lab:text-[var(--ce-text)] ${
             isWritingDisk ? "cursor-not-allowed opacity-60" : "cursor-pointer"
           }`}
         >
@@ -487,7 +498,7 @@ export function SaveEditorExportFooter({
             checked={syncToRunOnSave}
             disabled={isWritingDisk}
             onChange={(e) => onToggleSyncToRun(e.target.checked)}
-            className="h-3.5 w-3.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 disabled:cursor-not-allowed"
+            className="h-3.5 w-3.5 rounded border-slate-300 text-indigo-600 accent-[var(--ce-accent)] focus:ring-indigo-500 disabled:cursor-not-allowed"
           />
           <span>Also sync edits to LockeLab run</span>
         </label>
@@ -500,7 +511,7 @@ export function SaveEditorExportFooter({
           onClick={() => {
             if (!isWritingDisk) onCancel();
           }}
-          className={`rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer ${FOCUS_RING}`}
+          className={`ce-btn-secondary cursor-pointer px-3 py-1.5 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS_RING}`}
         >
           Cancel
         </button>
@@ -516,7 +527,7 @@ export function SaveEditorExportFooter({
             onClick={() => {
               if (!isWritingDisk && exportGuards.canWriteLinked && emulatorClosedAck) onWriteLinked();
             }}
-            className={`inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-800 hover:bg-indigo-100 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer ${FOCUS_RING}`}
+            className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-800 hover:bg-indigo-100 disabled:cursor-not-allowed disabled:opacity-50 lab:border-[var(--ce-accent-border)] lab:bg-[var(--ce-accent-soft)] lab:text-[var(--ce-accent-text)] lab:hover:opacity-90 ${FOCUS_RING}`}
           >
             {isWritingDisk ? (
               <RefreshCw className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
@@ -533,8 +544,8 @@ export function SaveEditorExportFooter({
           title="Download a separate patched file without changing your active run, linked file, or monitoring"
           className={
             plainCopyOnly
-              ? `inline-flex items-center gap-1.5 rounded-lg bg-[var(--ce-accent)] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[var(--ce-accent-hover)] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer ${FOCUS_RING}`
-              : `inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer ${FOCUS_RING}`
+              ? `ce-btn-primary inline-flex cursor-pointer items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS_RING}`
+              : `ce-btn-secondary inline-flex cursor-pointer items-center gap-1.5 px-3 py-1.5 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS_RING}`
           }
         >
           <Download className="h-3.5 w-3.5" aria-hidden="true" />
@@ -548,7 +559,7 @@ export function SaveEditorExportFooter({
               if (!isWritingDisk && exportGuards.canDownloadAsActive) onDownloadActive();
             }}
             title="Download the patched save, update your active save/run, and pause watching the old linked file"
-            className={`inline-flex items-center gap-1.5 rounded-lg bg-[var(--ce-accent)] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[var(--ce-accent-hover)] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer ${FOCUS_RING}`}
+            className={`ce-btn-primary inline-flex cursor-pointer items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS_RING}`}
           >
             <Download className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Download &amp; use as active save</span>
@@ -642,12 +653,12 @@ export function EmulatorCloseConfirmation({
 }): ReactElement {
   const warningId = "linked-write-emulator-warning";
   return (
-    <div className="space-y-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-950">
+    <div className="space-y-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-950 lab:rounded-[14px] lab:border-amber-300 lab:bg-amber-50 lab:text-amber-950 lab:dark:border-amber-400/35 lab:dark:bg-amber-500/15 lab:dark:text-amber-100">
       <div className="flex items-start gap-2">
-        <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" aria-hidden="true" />
+        <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 lab:dark:text-amber-300" aria-hidden="true" />
         <div className="min-w-0 space-y-1">
           <div className="font-semibold">Close the game in your emulator first</div>
-          <p id={warningId} className="leading-relaxed text-amber-900">
+          <p id={warningId} className="leading-relaxed text-amber-900 lab:dark:text-amber-200">
             Overwriting a linked save while the game is open can cause later in-game saves to be
             lost or revert these edits. Close the game first, or use &ldquo;Download a copy&rdquo;
             instead.
@@ -655,7 +666,7 @@ export function EmulatorCloseConfirmation({
         </div>
       </div>
       <label
-        className={`flex items-start gap-2.5 rounded-lg border border-amber-200 bg-white/80 px-2.5 py-2 text-xs font-medium text-slate-900 select-none ${
+        className={`ce-sheet flex items-start gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium text-slate-900 select-none lab:text-[var(--ce-text)] ${
           disabled ? "cursor-not-allowed opacity-70" : "cursor-pointer"
         }`}
       >
@@ -696,6 +707,7 @@ export const SaveEditorWorkspace = memo(function SaveEditorWorkspace({
   isActive = true,
 }: SaveEditorWorkspaceProps): ReactElement {
   const { isCompact } = useSettingsStore();
+  const isLab = useIsLab();
   const saveModRef = useRef<typeof import("../data/save") | null>(null);
   const [pickerError, setPickerError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -1287,6 +1299,7 @@ export const SaveEditorWorkspace = memo(function SaveEditorWorkspace({
         displaySpeciesName: sp?.entry.display_name ?? `Pokémon #${effectiveSpeciesId}`,
         nickname: edit?.nickname ?? mon.nickname,
         level: edit?.level ?? baseLevel,
+        exp: edit?.exp ?? mon.exp,
         natureIndex: edit?.natureIndex ?? mon.natureIndex,
         abilityId: edit?.abilityId !== undefined ? edit.abilityId : mon.abilityId,
         abilitySlot: edit?.abilitySlot !== undefined ? edit.abilitySlot : mon.abilitySlot,
@@ -1390,6 +1403,7 @@ export const SaveEditorWorkspace = memo(function SaveEditorWorkspace({
       if (changedEdit.speciesId === mon.speciesNationalId) delete changedEdit.speciesId;
       if (changedEdit.nickname === mon.nickname) delete changedEdit.nickname;
       if (changedEdit.level === origLv) delete changedEdit.level;
+      if (changedEdit.exp === mon.exp) delete changedEdit.exp;
       if (changedEdit.natureIndex === mon.natureIndex) delete changedEdit.natureIndex;
       if (changedEdit.abilityId === mon.abilityId) delete changedEdit.abilityId;
       if (changedEdit.abilitySlot === mon.abilitySlot) delete changedEdit.abilitySlot;
@@ -1409,8 +1423,25 @@ export const SaveEditorWorkspace = memo(function SaveEditorWorkspace({
       if (edit.nickname !== undefined && edit.nickname !== mon.nickname) {
         diffs.push(`${label}: Nickname "${mon.nickname}" → "${edit.nickname}"`);
       }
+      const monGrowthRate = eff.speciesEntry?.growth_rate ?? "medium";
       if (edit.level !== undefined && edit.level !== origLv) {
-        diffs.push(`${label}: Lv ${origLv} → Lv ${edit.level}`);
+        const isEdged =
+          edit.exp !== undefined &&
+          edit.exp !== mon.exp &&
+          edit.level < 100 &&
+          edit.exp === edgeExpForLevel(edit.level, monGrowthRate);
+        diffs.push(
+          isEdged
+            ? `${label}: Lv ${origLv} → Lv ${edit.level} (EXP ${edit.exp!.toLocaleString()} · edged)`
+            : `${label}: Lv ${origLv} → Lv ${edit.level}`,
+        );
+      } else if (edit.exp !== undefined && edit.exp !== mon.exp) {
+        const isEdged = origLv < 100 && edit.exp === edgeExpForLevel(origLv, monGrowthRate);
+        diffs.push(
+          isEdged
+            ? `${label}: EXP ${mon.exp.toLocaleString()} → ${edit.exp.toLocaleString()} (edged to Lv ${origLv})`
+            : `${label}: EXP ${mon.exp.toLocaleString()} → ${edit.exp.toLocaleString()}`,
+        );
       }
       if (edit.natureIndex !== undefined && edit.natureIndex !== mon.natureIndex) {
         const fromNat = mon.natureIndex !== null ? titleCaseSlug(NATURE_INDEX_TO_SLUG[mon.natureIndex] ?? "") : "—";
@@ -2326,6 +2357,1131 @@ export const SaveEditorWorkspace = memo(function SaveEditorWorkspace({
   const activeBadges = trainerEdit.badges ?? snapshot.trainer.badges;
   const activeKantoBadges = trainerEdit.kantoBadges ?? snapshot.trainer.kantoBadges;
 
+  const isBagQuickInjectDisabled =
+    !writable || !snapshot.bag.supported || snapshot.bag.pockets.every((p) => Boolean(p.readOnlyReason));
+  const isGen3PlusBagQuickInjectDisabled = isBagQuickInjectDisabled || gen <= 2;
+
+  const statusBadgeText = snapshot.parsed.nonVanillaLayout
+    ? snapshot.parsed.nonVanillaLayout.hasOutOfRangeIds
+      ? "Non-vanilla · Read-only"
+      : "Unverified data · Read-only"
+    : "Checksums OK";
+
+  const statusBadgeEl = snapshot.parsed.nonVanillaLayout ? (
+    <span className="inline-flex items-center gap-1 rounded-md border border-amber-300 bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-900 lab:dark:border-amber-400/35 lab:dark:bg-amber-500/15 lab:dark:text-amber-200">
+      <ShieldAlert className="h-3.5 w-3.5 text-amber-600 lab:dark:text-amber-300" aria-hidden="true" />
+      <span>{statusBadgeText}</span>
+    </span>
+  ) : (
+    <span className="inline-flex items-center gap-1 rounded-md border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-800 lab:border-emerald-300/80 lab:dark:border-emerald-400/35 lab:dark:bg-emerald-500/15 lab:dark:text-emerald-200">
+      <ShieldCheck className="h-3.5 w-3.5 text-emerald-600 lab:dark:text-emerald-300" aria-hidden="true" />
+      <span>{statusBadgeText}</span>
+    </span>
+  );
+
+  const handleAddItemToActivePocket = (): void => {
+    if (!activePocket || !selectedItem) return;
+    const itemId = selectedItem.id;
+    const curPocket = bagCounts[activePocket.id] ?? {};
+    const curQty = curPocket[itemId] ?? 0;
+    const maxTotal = getMaxEditableBagItemTotal(activePocket, curPocket, itemId);
+    if (maxTotal <= 0) {
+      setError(`"${activePocket.label}" pocket is full (${activePocket.capacity}/${activePocket.capacity} slots).`);
+      return;
+    }
+    if (curQty >= maxTotal) {
+      setStatusNotice(
+        `${getItemDisplayName(itemId)} is already at the maximum (${maxTotal.toLocaleString()}) in ${activePocket.label}.`,
+      );
+      return;
+    }
+    setError(null);
+    setBagCounts((prev) => {
+      const prevPocket = prev[activePocket.id] ?? {};
+      const prevQty = prevPocket[itemId] ?? 0;
+      const nextQty = clampEditableBagItemTotal(activePocket, prevPocket, itemId, prevQty + 1, 0);
+      if (nextQty <= prevQty) return prev;
+      return {
+        ...prev,
+        [activePocket.id]: {
+          ...prevPocket,
+          [itemId]: nextQty,
+        },
+      };
+    });
+  };
+
+  const setBagItemQty = (pocket: SaveEditorSnapshot["bag"]["pockets"][number], itemId: number, rawNext: number, minVal: number): void => {
+    setBagCounts((prev) => {
+      const prevPocket = prev[pocket.id] ?? {};
+      const nextQty = clampEditableBagItemTotal(pocket, prevPocket, itemId, rawNext, minVal);
+      return {
+        ...prev,
+        [pocket.id]: {
+          ...prevPocket,
+          [itemId]: nextQty,
+        },
+      };
+    });
+  };
+
+  const saveMetaSummary = `${acceptedSave?.source === "cloud-backup" && loadedMeta?.sha256 === acceptedSave.sha256 ? "Cloud backup · " : ""}${formatBytesSize(snapshot.rawBytes.length)} · ${snapshot.parsed.gameHintLabel}`;
+
+  const safetyBannersEl = (
+    <>
+      {copyOnly && (
+        <p role="note" className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950 lab:rounded-[14px] lab:dark:border-amber-400/35 lab:dark:bg-amber-500/15 lab:dark:text-amber-100">
+          {GEN7_COPY_WARNING}
+        </p>
+      )}
+      {!writable && snapshot.readOnlyReason && (
+        <div role="alert" className="flex items-start gap-2.5 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-950 lab:rounded-[14px] lab:dark:border-amber-400/35 lab:dark:bg-amber-500/15 lab:dark:text-amber-100">
+          <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 lab:dark:text-amber-300" aria-hidden="true" />
+          <span className="min-w-0 wrap-anywhere">{snapshot.readOnlyReason}</span>
+        </div>
+      )}
+      {saveMismatch?.hasMismatch && (
+        <SaveEditorMismatchBanner
+          mismatch={saveMismatch}
+          detailNote={
+            writable
+              ? "Writing to the linked file and syncing edits into this run are disabled while this file does not match the run. You can still download a separate copy."
+              : null
+          }
+          className="rounded-xl border border-amber-300 px-3.5 py-2.5 lab:rounded-[14px]"
+        />
+      )}
+      {pendingIncomingSave && (
+        <PendingIncomingSaveBanner
+          fileName={pendingIncomingSave.fileName}
+          onDownloadDraft={() => handleDownloadDraftCopy()}
+          onDiscardAndLoad={handleDiscardDraftAndLoadLatest}
+          onDismiss={() => setPendingIncomingSave(null)}
+        />
+      )}
+      {error && (
+        <div
+          role="alert"
+          className="flex items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-800 lab:rounded-[14px] lab:border-rose-300/80 lab:bg-rose-50 lab:text-rose-900 lab:dark:border-rose-400/35 lab:dark:bg-rose-500/15 lab:dark:text-rose-200"
+        >
+          <div className="flex items-center gap-2 min-w-0">
+            <AlertTriangle className="h-4 w-4 shrink-0 text-red-600 lab:text-rose-600 lab:dark:text-rose-300" aria-hidden="true" />
+            <span className="min-w-0 wrap-anywhere">{error}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setError(null)}
+            className="shrink-0 cursor-pointer font-semibold text-red-700 hover:text-red-900 lab:text-rose-700 lab:dark:text-rose-200"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
+      {statusNotice && (
+        <div
+          role="status"
+          className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-medium text-emerald-900 lab:rounded-[14px] lab:border-emerald-300/80 lab:dark:border-emerald-400/35 lab:dark:bg-emerald-500/15 lab:dark:text-emerald-200"
+        >
+          <Check className="h-4 w-4 shrink-0 text-emerald-600 lab:dark:text-emerald-300" aria-hidden="true" />
+          <span className="min-w-0 break-words">{statusNotice}</span>
+        </div>
+      )}
+    </>
+  );
+
+  const exportModalsEl = (
+    <>
+      {/* Export & Checksum Verification Modal */}
+      <ModalShell
+        isOpen={exportPreview !== null}
+        canClose={!isWritingDisk}
+        closeOnEscape={!isWritingDisk}
+        swipeToDismiss={!isWritingDisk}
+        onClose={() => {
+          if (!isWritingDisk) setExportPreview(null);
+        }}
+        titleId="save-editor-export-title"
+        title={copyOnly ? "Unsigned Gen 7 copy preview" : "Verified Save Patch Preview"}
+        subtitle={
+          isWritingDisk
+            ? "Writing to linked save file — please wait until this finishes."
+            : copyOnly
+              ? "Re-sign the copy in PKHeX before playing."
+              : mismatchCopyOnly
+                ? "Only a separate copy is available."
+                : "Review your changes before saving."
+        }
+        maxWidthClass="max-w-xl"
+        footer={
+          <SaveEditorExportFooter
+            copyOnly={copyOnly}
+            mismatchCopyOnly={mismatchCopyOnly}
+            canWriteLinkedFile={canWriteLinkedFile}
+            isDraftStaleAgainstActive={isDraftStaleAgainstActive}
+            isWritingDisk={isWritingDisk}
+            emulatorClosedAck={emulatorClosedAck}
+            cancelButtonRef={exportCancelBtnRef}
+            syncToRunOnSave={syncToRunOnSave}
+            exportGuards={exportGuards}
+            onToggleSyncToRun={setSyncToRunOnSave}
+            onCancel={() => {
+              if (!isWritingDisk) setExportPreview(null);
+            }}
+            onWriteLinked={() => void handleConfirmWriteLinked()}
+            onDownloadCopy={handleConfirmDownloadCopy}
+            onDownloadActive={() => void handleConfirmDownloadActive()}
+          />
+        }
+      >
+        {review?.plan.requiresReview && <SaveSyncReviewPanel bundle={bundle} run={review.baseRun} plan={review.plan}
+          decisions={decisions} onChangeDecisions={next => { if (!isWritingDisk) setSelection({ review, decisions: next }); }}
+          disabled={isWritingDisk}
+          validationError={validation.error} />}
+        {(saveMismatch?.hasMismatch || mismatchCopyOnly) && (
+          <SaveEditorMismatchBanner
+            mismatch={saveMismatch?.hasMismatch ? saveMismatch : null}
+            detailNote="Writing to the linked file and syncing edits into this run are disabled on a mismatch. Only Download a copy is available."
+            className={`${review?.plan.requiresReview ? "mt-3 " : ""}mb-3 rounded-xl border border-amber-300 px-3 py-2.5`}
+          />
+        )}
+        {exportPreview && (
+          <div className="space-y-4 text-xs" aria-busy={isWritingDisk || undefined}>
+            {isWritingDisk && (
+              <div
+                ref={writingStatusRef}
+                tabIndex={-1}
+                role="status"
+                aria-live="polite"
+                className={`flex items-start gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2.5 text-indigo-900 lab:border-[var(--ce-accent-border)] lab:bg-[var(--ce-accent-soft)] lab:text-[var(--ce-text)] ${FOCUS_RING}`}
+              >
+                <RefreshCw className="mt-0.5 h-4 w-4 shrink-0 animate-spin text-indigo-600 lab:text-[var(--ce-accent-text)]" aria-hidden="true" />
+                <span className="min-w-0 break-words">
+                  <strong>Writing to &ldquo;{linkedFileName ?? snapshot.parsed.fileName}&rdquo;…</strong>{" "}
+                  Waiting for browser permission, write lock, and verification. Keep this dialog open until writing finishes.
+                </span>
+              </div>
+            )}
+            {pendingIncomingSave && (
+              <PendingIncomingSaveBanner
+                fileName={pendingIncomingSave.fileName}
+                disabled={isWritingDisk}
+                onDownloadDraft={() => handleDownloadDraftCopy()}
+                onDiscardAndLoad={handleDiscardDraftAndLoadLatest}
+                onDismiss={() => setPendingIncomingSave(null)}
+              />
+            )}
+
+            {error && (
+              <div
+                ref={exportErrorRef}
+                tabIndex={-1}
+                role="alert"
+                className={`flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-red-800 lab:border-rose-300/80 lab:bg-rose-50 lab:text-rose-900 lab:dark:border-rose-400/35 lab:dark:bg-rose-500/15 lab:dark:text-rose-200 ${FOCUS_RING}`}
+              >
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-red-600 lab:text-rose-600 lab:dark:text-rose-300" aria-hidden="true" />
+                <span className="min-w-0 break-words">{error}</span>
+              </div>
+            )}
+            {copyOnly ? (
+              <p role="alert" className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-amber-950 lab:dark:border-amber-400/35 lab:dark:bg-amber-500/15 lab:dark:text-amber-100">
+                {GEN7_COPY_WARNING}
+              </p>
+            ) : <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-emerald-900 lab:rounded-lg lab:border-emerald-300/80 lab:dark:border-emerald-400/35 lab:dark:bg-emerald-500/15 lab:dark:text-emerald-200">
+              <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-600 lab:dark:text-emerald-300" aria-hidden="true" />
+              <span>
+                <strong>Integrity Verified:</strong> Output size (
+                {exportPreview.result.bytes.length.toLocaleString()} bytes),{" "}
+                {exportPreview.result.reparsed.party.length +
+                  exportPreview.result.reparsed.boxes.length}{" "}
+                Pokémon structs, emulator footers, and all block checksums re-parsed cleanly.
+              </span>
+            </div>}
+
+            {!copyOnly &&
+              !mismatchCopyOnly &&
+              canWriteLinkedFile &&
+              !isDraftStaleAgainstActive &&
+              decisions.rollbackAction !== "create-separate-run" && (
+                <EmulatorCloseConfirmation
+                  checked={emulatorClosedAck}
+                  disabled={isWritingDisk}
+                  onChange={setEmulatorClosedAck}
+                />
+              )}
+
+            <div className="space-y-1.5">
+              <div className="font-semibold text-slate-700 lab:text-[var(--ce-text)] tabular-nums">
+                Pending Surgical Edits ({exportPreview.diffs.length})
+              </div>
+              {exportPreview.diffs.length === 0 ? (
+                <p className="ce-well rounded-lg px-3 py-2 text-slate-500 lab:text-[var(--ce-text-muted)]">
+                  No field changes — exporting produces an unmodified, checksum-verified copy.
+                </p>
+              ) : (
+                <div className="max-h-48 space-y-1 overflow-y-auto pr-1">
+                  {exportPreview.diffs.map((line, idx) => (
+                    <div
+                      key={idx}
+                      className="ce-well flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-slate-800 lab:text-[var(--ce-text)] tabular-nums"
+                    >
+                      <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-indigo-600 lab:bg-[var(--ce-accent)]" />
+                      <span>{line}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {exportPreview.result.checksums.length > 0 && (
+              <div className="space-y-1.5">
+                <div className="font-semibold text-slate-700 lab:text-[var(--ce-text)]">Recalculated Checksums</div>
+                <div className="ce-well space-y-1 rounded-xl p-2.5 font-mono text-[11px] text-slate-800 lab:text-[var(--ce-text)] tabular-nums">
+                  {exportPreview.result.checksums.map((c: SaveChecksumChange, i: number) => (
+                    <div key={i} className="flex items-center justify-between gap-2">
+                      <span className="truncate text-slate-500 lab:text-[var(--ce-text-muted)]">{c.block}</span>
+                      <span className="shrink-0 font-semibold text-emerald-700 lab:dark:text-emerald-300">
+                        {c.before} → {c.after}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+      </ModalShell>
+
+      <ModalShell
+        isOpen={confirmDialog !== null}
+        onClose={() => setConfirmDialog(null)}
+        titleId="save-editor-confirm-title"
+        title={confirmDialog?.title ?? "Confirm"}
+        maxWidthClass="max-w-md"
+        escapeOptions={{ exclusive: true }}
+        footer={
+          <div className="flex w-full justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setConfirmDialog(null)}
+              className={`ce-btn-secondary cursor-pointer px-3.5 py-2 text-xs font-semibold ${FOCUS_RING}`}
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                const action = confirmDialog?.onConfirm;
+                setConfirmDialog(null);
+                action?.();
+              }}
+              className={`cursor-pointer rounded-lg bg-amber-600 px-4 py-2 text-xs font-semibold text-white hover:bg-amber-700 ${FOCUS_RING}`}
+            >
+              {confirmDialog?.confirmLabel ?? "Continue"}
+            </button>
+          </div>
+        }
+      >
+        <p className="text-sm text-slate-700 lab:text-[var(--ce-text)]">{confirmDialog?.message}</p>
+      </ModalShell>
+    </>
+  );
+
+  if (isLab) {
+    return (
+      <div className="space-y-3.5">
+        {fileInputEl}
+
+        {/* Fused Lab Command Header (.ce-sheet-lab): single row on sm+, 2-row on <sm with inline Revert & omitted top Export .sav */}
+        <header className="ce-sheet-lab flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-xs sm:px-3.5 sm:py-2.5">
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
+            <span
+              className={`h-2 w-2 shrink-0 rounded-full ${writable ? "bg-emerald-500" : "bg-amber-500"}`}
+              aria-hidden="true"
+            />
+            <span
+              title={`${snapshot.parsed.fileName} (${saveMetaSummary})`}
+              className="max-w-[170px] truncate font-mono font-bold text-[var(--ce-text)] sm:max-w-[210px]"
+            >
+              {snapshot.parsed.fileName}
+            </span>
+            <span className="hidden text-[11px] text-[var(--ce-text-muted)] lg:inline">
+              {saveMetaSummary}
+            </span>
+            {statusBadgeEl}
+            {diffLines.length > 0 && (
+              <span className="inline-flex items-center rounded-md border border-amber-300 bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-900 tabular-nums dark:border-amber-400/35 dark:bg-amber-500/15 dark:text-amber-200">
+                {diffLines.length} pending {diffLines.length === 1 ? "edit" : "edits"}
+              </span>
+            )}
+          </div>
+
+          {/* Center segmented sub-tabs + mobile-only inline Revert */}
+          <div className="flex w-full items-center justify-between gap-1.5 sm:w-auto sm:justify-start">
+            <div className="ce-well inline-flex min-w-0 items-center gap-0.5 overflow-x-auto p-0.5">
+              {(
+                [
+                  ["pokemon", "Party & Boxes", Sparkles],
+                  ["bag", "Bag & QoL", Backpack],
+                  ["trainer", "Trainer", User],
+                ] as const
+              ).map(([id, label, Icon]) => {
+                const active = subTab === id;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setSubTab(id)}
+                    className={`inline-flex cursor-pointer items-center gap-1 rounded-md px-2 py-1 text-[11px] font-semibold whitespace-nowrap transition sm:gap-1.5 sm:px-2.5 sm:text-xs ${FOCUS_RING} ${
+                      active
+                        ? "ce-btn-primary"
+                        : "text-[var(--ce-text-muted)] hover:text-[var(--ce-text)]"
+                    }`}
+                  >
+                    <Icon className="h-3 w-3 shrink-0 sm:h-3.5 sm:w-3.5" aria-hidden="true" />
+                    <span>{label}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <button
+              type="button"
+              disabled={diffLines.length === 0}
+              onClick={() => resetDraftEdits(snapshot)}
+              title="Revert all pending edits"
+              aria-label="Revert all pending edits"
+              className={`ce-btn-secondary inline-flex shrink-0 cursor-pointer items-center justify-center px-2 py-1.5 font-semibold disabled:cursor-not-allowed disabled:opacity-40 sm:hidden ${FOCUS_RING}`}
+            >
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          </div>
+
+          {/* Desktop-only right actions (mobile omits top Export .sav since Verify & Export .sav is in staging sheet below) */}
+          <div className="hidden items-center gap-1.5 sm:flex">
+            <button
+              type="button"
+              disabled={diffLines.length === 0}
+              onClick={() => resetDraftEdits(snapshot)}
+              className={`ce-btn-secondary inline-flex cursor-pointer items-center gap-1 px-2.5 py-1.5 font-semibold disabled:cursor-not-allowed disabled:opacity-40 ${FOCUS_RING}`}
+            >
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Revert</span>
+            </button>
+            <button
+              type="button"
+              disabled={!writable}
+              onClick={handleOpenExportPreview}
+              className={`ce-btn-primary inline-flex cursor-pointer items-center gap-1.5 px-3 py-1.5 font-semibold disabled:cursor-not-allowed disabled:opacity-45 ${FOCUS_RING}`}
+            >
+              <Save className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="tabular-nums">
+                Export .sav{diffLines.length > 0 ? ` (${diffLines.length})` : ""}
+              </span>
+            </button>
+          </div>
+        </header>
+
+        {/* All safety banners render above the workbench grid */}
+        {safetyBannersEl}
+
+        {/* Surgical Workbench Grid: Main column + sticky 272px Live Patch & Safety Rail at xl */}
+        <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_272px]">
+          <div className="min-w-0 space-y-3.5">
+            {subTab === "pokemon" && (
+              <>
+                {/* Horizontal Party | Boxes | Grave Sprite Strip */}
+                <section aria-label="Party and boxes roster" className={`ce-sheet space-y-2.5 ${isCompact ? "p-2.5" : "p-3"}`}>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="inline-flex flex-wrap items-center gap-1">
+                      {(
+                        [
+                          ["party", `Party (${partyEffectiveCount})`],
+                          ["boxes", `Boxes (${boxesEffectiveCount})`],
+                          ["grave", `Grave (${graveEffectiveCount})`],
+                        ] as const
+                      ).map(([id, label]) => (
+                        <button
+                          key={id}
+                          type="button"
+                          aria-pressed={rosterFilter === id}
+                          onClick={() => setRosterFilter(id)}
+                          className={`cursor-pointer px-2.5 py-1 text-xs font-semibold tabular-nums transition ${FOCUS_RING} ${
+                            rosterFilter === id ? "ce-btn-primary" : "ce-btn-secondary"
+                          }`}
+                        >
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2 text-xs">
+                      {rosterFilter === "boxes" && snapshot.parsed.boxMeta.length > 0 && (
+                        <select
+                          aria-label="Filter Box"
+                          value={selectedBoxIndex}
+                          onChange={(e) =>
+                            setSelectedBoxIndex(e.target.value === "all" ? "all" : Number(e.target.value))
+                          }
+                          className="ce-input w-auto max-w-[200px] px-2.5 py-1 text-base sm:text-xs"
+                        >
+                          <option value="all">All Non-Grave Boxes</option>
+                          {snapshot.parsed.boxMeta
+                            .filter((b) => b.index !== graveBoxIndex)
+                            .map((b) => (
+                              <option key={b.index} value={b.index}>
+                                {b.name}
+                              </option>
+                            ))}
+                        </select>
+                      )}
+                      {rosterFilter === "grave" && snapshot.parsed.boxMeta.length > 0 && (
+                        <label className="inline-flex items-center gap-1.5 text-[var(--ce-text-muted)]">
+                          <Skull className="h-3.5 w-3.5" aria-hidden="true" />
+                          <select
+                            aria-label="Grave Box"
+                            value={graveBoxIndex}
+                            onChange={(e) => setGraveBoxIndex(Number(e.target.value))}
+                            className="ce-input w-auto max-w-[180px] px-2.5 py-1 text-base sm:text-xs"
+                          >
+                            <option value={-1}>None</option>
+                            {snapshot.parsed.boxMeta.map((b) => (
+                              <option key={b.index} value={b.index}>
+                                {b.name}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                      )}
+                    </div>
+                  </div>
+
+                  {unrepresentedInView.length > 0 && (
+                    <div
+                      role="note"
+                      className="space-y-1 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-[11px] text-amber-950 dark:border-amber-400/35 dark:bg-amber-500/15 dark:text-amber-100"
+                    >
+                      <div className="flex items-center gap-1.5 font-semibold">
+                        <ShieldAlert className="h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-300" aria-hidden="true" />
+                        <span>
+                          {unrepresentedInView.length} unrepresented{" "}
+                          {unrepresentedInView.length === 1 ? "slot" : "slots"} in this view
+                        </span>
+                      </div>
+                      <ul className="list-disc space-y-0.5 pl-4 text-amber-900 dark:text-amber-200">
+                        {unrepresentedInView.slice(0, 5).map((slot, idx) => (
+                          <li key={idx} className="wrap-anywhere">
+                            {formatUnrepresentedSlotSummary(slot)}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
+                  {visibleRoster.length === 0 && unrepresentedInView.length === 0 ? (
+                    <p className="ce-well rounded-lg px-3 py-5 text-center text-xs text-[var(--ce-text-muted)]">
+                      No Pokémon in this section.
+                    </p>
+                  ) : (
+                    <div className="flex gap-2 overflow-x-auto pb-1">
+                      {visibleRoster.map((eff) => {
+                        const active = eff.mon.slotKey === selectedEff?.mon.slotKey;
+                        const natName =
+                          eff.natureIndex !== null
+                            ? titleCaseSlug(NATURE_INDEX_TO_SLUG[eff.natureIndex] ?? "")
+                            : null;
+                        return (
+                          <button
+                            key={eff.mon.slotKey}
+                            type="button"
+                            aria-pressed={active}
+                            onClick={() => setSelectedSlotKey(eff.mon.slotKey)}
+                            className={`flex w-[148px] shrink-0 cursor-pointer items-center gap-2 rounded-lg border p-2 text-left transition ${FOCUS_RING} ${
+                              active
+                                ? "border-[var(--ce-accent)] bg-[var(--ce-accent-soft)]"
+                                : "border-[var(--ce-border)] bg-[var(--ce-well)]/50 hover:bg-[var(--ce-well)]"
+                            }`}
+                          >
+                            <div className="shrink-0">
+                              <PokemonSprite
+                                meta={bundle.meta}
+                                pokemon={eff.spriteTarget}
+                                size={36}
+                              />
+                            </div>
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-center gap-1">
+                                <span className="truncate text-xs font-bold text-[var(--ce-text)]">
+                                  {eff.nickname || eff.displaySpeciesName}
+                                </span>
+                                {eff.shiny && (
+                                  <span className="shrink-0 text-[10px] text-amber-500" title="Shiny">
+                                    ★
+                                  </span>
+                                )}
+                                {eff.isDirty && (
+                                  <span
+                                    data-testid="dirty-dot"
+                                    className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--ce-accent)]"
+                                    title="Modified"
+                                  />
+                                )}
+                              </div>
+                              <div className="truncate text-[10px] font-semibold text-[var(--ce-text-muted)] tabular-nums">
+                                Lv {eff.level}
+                                {natName ? ` · ${natName}` : ""}
+                              </div>
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </section>
+
+                {/* 2-Column Non-Scrolling Specimen Desk */}
+                {!selectedEff ? (
+                  <Card compact={isCompact}>
+                    <p className="py-8 text-center text-sm text-[var(--ce-text-muted)]">
+                      {unrepresentedSlots.length > 0
+                        ? "This save contains Pokémon data that LockeLab cannot verify or safely edit."
+                        : "No Pokémon found in this save file."}
+                    </p>
+                  </Card>
+                ) : (
+                  <PokemonEditorPanel
+                    key={selectedEff.mon.slotKey}
+                    bundle={bundle}
+                    gen={gen}
+                    gameHint={snapshot.parsed.gameHint}
+                    writable={writable}
+                    eff={selectedEff}
+                    levelCap={levelCap}
+                    levelCapTrainerName={levelCapTrainerName}
+                    graveBoxIndex={graveBoxIndex}
+                    graveBoxName={snapshot.parsed.boxMeta[graveBoxIndex]?.name ?? "Grave"}
+                    boxMeta={snapshot.parsed.boxMeta}
+                    catalogs={editorCatalogs}
+                    maxSpeciesId={maxSpeciesId}
+                    getItemDisplayName={getItemDisplayName}
+                    onUpdateEdit={(updater) => updateMonEdit(selectedEff.mon.slotKey, updater)}
+                    onTogglePartyDeposit={() => handleTogglePartyDeposit(selectedEff)}
+                    onMoveToGraveOrRestore={() => handleMoveToGraveOrRestore(selectedEff)}
+                    onOpenTab={onOpenTab}
+                  />
+                )}
+              </>
+            )}
+
+            {/* Bag & Nuzlocke QoL (4/8 2-Pane Split at lg+) */}
+            {subTab === "bag" && (
+              <div className="grid grid-cols-1 items-start gap-3.5 lg:grid-cols-12">
+                <div className="space-y-3 lg:col-span-4">
+                  {/* Bag Pockets Directory */}
+                  <section aria-label="Bag pockets" className={`ce-sheet space-y-2 ${isCompact ? "p-2.5" : "p-3"}`}>
+                    <h2 className="text-[11px] font-semibold tracking-wider text-[var(--ce-text-muted)] uppercase">
+                      Bag Pockets
+                    </h2>
+                    {!snapshot.bag.supported ? (
+                      <p className="text-xs text-[var(--ce-text-muted)]">
+                        {snapshot.bag.reason ?? "Bag pocket editing is not available."}
+                      </p>
+                    ) : (
+                      <div className="space-y-1">
+                        {snapshot.bag.pockets.map((p) => {
+                          const usedSlots = countPocketSlotsUsed(p, bagCounts[p.id] ?? {});
+                          const active = activePocket?.id === p.id;
+                          return (
+                            <button
+                              key={p.id}
+                              type="button"
+                              aria-pressed={active}
+                              onClick={() => setActivePocketId(p.id)}
+                              className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg border px-2.5 py-2 text-left text-xs font-semibold transition ${FOCUS_RING} ${
+                                active
+                                  ? "border-[var(--ce-accent)] bg-[var(--ce-accent-soft)] text-[var(--ce-accent-text)]"
+                                  : "border-transparent text-[var(--ce-text)] hover:bg-[var(--ce-well)]"
+                              }`}
+                            >
+                              <span className="inline-flex min-w-0 items-center gap-1.5 truncate">
+                                {p.readOnlyReason && (
+                                  <Lock className="h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-300" aria-label="Read-only pocket" />
+                                )}
+                                <span className="truncate">{p.label}</span>
+                              </span>
+                              <span className="shrink-0 font-mono text-[11px] text-[var(--ce-text-muted)] tabular-nums">
+                                {usedSlots}/{p.capacity}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </section>
+
+                  {/* Compact Subtitle-Free Single-Line Quick Injects */}
+                  <section aria-label="Nuzlocke Quick Inject" className={`ce-sheet space-y-2 ${isCompact ? "p-2.5" : "p-3"}`}>
+                    <h2 className="text-[11px] font-semibold tracking-wider text-[var(--ce-text-muted)] uppercase">
+                      Quick Inject
+                    </h2>
+                    <div className="space-y-1.5">
+                      <button
+                        type="button"
+                        disabled={isBagQuickInjectDisabled}
+                        onClick={() => injectBagSlug("rare-candy", 50)}
+                        className={`ce-btn-secondary flex w-full cursor-pointer items-center justify-start gap-2 px-2.5 py-2 text-xs font-semibold whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-45 ${FOCUS_RING}`}
+                      >
+                        <ItemSprite itemSlug="rare-candy" itemName="Rare Candy" size={20} />
+                        <span>+50 Rare Candies</span>
+                      </button>
+                      <button
+                        type="button"
+                        disabled={isBagQuickInjectDisabled}
+                        onClick={() => injectBagSlug("max-repel", 50)}
+                        className={`ce-btn-secondary flex w-full cursor-pointer items-center justify-start gap-2 px-2.5 py-2 text-xs font-semibold whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-45 ${FOCUS_RING}`}
+                      >
+                        <ItemSprite itemSlug="max-repel" itemName="Max Repel" size={20} />
+                        <span>+50 Max Repels</span>
+                      </button>
+                      <button
+                        type="button"
+                        disabled={isGen3PlusBagQuickInjectDisabled}
+                        onClick={() => injectBagSlug("heart-scale", 50)}
+                        title={gen <= 2 ? "Introduced in Gen 3" : undefined}
+                        className={`ce-btn-secondary flex w-full cursor-pointer items-center justify-start gap-2 px-2.5 py-2 text-xs font-semibold whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-45 ${FOCUS_RING}`}
+                      >
+                        <ItemSprite itemSlug="heart-scale" itemName="Heart Scale" size={20} />
+                        <span>+50 Heart Scales</span>
+                      </button>
+                      <button
+                        type="button"
+                        disabled={isGen3PlusBagQuickInjectDisabled}
+                        onClick={() => injectBagSlugs(EV_BERRIES, 50)}
+                        title={gen <= 2 ? "Introduced in Gen 3" : "Pomeg through Tamato EV reset set"}
+                        className={`ce-btn-secondary flex w-full cursor-pointer items-center justify-start gap-2 px-2.5 py-2 text-xs font-semibold whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-45 ${FOCUS_RING}`}
+                      >
+                        <ItemSprite itemSlug="pomeg-berry" itemName="EV Berries" size={20} />
+                        <span>+50 EV Berries</span>
+                      </button>
+                    </div>
+                  </section>
+                </div>
+
+                {/* Right Active Pocket Sheet: Add Item + − / qty / + Stepper Ledger */}
+                <section className={`ce-sheet min-w-0 space-y-3 lg:col-span-8 ${isCompact ? "p-3" : "p-4"}`}>
+                  {!snapshot.bag.supported || !activePocket ? (
+                    <p className="py-6 text-center text-xs text-[var(--ce-text-muted)]">
+                      {snapshot.bag.reason ?? "Bag pocket editing is not available for this save layout."}
+                    </p>
+                  ) : (
+                    <>
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--ce-border)] pb-2.5">
+                        <div className="flex items-center gap-2">
+                          <h2 className="text-sm font-bold text-[var(--ce-text)]">{activePocket.label}</h2>
+                          <span className="ce-well rounded-md px-1.5 py-0.5 font-mono text-[11px] font-semibold text-[var(--ce-text-muted)] tabular-nums">
+                            {countPocketSlotsUsed(activePocket, bagCounts[activePocket.id] ?? {})}/{activePocket.capacity}
+                          </span>
+                        </div>
+
+                        {activePocket.canInsertNew && !activePocket.readOnlyReason && writable && (
+                          <div className="flex w-full items-center gap-1.5 sm:w-auto">
+                            <select
+                              aria-label={`Item to add to ${activePocket.label}`}
+                              value={selectedItem?.id ?? ""}
+                              onChange={(e) => setAddItemId(Number(e.target.value))}
+                              className="ce-input min-w-0 flex-1 px-2.5 py-1.5 text-base sm:w-[200px] sm:flex-none sm:text-xs"
+                            >
+                              {addOptions.map((it) => (
+                                <option key={it.id} value={it.id}>
+                                  {it.name}
+                                </option>
+                              ))}
+                            </select>
+                            <button
+                              type="button"
+                              onClick={handleAddItemToActivePocket}
+                              className={`ce-btn-primary shrink-0 cursor-pointer px-3 py-1.5 text-xs font-semibold whitespace-nowrap ${FOCUS_RING}`}
+                            >
+                              + Add Item
+                            </button>
+                          </div>
+                        )}
+                      </div>
+
+                      {activePocket.readOnlyReason && (
+                        <div
+                          role="note"
+                          className="flex items-start gap-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-950 dark:border-amber-400/35 dark:bg-amber-500/15 dark:text-amber-100"
+                        >
+                          <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-300" aria-hidden="true" />
+                          <span>
+                            <strong>{activePocket.label} is read-only:</strong> {activePocket.readOnlyReason} Editing is disabled for this pocket to protect unrecognized save data.
+                          </span>
+                        </div>
+                      )}
+
+                      {!activePocket.canInsertNew && !activePocket.readOnlyReason && (
+                        <p className="text-[11px] text-[var(--ce-text-muted)]">
+                          {activePocket.insertDisabledReason ?? "You can change quantities of existing stacks in this bag. Obtain new items in-game first."}
+                        </p>
+                      )}
+
+                      {(() => {
+                        const activePocketCounts = bagCounts[activePocket.id] ?? {};
+                        const pocketReadOnlyReason = activePocket.readOnlyReason ?? null;
+                        const rows = Object.entries(activePocketCounts)
+                          .map(([idStr, qty]) => ({ itemId: Number(idStr), qty }))
+                          .filter(({ itemId, qty }) => qty > 0 || activePocket.items.some((i) => i.itemId === itemId));
+                        if (rows.length === 0) {
+                          return (
+                            <p className="ce-well rounded-lg px-3 py-6 text-center text-xs text-[var(--ce-text-muted)]">
+                              This pocket is empty.
+                            </p>
+                          );
+                        }
+                        return (
+                          <div className="divide-y divide-[var(--ce-border)]">
+                            {rows.map(({ itemId, qty }) => {
+                              const itemName = getItemDisplayName(itemId);
+                              const itemSlug = itemMaps.idToSlug[itemId];
+                              const origEntry = activePocket.items.find((i) => i.itemId === itemId);
+                              const itemReadOnlyReason = origEntry?.readOnlyReason ?? null;
+                              const effectiveReadOnlyReason = pocketReadOnlyReason ?? itemReadOnlyReason;
+                              const itemMax = getMaxEditableBagItemTotal(activePocket, activePocketCounts, itemId);
+                              const itemStacks = countBagItemSlots(activePocket, itemId, qty);
+                              const minVal = !activePocket.canInsertNew && activePocket.id !== "berries" && activePocket.id !== "tms" ? 1 : 0;
+                              const stepDisabled = !writable || Boolean(effectiveReadOnlyReason);
+                              return (
+                                <div key={itemId} className="flex items-center justify-between gap-2 py-2 text-xs">
+                                  <div className="flex min-w-0 items-center gap-2.5">
+                                    <ItemSprite itemSlug={itemSlug} itemName={itemName} size={24} reserveSpace />
+                                    <div className="min-w-0">
+                                      <div className="truncate font-semibold text-[var(--ce-text)]">{itemName}</div>
+                                      {itemReadOnlyReason ? (
+                                        <div className="truncate text-[10px] leading-tight text-amber-700 dark:text-amber-300" title={itemReadOnlyReason}>
+                                          {itemReadOnlyReason}
+                                        </div>
+                                      ) : itemStacks > 1 ? (
+                                        <div className="truncate text-[10px] leading-tight text-[var(--ce-text-muted)] tabular-nums">
+                                          {itemStacks} slots · max {activePocket.maxQty}/slot
+                                        </div>
+                                      ) : null}
+                                    </div>
+                                  </div>
+
+                                  {origEntry?.removable && !pocketReadOnlyReason ? (
+                                    <div className="flex shrink-0 items-center gap-2">
+                                      <span className="font-semibold text-[var(--ce-text)] tabular-nums">×{origEntry.count}</span>
+                                      <button
+                                        type="button"
+                                        disabled={!writable}
+                                        aria-pressed={qty === 0}
+                                        aria-label={`${qty === 0 ? "Keep" : "Remove"} ${itemName}`}
+                                        onClick={() => setBagItemQty(activePocket, itemId, qty === 0 ? origEntry.count : 0, 0)}
+                                        className="ce-btn-secondary cursor-pointer px-2.5 py-1 text-xs font-medium disabled:opacity-60"
+                                      >
+                                        {qty === 0 ? "Keep" : "Remove"}
+                                      </button>
+                                    </div>
+                                  ) : (
+                                    <div className="flex shrink-0 items-center gap-1">
+                                      <button
+                                        type="button"
+                                        disabled={stepDisabled || qty <= minVal}
+                                        aria-label={`Decrease ${itemName} quantity`}
+                                        onClick={() => setBagItemQty(activePocket, itemId, qty - 1, minVal)}
+                                        className="ce-btn-secondary inline-flex min-h-[40px] min-w-[40px] cursor-pointer items-center justify-center p-0 disabled:cursor-not-allowed disabled:opacity-40 sm:min-h-[30px] sm:min-w-[30px]"
+                                      >
+                                        <Minus className="h-3.5 w-3.5" aria-hidden="true" />
+                                      </button>
+                                      <input
+                                        type="number"
+                                        min={minVal}
+                                        max={itemMax}
+                                        aria-label={`${itemName} quantity`}
+                                        disabled={stepDisabled}
+                                        title={effectiveReadOnlyReason ?? undefined}
+                                        value={qty}
+                                        onChange={(e) => {
+                                          if (effectiveReadOnlyReason) return;
+                                          const parsedVal = Number(e.target.value);
+                                          const rawNext = Number.isFinite(parsedVal) ? Math.floor(parsedVal) : minVal;
+                                          setBagItemQty(activePocket, itemId, rawNext, minVal);
+                                        }}
+                                        className="ce-input w-16 px-1.5 py-1 text-center text-base font-semibold tabular-nums disabled:opacity-60 sm:text-xs"
+                                      />
+                                      <button
+                                        type="button"
+                                        disabled={stepDisabled || qty >= itemMax}
+                                        aria-label={`Increase ${itemName} quantity`}
+                                        onClick={() => setBagItemQty(activePocket, itemId, qty + 1, minVal)}
+                                        className="ce-btn-secondary inline-flex min-h-[40px] min-w-[40px] cursor-pointer items-center justify-center p-0 disabled:cursor-not-allowed disabled:opacity-40 sm:min-h-[30px] sm:min-w-[30px]"
+                                      >
+                                        <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                                      </button>
+                                    </div>
+                                  )}
+                                </div>
+                              );
+                            })}
+                          </div>
+                        );
+                      })()}
+                    </>
+                  )}
+                </section>
+              </div>
+            )}
+
+            {/* Trainer & Badges (2-Column .ce-sheet Split) */}
+            {subTab === "trainer" && (
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                <section className={`ce-sheet space-y-3 ${isCompact ? "p-3" : "p-4"}`}>
+                  <h2 className="text-sm font-bold text-[var(--ce-text)]">Trainer Profile</h2>
+                  <div className="grid grid-cols-1 gap-3 text-xs sm:grid-cols-2">
+                    <label className="space-y-1">
+                      <span className="font-medium text-[var(--ce-text-muted)]">
+                        Trainer Name (max {snapshot.trainer.maxNameLength})
+                      </span>
+                      <input
+                        type="text"
+                        maxLength={snapshot.trainer.maxNameLength}
+                        disabled={!writable}
+                        value={activeTrainerName}
+                        onChange={(e) => setTrainerEdit((prev) => ({ ...prev, name: e.target.value }))}
+                        className="ce-input px-2.5 py-1.5 text-base font-medium sm:text-xs disabled:opacity-60"
+                      />
+                    </label>
+                    <label className="space-y-1">
+                      <span className="font-medium text-[var(--ce-text-muted)]">Trainer ID / Secret ID</span>
+                      <input
+                        type="text"
+                        disabled
+                        value={
+                          snapshot.trainer.secretId !== null
+                            ? `${snapshot.trainer.trainerId} / ${snapshot.trainer.secretId}`
+                            : String(snapshot.trainer.trainerId)
+                        }
+                        className="ce-well px-2.5 py-1.5 font-mono text-base text-[var(--ce-text-muted)] sm:text-xs"
+                      />
+                    </label>
+                    {activeTrainerMoney !== null && (
+                      <label className="space-y-1">
+                        <span className="font-medium text-[var(--ce-text-muted)]">Money (₽)</span>
+                        <div className="flex gap-1.5">
+                          <input
+                            type="number"
+                            min={0}
+                            max={snapshot.trainer.maxMoney}
+                            disabled={!writable}
+                            value={activeTrainerMoney}
+                            onChange={(e) =>
+                              setTrainerEdit((prev) => ({
+                                ...prev,
+                                money: Math.max(0, Math.min(snapshot.trainer.maxMoney, Number(e.target.value) || 0)),
+                              }))
+                            }
+                            className="ce-input px-2.5 py-1.5 text-base font-medium tabular-nums sm:text-xs disabled:opacity-60"
+                          />
+                          <button
+                            type="button"
+                            disabled={!writable}
+                            onClick={() => setTrainerEdit((prev) => ({ ...prev, money: snapshot.trainer.maxMoney }))}
+                            className={`ce-btn-secondary shrink-0 cursor-pointer px-2.5 py-1.5 text-xs font-semibold disabled:opacity-50 ${FOCUS_RING}`}
+                          >
+                            Max
+                          </button>
+                        </div>
+                      </label>
+                    )}
+                    {activeTrainerCoins !== null && (
+                      <label className="space-y-1">
+                        <span className="font-medium text-[var(--ce-text-muted)]">Game Corner Coins</span>
+                        <div className="flex gap-1.5">
+                          <input
+                            type="number"
+                            min={0}
+                            max={snapshot.trainer.maxCoins}
+                            disabled={!writable}
+                            value={activeTrainerCoins}
+                            onChange={(e) =>
+                              setTrainerEdit((prev) => ({
+                                ...prev,
+                                coins: Math.max(0, Math.min(snapshot.trainer.maxCoins, Number(e.target.value) || 0)),
+                              }))
+                            }
+                            className="ce-input px-2.5 py-1.5 text-base font-medium tabular-nums sm:text-xs disabled:opacity-60"
+                          />
+                          <button
+                            type="button"
+                            disabled={!writable}
+                            onClick={() => setTrainerEdit((prev) => ({ ...prev, coins: snapshot.trainer.maxCoins }))}
+                            className={`ce-btn-secondary shrink-0 cursor-pointer px-2.5 py-1.5 text-xs font-semibold disabled:opacity-50 ${FOCUS_RING}`}
+                          >
+                            Max
+                          </button>
+                        </div>
+                      </label>
+                    )}
+                  </div>
+                </section>
+
+                <section className={`ce-sheet space-y-3 ${isCompact ? "p-3" : "p-4"}`}>
+                  <div className="flex items-center justify-between gap-2">
+                    <h2 className="text-sm font-bold text-[var(--ce-text)]">
+                      {gen === 7 ? "Island Grand Trial Stamps" : "Gym Badges"}
+                    </h2>
+                    <span className="text-xs font-semibold text-[var(--ce-text-muted)] tabular-nums">
+                      {activeBadges.filter(Boolean).length} / {activeBadges.length} earned
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                    {activeBadges.map((earned, idx) => {
+                      const matchingLeader =
+                        gen === bundle.meta.generation
+                          ? (dexIndex.gymLeaders.find((g) => g.trainer.badge_number === idx + 1)?.trainer ??
+                            dexIndex.gymLeaders[idx]?.trainer)
+                          : undefined;
+                      const badgeTitle = gen === 7 ? `Grand Trial ${idx + 1}` : `Badge ${idx + 1}`;
+                      return (
+                        <button
+                          key={idx}
+                          type="button"
+                          aria-pressed={earned}
+                          disabled={!writable}
+                          onClick={() => {
+                            const next = [...activeBadges];
+                            next[idx] = !next[idx];
+                            setTrainerEdit((prev) => ({ ...prev, badges: next }));
+                          }}
+                          className={`cursor-pointer rounded-lg border p-2.5 text-left transition disabled:cursor-not-allowed ${FOCUS_RING} ${
+                            earned
+                              ? "border-[var(--ce-accent)] bg-[var(--ce-accent-soft)] text-[var(--ce-accent-text)]"
+                              : "border-[var(--ce-border)] bg-[var(--ce-well)]/50 text-[var(--ce-text-muted)] hover:bg-[var(--ce-well)]"
+                          }`}
+                        >
+                          <div className="flex items-center justify-between text-xs font-bold">
+                            <span>{badgeTitle}</span>
+                            <Award className={`h-3.5 w-3.5 ${earned ? "text-amber-500" : "opacity-40"}`} aria-hidden="true" />
+                          </div>
+                          {matchingLeader && (
+                            <div className="mt-0.5 truncate text-[11px] opacity-80">{matchingLeader.name}</div>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {activeKantoBadges && (
+                    <div className="space-y-2 border-t border-[var(--ce-border)] pt-3">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="font-semibold text-[var(--ce-text)]">Kanto Badges</span>
+                        <span className="text-[var(--ce-text-muted)] tabular-nums">
+                          {activeKantoBadges.filter(Boolean).length} / 8 earned
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                        {activeKantoBadges.map((earned, idx) => (
+                          <button
+                            key={idx}
+                            type="button"
+                            aria-pressed={earned}
+                            disabled={!writable}
+                            onClick={() => {
+                              const next = [...activeKantoBadges];
+                              next[idx] = !next[idx];
+                              setTrainerEdit((prev) => ({ ...prev, kantoBadges: next }));
+                            }}
+                            className={`cursor-pointer rounded-lg border p-2 text-left text-xs font-semibold transition disabled:cursor-not-allowed ${FOCUS_RING} ${
+                              earned
+                                ? "border-[var(--ce-accent)] bg-[var(--ce-accent-soft)] text-[var(--ce-accent-text)]"
+                                : "border-[var(--ce-border)] bg-[var(--ce-well)]/50 text-[var(--ce-text-muted)] hover:bg-[var(--ce-well)]"
+                            }`}
+                          >
+                            Kanto #{idx + 1} {earned ? "✓" : ""}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </section>
+              </div>
+            )}
+          </div>
+
+          {/* Docked Live Patch & Safety Rail (sticky 272px right rail at xl; full-width staging sheet below xl) */}
+          <aside aria-label="Live Patch & Safety" className="ce-sheet space-y-3 p-3.5 text-xs xl:sticky xl:top-24">
+            <div className="flex items-center justify-between border-b border-[var(--ce-border)] pb-2">
+              <span className="font-bold text-[var(--ce-text)]">Live Patch</span>
+              <span className="ce-well rounded-md px-1.5 py-0.5 font-mono text-[11px] font-semibold text-[var(--ce-text-muted)] tabular-nums">
+                {diffLines.length}
+              </span>
+            </div>
+
+            {diffLines.length === 0 ? (
+              <p className="ce-well rounded-lg px-2.5 py-3 text-[11px] text-[var(--ce-text-muted)]">
+                No staged edits yet. Changes appear here before export.
+              </p>
+            ) : (
+              <div className="max-h-56 space-y-1 overflow-y-auto pr-0.5">
+                {diffLines.map((line, idx) => (
+                  <div
+                    key={idx}
+                    className="ce-well flex items-start gap-1.5 rounded-md px-2 py-1.5 text-[11px] text-[var(--ce-text)] tabular-nums"
+                  >
+                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--ce-accent)]" />
+                    <span className="min-w-0 wrap-anywhere">{line}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <div className="space-y-2 border-t border-[var(--ce-border)] pt-2.5">
+              <label className="inline-flex cursor-pointer items-center gap-1.5 text-[var(--ce-text)] select-none">
+                <input
+                  type="checkbox"
+                  checked={autoBackup}
+                  onChange={(e) => setAutoBackup(e.target.checked)}
+                  className="h-3.5 w-3.5 rounded accent-[var(--ce-accent)]"
+                />
+                <span>
+                  Auto-backup <code className="font-mono text-[11px]">.bak</code>
+                </span>
+              </label>
+
+              <button
+                type="button"
+                onClick={handleDownloadOriginalBackup}
+                title="Download an untouched copy of the loaded save file"
+                className={`ce-btn-secondary flex w-full cursor-pointer items-center justify-center gap-1.5 px-3 py-2 font-semibold ${FOCUS_RING}`}
+              >
+                <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Download untouched .bak</span>
+              </button>
+
+              <button
+                type="button"
+                disabled={!writable}
+                onClick={handleOpenExportPreview}
+                className={`ce-btn-primary flex w-full cursor-pointer items-center justify-center gap-1.5 px-3 py-2 font-semibold disabled:cursor-not-allowed disabled:opacity-45 ${FOCUS_RING}`}
+              >
+                <Save className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Verify &amp; Export .sav</span>
+              </button>
+            </div>
+
+            {writable && (
+              <p role="note" className="text-[11px] leading-snug text-[var(--ce-text-muted)]">
+                LockeLab keeps edits readable by the game but does not check legality. An edited save may not pass PKHeX’s legality check.
+              </p>
+            )}
+          </aside>
+        </div>
+
+        {exportModalsEl}
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-4">
       {fileInputEl}
@@ -2749,12 +3905,12 @@ export const SaveEditorWorkspace = memo(function SaveEditorWorkspace({
               <button
                 type="button"
                 disabled={!writable || !snapshot.bag.supported || snapshot.bag.pockets.every((p) => Boolean(p.readOnlyReason))}
-                onClick={() => injectBagSlug("rare-candy", 99)}
+                onClick={() => injectBagSlug("rare-candy", 50)}
                 className={`flex items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-left transition hover:border-indigo-400 hover:bg-indigo-50/40 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer ${FOCUS_RING}`}
               >
                 <ItemSprite itemSlug="rare-candy" itemName="Rare Candy" size={24} className="mt-0.5" />
                 <div className="min-w-0">
-                  <div className="text-xs font-bold text-slate-900">+99 Rare Candies</div>
+                  <div className="text-xs font-bold text-slate-900">+50 Rare Candies</div>
                   <div className="mt-0.5 text-[11px] text-slate-500">
                     {levelCap ? `Skip wild grinding to Lv ${levelCap} cap` : "Skip wild level grinding"}
                   </div>
@@ -2764,12 +3920,12 @@ export const SaveEditorWorkspace = memo(function SaveEditorWorkspace({
               <button
                 type="button"
                 disabled={!writable || !snapshot.bag.supported || snapshot.bag.pockets.every((p) => Boolean(p.readOnlyReason))}
-                onClick={() => injectBagSlug("max-repel", 99)}
+                onClick={() => injectBagSlug("max-repel", 50)}
                 className={`flex items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-left transition hover:border-indigo-400 hover:bg-indigo-50/40 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer ${FOCUS_RING}`}
               >
                 <ItemSprite itemSlug="max-repel" itemName="Max Repel" size={24} className="mt-0.5" />
                 <div className="min-w-0">
-                  <div className="text-xs font-bold text-slate-900">+99 Max Repels</div>
+                  <div className="text-xs font-bold text-slate-900">+50 Max Repels</div>
                   <div className="mt-0.5 text-[11px] text-slate-500">
                     Clean repel manipulation &amp; routing
                   </div>
@@ -3236,198 +4392,7 @@ export const SaveEditorWorkspace = memo(function SaveEditorWorkspace({
         </div>
       )}
 
-      {/* Export & Checksum Verification Modal */}
-      <ModalShell
-        isOpen={exportPreview !== null}
-        canClose={!isWritingDisk}
-        closeOnEscape={!isWritingDisk}
-        swipeToDismiss={!isWritingDisk}
-        onClose={() => {
-          if (!isWritingDisk) setExportPreview(null);
-        }}
-        titleId="save-editor-export-title"
-        title={copyOnly ? "Unsigned Gen 7 copy preview" : "Verified Save Patch Preview"}
-        subtitle={
-          isWritingDisk
-            ? "Writing to linked save file — please wait until this finishes."
-            : copyOnly
-              ? "Re-sign the copy in PKHeX before playing."
-              : mismatchCopyOnly
-                ? "Only a separate copy is available."
-                : "Review your changes before saving."
-        }
-        maxWidthClass="max-w-xl"
-        footer={
-          <SaveEditorExportFooter
-            copyOnly={copyOnly}
-            mismatchCopyOnly={mismatchCopyOnly}
-            canWriteLinkedFile={canWriteLinkedFile}
-            isDraftStaleAgainstActive={isDraftStaleAgainstActive}
-            isWritingDisk={isWritingDisk}
-            emulatorClosedAck={emulatorClosedAck}
-            cancelButtonRef={exportCancelBtnRef}
-            syncToRunOnSave={syncToRunOnSave}
-            exportGuards={exportGuards}
-            onToggleSyncToRun={setSyncToRunOnSave}
-            onCancel={() => {
-              if (!isWritingDisk) setExportPreview(null);
-            }}
-            onWriteLinked={() => void handleConfirmWriteLinked()}
-            onDownloadCopy={handleConfirmDownloadCopy}
-            onDownloadActive={() => void handleConfirmDownloadActive()}
-          />
-        }
-      >
-        {review?.plan.requiresReview && <SaveSyncReviewPanel bundle={bundle} run={review.baseRun} plan={review.plan}
-          decisions={decisions} onChangeDecisions={next => { if (!isWritingDisk) setSelection({ review, decisions: next }); }}
-          disabled={isWritingDisk}
-          validationError={validation.error} />}
-        {(saveMismatch?.hasMismatch || mismatchCopyOnly) && (
-          <SaveEditorMismatchBanner
-            mismatch={saveMismatch?.hasMismatch ? saveMismatch : null}
-            detailNote="Writing to the linked file and syncing edits into this run are disabled on a mismatch. Only Download a copy is available."
-            className={`${review?.plan.requiresReview ? "mt-3 " : ""}mb-3 rounded-xl border border-amber-300 px-3 py-2.5`}
-          />
-        )}
-        {exportPreview && (
-          <div className="space-y-4 text-xs" aria-busy={isWritingDisk || undefined}>
-            {isWritingDisk && (
-              <div
-                ref={writingStatusRef}
-                tabIndex={-1}
-                role="status"
-                aria-live="polite"
-                className={`flex items-start gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2.5 text-indigo-900 ${FOCUS_RING}`}
-              >
-                <RefreshCw className="mt-0.5 h-4 w-4 shrink-0 animate-spin text-indigo-600" aria-hidden="true" />
-                <span className="min-w-0 break-words">
-                  <strong>Writing to &ldquo;{linkedFileName ?? snapshot.parsed.fileName}&rdquo;…</strong>{" "}
-                  Waiting for browser permission, write lock, and verification. Keep this dialog open until writing finishes.
-                </span>
-              </div>
-            )}
-            {pendingIncomingSave && (
-              <PendingIncomingSaveBanner
-                fileName={pendingIncomingSave.fileName}
-                disabled={isWritingDisk}
-                onDownloadDraft={() => handleDownloadDraftCopy()}
-                onDiscardAndLoad={handleDiscardDraftAndLoadLatest}
-                onDismiss={() => setPendingIncomingSave(null)}
-              />
-            )}
-
-      {error && (
-              <div
-                ref={exportErrorRef}
-                tabIndex={-1}
-                role="alert"
-                className={`flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-red-800 ${FOCUS_RING}`}
-              >
-                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" aria-hidden="true" />
-                <span className="min-w-0 break-words">{error}</span>
-              </div>
-            )}
-            {copyOnly ? (
-              <p role="alert" className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-amber-950">
-                {GEN7_COPY_WARNING}
-              </p>
-            ) : <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-emerald-900">
-              <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
-              <span>
-                <strong>Integrity Verified:</strong> Output size (
-                {exportPreview.result.bytes.length.toLocaleString()} bytes),{" "}
-                {exportPreview.result.reparsed.party.length +
-                  exportPreview.result.reparsed.boxes.length}{" "}
-                Pokémon structs, emulator footers, and all block checksums re-parsed cleanly.
-              </span>
-            </div>}
-
-            {!copyOnly &&
-              !mismatchCopyOnly &&
-              canWriteLinkedFile &&
-              !isDraftStaleAgainstActive &&
-              decisions.rollbackAction !== "create-separate-run" && (
-                <EmulatorCloseConfirmation
-                  checked={emulatorClosedAck}
-                  disabled={isWritingDisk}
-                  onChange={setEmulatorClosedAck}
-                />
-              )}
-
-            <div className="space-y-1.5">
-              <div className="font-semibold text-slate-700">
-                Pending Surgical Edits ({exportPreview.diffs.length})
-              </div>
-              {exportPreview.diffs.length === 0 ? (
-                <p className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-slate-500">
-                  No field changes — exporting produces an unmodified, checksum-verified copy.
-                </p>
-              ) : (
-                <div className="max-h-48 space-y-1 overflow-y-auto pr-1">
-                  {exportPreview.diffs.map((line, idx) => (
-                    <div
-                      key={idx}
-                      className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-slate-800"
-                    >
-                      <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-indigo-600" />
-                      <span>{line}</span>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            {exportPreview.result.checksums.length > 0 && (
-              <div className="space-y-1.5">
-                <div className="font-semibold text-slate-700">Recalculated Checksums</div>
-                <div className="rounded-xl border border-slate-200 bg-slate-50 p-2.5 font-mono text-[11px] text-slate-800 space-y-1">
-                  {exportPreview.result.checksums.map((c: SaveChecksumChange, i: number) => (
-                    <div key={i} className="flex items-center justify-between gap-2">
-                      <span className="text-slate-500 truncate">{c.block}</span>
-                      <span className="font-semibold text-emerald-700 shrink-0">
-                        {c.before} → {c.after}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-        )}
-      </ModalShell>
-
-      <ModalShell
-        isOpen={confirmDialog !== null}
-        onClose={() => setConfirmDialog(null)}
-        titleId="save-editor-confirm-title"
-        title={confirmDialog?.title ?? "Confirm"}
-        maxWidthClass="max-w-md"
-        escapeOptions={{ exclusive: true }}
-        footer={
-          <div className="flex w-full justify-end gap-2">
-            <button
-              type="button"
-              onClick={() => setConfirmDialog(null)}
-              className={`rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer ${FOCUS_RING}`}
-            >
-              Cancel
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                const action = confirmDialog?.onConfirm;
-                setConfirmDialog(null);
-                action?.();
-              }}
-              className={`rounded-lg bg-amber-600 px-4 py-2 text-xs font-semibold text-white hover:bg-amber-700 cursor-pointer ${FOCUS_RING}`}
-            >
-              {confirmDialog?.confirmLabel ?? "Continue"}
-            </button>
-          </div>
-        }
-      >
-        <p className="text-sm text-slate-700">{confirmDialog?.message}</p>
-      </ModalShell>
+      {exportModalsEl}
     </div>
   );
 });
@@ -3446,6 +4411,7 @@ interface PokemonEditorPanelProps {
     displaySpeciesName: string;
     nickname: string;
     level: number;
+    exp: number;
     natureIndex: number | null;
     abilityId: number | null;
     abilitySlot: 0 | 1 | null;
@@ -3497,6 +4463,7 @@ function PokemonEditorPanel({
   onOpenTab,
 }: PokemonEditorPanelProps): ReactElement {
   const { isCompact } = useSettingsStore();
+  const isLab = useIsLab();
   const maxNickLen = gen >= 6 ? 12 : 10;
   const totalEvs = sumEvs(eff.evs);
   const inGrave = !eff.isParty && eff.boxIndex === graveBoxIndex;
@@ -3687,13 +4654,567 @@ function PokemonEditorPanel({
       }
     }
 
-    onUpdateEdit((prev) => ({
-      ...prev,
-      speciesId: target.species_id,
-      ...(nextNick !== undefined ? { nickname: nextNick } : {}),
-      ...(nextAbilityId !== undefined ? { abilityId: nextAbilityId } : {}),
-    }));
+    onUpdateEdit((prev) => {
+      const next: PokemonSaveEdit = {
+        ...prev,
+        speciesId: target.species_id,
+        ...(nextNick !== undefined ? { nickname: nextNick } : {}),
+        ...(nextAbilityId !== undefined ? { abilityId: nextAbilityId } : {}),
+      };
+      if (prev.exp !== undefined && prev.level !== undefined) {
+        const prevRate = prevSpecies?.growth_rate ?? "medium";
+        const nextRate = target.growth_rate ?? "medium";
+        if (prevRate !== nextRate) {
+          next.exp = prev.exp === edgeExpForLevel(prev.level, prevRate)
+            ? edgeExpForLevel(prev.level, nextRate)
+            : expForLevel(prev.level, nextRate);
+        }
+      }
+      return next;
+    });
   };
+
+  const growthRate = eff.speciesEntry?.growth_rate ?? "medium";
+  const clampedCap = levelCap !== null ? Math.max(1, Math.min(100, Math.round(levelCap))) : null;
+  const edgedCapExp = clampedCap !== null ? edgeExpForLevel(clampedCap, growthRate) : null;
+  const isAlreadyEdgedAtCap = clampedCap !== null && eff.level === clampedCap && eff.exp === edgedCapExp;
+  const handleEdgeCap = (): void => {
+    if (clampedCap === null || edgedCapExp === null) return;
+    onUpdateEdit((prev) => ({ ...prev, level: clampedCap, exp: edgedCapExp }));
+  };
+  const setManualLevel = (rawLevel: number): void => {
+    const nextLv = Math.max(1, Math.min(100, Math.round(rawLevel) || 1));
+    onUpdateEdit((prev) => {
+      const { exp: _dropExp, ...rest } = prev;
+      return { ...rest, level: nextLv };
+    });
+  };
+
+  if (isLab) {
+    const singleEvo = nextEvolutions.length === 1 ? nextEvolutions[0] : null;
+    const singleEvoCondText = singleEvo ? formatEvolutionConditions(singleEvo.conditions) : "";
+    const singleEvoTitle = singleEvo
+      ? singleEvoCondText
+        ? `Evolve into ${singleEvo.pokemon.display_name} (${singleEvoCondText})`
+        : `Evolve into ${singleEvo.pokemon.display_name}`
+      : undefined;
+
+    return (
+      <Card compact={isCompact} className="space-y-4">
+        {/* Specimen Header with single-line non-wrapping quick actions (Deposit/Grave omitted in Lab) */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--ce-border)] pb-3.5">
+          <div className="flex min-w-0 items-center gap-3">
+            <button
+              type="button"
+              disabled={!eff.speciesSlug}
+              onClick={() =>
+                eff.speciesSlug &&
+                onOpenTab("pokemon", eff.speciesSlug, eff.displaySpeciesName)
+              }
+              title={
+                eff.speciesSlug
+                  ? `View ${eff.displaySpeciesName} Pokédex entry`
+                  : eff.displaySpeciesName
+              }
+              className={`ce-well flex h-14 w-14 shrink-0 items-center justify-center rounded-xl transition ${
+                eff.speciesSlug ? "cursor-pointer hover:border-[var(--ce-accent)]" : ""
+              } ${FOCUS_RING}`}
+            >
+              <PokemonSprite meta={bundle.meta} pokemon={eff.spriteTarget} size={50} />
+            </button>
+
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <h2 className="truncate text-base font-extrabold tracking-tight text-[var(--ce-text)]">
+                  {eff.nickname || eff.displaySpeciesName}
+                </h2>
+                <span className="text-xs font-medium text-[var(--ce-text-muted)] tabular-nums">
+                  {eff.displaySpeciesName} · #{eff.speciesNationalId}
+                </span>
+                {eff.speciesEntry?.types.map((t) => (
+                  <TypeBadge key={t} type={t} />
+                ))}
+              </div>
+              <p className="mt-0.5 text-[11px] text-[var(--ce-text-muted)]">
+                {containerLabel} ·{" "}
+                <span className="font-mono">
+                  {gen <= 2
+                    ? `DV 0x${eff.mon.pid.toString(16).toUpperCase().padStart(4, "0")}`
+                    : `PID 0x${(eff.mon.pid >>> 0).toString(16).toUpperCase().padStart(8, "0")}`}
+                </span>{" "}
+                · OTID <span className="tabular-nums">{eff.mon.otid & 0xffff}</span>
+              </p>
+            </div>
+          </div>
+
+          <div className="flex shrink-0 flex-nowrap items-center gap-1.5 whitespace-nowrap">
+            {singleEvo && (
+              <HoverTooltip
+                heading={`Evolve into ${singleEvo.pokemon.display_name}`}
+                text={singleEvoCondText || "Updates species (and matching nickname/ability)."}
+                className="shrink-0"
+              >
+                <button
+                  type="button"
+                  disabled={!writable}
+                  onClick={() => handleEvolveTo(singleEvo.pokemon)}
+                  title={singleEvoTitle}
+                  className={`inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap text-amber-900 transition hover:bg-amber-100 disabled:cursor-not-allowed disabled:opacity-45 dark:border-amber-400/35 dark:bg-amber-500/15 dark:text-amber-200 ${FOCUS_RING}`}
+                >
+                  <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>Evolve</span>
+                </button>
+              </HoverTooltip>
+            )}
+            {nextEvolutions.length > 1 && (
+              <div ref={evolveMenuRef} className="relative shrink-0">
+                <button
+                  type="button"
+                  disabled={!writable}
+                  aria-expanded={evolveMenuOpen}
+                  aria-haspopup="menu"
+                  title="Choose evolution target"
+                  onClick={() => setEvolveMenuOpen((o) => !o)}
+                  className={`inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap text-amber-900 transition hover:bg-amber-100 disabled:cursor-not-allowed disabled:opacity-45 dark:border-amber-400/35 dark:bg-amber-500/15 dark:text-amber-200 ${FOCUS_RING}`}
+                >
+                  <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>Evolve</span>
+                </button>
+                {evolveMenuOpen && (
+                  <div role="menu" className="ce-floating absolute right-0 z-30 mt-1.5 w-56 overflow-hidden py-1">
+                    <div className="px-3 py-1.5 text-[10px] font-semibold tracking-wider text-[var(--ce-text-muted)] uppercase">
+                      Choose Evolution
+                    </div>
+                    {nextEvolutions.map((opt) => (
+                      <button
+                        key={opt.slug}
+                        type="button"
+                        role="menuitem"
+                        onClick={() => handleEvolveTo(opt.pokemon)}
+                        className="flex w-full cursor-pointer items-center gap-2.5 px-3 py-1.5 text-left text-xs text-[var(--ce-text)] transition hover:bg-[var(--ce-well)]"
+                      >
+                        <PokemonSprite meta={bundle.meta} pokemon={opt.pokemon} size={24} />
+                        <div className="min-w-0 flex-1">
+                          <div className="truncate font-semibold">{opt.pokemon.display_name}</div>
+                          {opt.conditions.length > 0 && (
+                            <div className="truncate text-[10px] text-[var(--ce-text-muted)]">
+                              {formatEvolutionConditions(opt.conditions)}
+                            </div>
+                          )}
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {levelCap !== null && (
+              <button
+                type="button"
+                disabled={!writable || isAlreadyEdgedAtCap}
+                onClick={handleEdgeCap}
+                title={
+                  levelCapTrainerName
+                    ? `Edge EXP to 1 short of Lv ${(clampedCap ?? levelCap) + 1} (${levelCapTrainerName}'s cap)`
+                    : `Edge EXP to 1 short of Lv ${(clampedCap ?? levelCap) + 1}`
+                }
+                className={`shrink-0 cursor-pointer rounded-lg border border-[var(--ce-accent-border)] bg-[var(--ce-accent-soft)] px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap text-[var(--ce-accent-text)] tabular-nums transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-45 ${FOCUS_RING}`}
+              >
+                Edge Cap ({levelCap})
+              </button>
+            )}
+
+            {gen >= 2 && (
+              <button
+                type="button"
+                disabled={!writable}
+                onClick={() => onUpdateEdit((prev) => ({ ...prev, shiny: !eff.shiny }))}
+                className={`shrink-0 cursor-pointer rounded-lg border px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition disabled:cursor-not-allowed disabled:opacity-45 ${FOCUS_RING} ${
+                  eff.shiny
+                    ? "border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-400/35 dark:bg-amber-500/15 dark:text-amber-200"
+                    : "ce-btn-secondary"
+                }`}
+              >
+                ★ {eff.shiny ? "Shiny" : "Normal"}
+              </button>
+            )}
+          </div>
+        </div>
+
+        {evolutionBlockedByForm && (
+          <p className="text-[11px] text-[var(--ce-text-muted)]">
+            Alternate forms can&apos;t be evolved here — evolve this Pokémon in-game.
+          </p>
+        )}
+
+        {/* 2-Column Non-Scrolling Specimen Desk (6/6 split at lg+, stacked on mobile) */}
+        <div className="grid grid-cols-1 gap-5 text-xs lg:grid-cols-12">
+          {/* Left Column (6/12): Identity, Level, Nature, Held Item, Ability, Friendship, 4-slot Moveset */}
+          <div className="min-w-0 space-y-3.5 lg:col-span-6">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <label className="space-y-1">
+                <span className="font-medium text-[var(--ce-text-muted)]">Nickname (max {maxNickLen})</span>
+                <input
+                  type="text"
+                  maxLength={maxNickLen}
+                  disabled={!writable}
+                  value={eff.nickname}
+                  onChange={(e) => onUpdateEdit((prev) => ({ ...prev, nickname: e.target.value }))}
+                  className="ce-input px-2.5 py-1.5 text-base font-medium sm:text-xs disabled:opacity-60"
+                />
+              </label>
+
+              <div className="space-y-1">
+                <div className="flex items-center justify-between">
+                  <label htmlFor="save-ed-level" className="font-medium text-[var(--ce-text-muted)]">
+                    Level
+                  </label>
+                  <input
+                    id="save-ed-level"
+                    type="number"
+                    min={1}
+                    max={100}
+                    disabled={!writable}
+                    value={previewLevel ?? eff.level}
+                    onChange={(e) => setManualLevel(Number(e.target.value))}
+                    className="ce-input w-16 px-1.5 py-0.5 text-right text-base font-bold tabular-nums sm:text-xs"
+                  />
+                </div>
+                <BufferedRangeSlider
+                  min={1}
+                  max={100}
+                  disabled={!writable}
+                  value={eff.level}
+                  onPreview={setPreviewLevel}
+                  onCommit={setManualLevel}
+                  className="w-full accent-[var(--ce-accent)]"
+                />
+              </div>
+
+              <label className="space-y-1">
+                <span className="font-medium text-[var(--ce-text-muted)]">Nature</span>
+                {gen <= 2 ? (
+                  <input type="text" disabled value="None (Gen 1–2)" className="ce-well px-2.5 py-1.5 text-xs text-[var(--ce-text-muted)]" />
+                ) : (
+                  <select
+                    disabled={!writable}
+                    value={eff.natureIndex ?? 0}
+                    onChange={(e) => onUpdateEdit((prev) => ({ ...prev, natureIndex: Number(e.target.value) }))}
+                    className="ce-input px-2 py-1.5 text-base font-medium sm:text-xs disabled:opacity-60"
+                  >
+                    {natureOptions}
+                  </select>
+                )}
+              </label>
+
+              <label className="space-y-1">
+                <span className="font-medium text-[var(--ce-text-muted)]">Held Item</span>
+                {gen === 1 ? (
+                  <input type="text" disabled value="None (Gen 1)" className="ce-well px-2.5 py-1.5 text-xs text-[var(--ce-text-muted)]" />
+                ) : (
+                  <select
+                    disabled={!writable || isMail(gen, eff.heldItemId)}
+                    value={eff.heldItemId}
+                    onChange={(e) => onUpdateEdit((prev) => ({ ...prev, heldItemId: Number(e.target.value) }))}
+                    className="ce-input px-2 py-1.5 text-base font-medium sm:text-xs disabled:opacity-60"
+                  >
+                    <option value={0}>None</option>
+                    {eff.mon.heldItemId > 0 && !catalogs.heldItems.some((i) => i.id === eff.mon.heldItemId) && (
+                      <option value={eff.mon.heldItemId}>{getItemDisplayName(eff.mon.heldItemId)}</option>
+                    )}
+                    {heldItemOptions}
+                  </select>
+                )}
+                {isMail(gen, eff.heldItemId) && <span className="block text-[11px] text-amber-700 dark:text-amber-300">Take Mail in-game to change this item.</span>}
+              </label>
+
+              <label className="space-y-1">
+                <span className="font-medium text-[var(--ce-text-muted)]">Ability</span>
+                {gen <= 2 ? (
+                  <input type="text" disabled value="None (Gen 1–2)" className="ce-well px-2.5 py-1.5 text-base text-[var(--ce-text-muted)] sm:text-xs" />
+                ) : gen === 3 && eff.abilityId == null ? (
+                  <select
+                    disabled={!writable}
+                    value={eff.abilitySlot ?? 0}
+                    onChange={(e) => onUpdateEdit((prev) => ({ ...prev, abilitySlot: Number(e.target.value) as 0 | 1 }))}
+                    className="ce-input px-2 py-1.5 text-base font-medium sm:text-xs disabled:opacity-60"
+                  >
+                    {[0, 1].map((slot) => {
+                      const slug = eff.speciesEntry?.abilities[slot] ?? eff.speciesEntry?.abilities[0];
+                      const label = slug
+                        ? `${bundle.abilities[slug]?.name ?? titleCaseSlug(slug)} (Slot ${slot + 1})`
+                        : `Ability Slot ${slot + 1}`;
+                      return (
+                        <option key={slot} value={slot}>
+                          {label}
+                        </option>
+                      );
+                    })}
+                  </select>
+                ) : (
+                  <select
+                    disabled={!writable}
+                    value={eff.abilityId ?? ""}
+                    onChange={(e) => onUpdateEdit((prev) => ({ ...prev, abilityId: e.target.value ? Number(e.target.value) : null }))}
+                    className="ce-input px-2 py-1.5 text-base font-medium sm:text-xs disabled:opacity-60"
+                  >
+                    {eff.abilityId != null && eff.abilityId > 0 && !catalogs.abilities.some((a) => a.id === eff.abilityId) && (
+                      <option value={eff.abilityId}>
+                        {getAbilityIdToSlugMap(gen, gameHint)[eff.abilityId]
+                          ? (bundle.abilities[getAbilityIdToSlugMap(gen, gameHint)[eff.abilityId]]?.name ??
+                            titleCaseSlug(getAbilityIdToSlugMap(gen, gameHint)[eff.abilityId]))
+                          : `Ability #${eff.abilityId}`}
+                      </option>
+                    )}
+                    {speciesAbilityOptions.length > 0 && (
+                      <optgroup label="Species Abilities">{speciesAbilityOptions}</optgroup>
+                    )}
+                    <optgroup label="All Abilities">{otherAbilityOptions}</optgroup>
+                  </select>
+                )}
+              </label>
+
+              {gen >= 2 && eff.friendship !== null && (
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between">
+                    <span className="font-medium text-[var(--ce-text-muted)]">Friendship</span>
+                    <span className="font-semibold text-[var(--ce-text)] tabular-nums">
+                      {previewFriendship ?? eff.friendship} / 255
+                    </span>
+                  </div>
+                  <BufferedRangeSlider
+                    min={0}
+                    max={255}
+                    disabled={!writable}
+                    value={eff.friendship}
+                    onPreview={setPreviewFriendship}
+                    onCommit={(next) => onUpdateEdit((prev) => ({ ...prev, friendship: next }))}
+                    className="w-full accent-[var(--ce-accent)]"
+                  />
+                </div>
+              )}
+            </div>
+
+            <div className="space-y-1.5 border-t border-[var(--ce-border)] pt-3">
+              <span className="block font-semibold text-[var(--ce-text)]">Moveset (4 slots)</span>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                {[0, 1, 2, 3].map((slotIdx) => {
+                  const curMoveId = eff.moveIds[slotIdx] ?? 0;
+                  const curMoveKnown =
+                    curMoveId === 0 ||
+                    learnsetMoves.some((m) => m.id === curMoveId) ||
+                    otherMoves.some((m) => m.id === curMoveId);
+                  return (
+                    <select
+                      key={slotIdx}
+                      aria-label={`Move slot ${slotIdx + 1}`}
+                      disabled={!writable}
+                      value={curMoveId}
+                      onChange={(e) => handleMoveSlotChange(slotIdx, Number(e.target.value))}
+                      className="ce-input px-2.5 py-1.5 text-base font-medium sm:text-xs disabled:opacity-60"
+                    >
+                      <option value={0}>— Empty —</option>
+                      {!curMoveKnown && (
+                        <option value={curMoveId}>
+                          {getMoveIdToSlugMap(gen, bundle.meta.id, gameHint)[curMoveId]
+                            ? (bundle.moves[getMoveIdToSlugMap(gen, bundle.meta.id, gameHint)[curMoveId]]?.name ??
+                              titleCaseSlug(getMoveIdToSlugMap(gen, bundle.meta.id, gameHint)[curMoveId]))
+                            : `Move #${curMoveId}`}
+                        </option>
+                      )}
+                      {learnsetMoveOptions.length > 0 && (
+                        <optgroup label="Species Learnset">{learnsetMoveOptions}</optgroup>
+                      )}
+                      <optgroup label="All Moves">{otherMoveOptions}</optgroup>
+                    </select>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+
+          {/* Right Column (6/12): IVs, EVs, EV Budget Meter, Presets, and Calculated Final Stats */}
+          <div className="min-w-0 space-y-2.5 border-t border-[var(--ce-border)] pt-3 lg:col-span-6 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="font-bold text-[var(--ce-text)]">
+                {gen <= 2 ? "DVs (IVs) & Stat EXP" : "IVs & EVs"}
+              </span>
+              {gen >= 3 ? (
+                <span className="text-[var(--ce-text-muted)] tabular-nums">
+                  EV Total:{" "}
+                  <strong className={totalEvs >= 510 ? "text-amber-700 dark:text-amber-300" : "text-[var(--ce-text)]"}>
+                    {totalEvs}
+                  </strong>{" "}
+                  / 510
+                </span>
+              ) : (
+                <span className="text-[11px] text-[var(--ce-text-muted)]">Even DVs (0–30)</span>
+              )}
+            </div>
+
+            {gen >= 3 && (
+              <div className="ce-well h-1.5 w-full overflow-hidden rounded-full">
+                <div
+                  className="h-full bg-[var(--ce-accent)] transition-all"
+                  style={{ width: `${Math.min(100, (totalEvs / 510) * 100)}%` }}
+                />
+              </div>
+            )}
+
+            {writable && (
+              <div className="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const maxIv = gen <= 2 ? 30 : 31;
+                    onUpdateEdit((prev) => ({
+                      ...prev,
+                      ivs: { hp: maxIv, attack: maxIv, defense: maxIv, sp_atk: maxIv, sp_def: maxIv, speed: maxIv },
+                    }));
+                  }}
+                  className={`ce-btn-secondary cursor-pointer px-2 py-0.5 text-[11px] font-medium ${FOCUS_RING}`}
+                >
+                  {gen <= 2 ? "Max DVs (30)" : "31 IVs"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onUpdateEdit((prev) => ({ ...prev, evs: { hp: 4, attack: 252, defense: 0, sp_atk: 0, sp_def: 0, speed: 252 } }))}
+                  className={`ce-btn-secondary cursor-pointer px-2 py-0.5 text-[11px] font-medium ${FOCUS_RING}`}
+                >
+                  252 Atk/Spe
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onUpdateEdit((prev) => ({ ...prev, evs: { hp: 4, attack: 0, defense: 0, sp_atk: 252, sp_def: gen <= 2 ? 252 : 0, speed: 252 } }))}
+                  className={`ce-btn-secondary cursor-pointer px-2 py-0.5 text-[11px] font-medium ${FOCUS_RING}`}
+                >
+                  252 SpA/Spe
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onUpdateEdit((prev) => ({ ...prev, evs: { hp: 252, attack: 0, defense: 128, sp_atk: 0, sp_def: 128, speed: 0 } }))}
+                  className={`ce-btn-secondary cursor-pointer px-2 py-0.5 text-[11px] font-medium ${FOCUS_RING}`}
+                >
+                  252 HP/Bulk
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onUpdateEdit((prev) => ({ ...prev, evs: { hp: 0, attack: 0, defense: 0, sp_atk: 0, sp_def: 0, speed: 0 } }))}
+                  className={`ce-btn-secondary cursor-pointer px-2 py-0.5 text-[11px] font-medium ${FOCUS_RING}`}
+                >
+                  Clear EVs
+                </button>
+              </div>
+            )}
+
+            <div className="overflow-x-auto">
+              <table className="w-full border-collapse text-xs">
+                <thead>
+                  <tr className="border-b border-[var(--ce-border)] text-left text-[var(--ce-text-muted)]">
+                    <th className="py-1.5 pr-1.5 font-medium">Stat</th>
+                    <th className="py-1.5 px-1.5 text-right font-medium">Base</th>
+                    <th className="py-1.5 px-1.5 font-medium">IV</th>
+                    <th className="py-1.5 px-1.5 font-medium">EV</th>
+                    <th className="py-1.5 pl-1.5 text-right font-medium">Final</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--ce-border)]">
+                  {STAT_KEYS.map((stat) => {
+                    const isUp = natSummary.up === stat;
+                    const isDown = natSummary.down === stat;
+                    const finalStat = computeDisplayStat(
+                      gen,
+                      eff.speciesEntry?.base_stats,
+                      eff.ivs,
+                      eff.evs,
+                      eff.level,
+                      eff.natureIndex,
+                      stat,
+                      eff.mon.speciesNationalId,
+                    );
+                    const gen12DerivedHpIv = gen <= 2 && stat === "hp";
+                    return (
+                      <tr key={stat}>
+                        <td
+                          className={`py-1.5 pr-1.5 font-semibold whitespace-nowrap ${
+                            isUp
+                              ? "text-emerald-700 dark:text-emerald-300"
+                              : isDown
+                                ? "text-rose-700 dark:text-rose-300"
+                                : "text-[var(--ce-text)]"
+                          }`}
+                        >
+                          {STAT_SHORT_LABELS[stat]}
+                          {isUp ? " +" : isDown ? " −" : ""}
+                        </td>
+                        <td className="py-1.5 px-1.5 text-right text-[var(--ce-text-muted)] tabular-nums">
+                          {eff.speciesEntry?.base_stats[stat] ?? "—"}
+                        </td>
+                        <td className="py-1.5 px-1.5">
+                          <input
+                            type="number"
+                            min={0}
+                            max={gen <= 2 ? 30 : 31}
+                            step={gen <= 2 ? 2 : 1}
+                            disabled={!writable || gen12DerivedHpIv}
+                            title={
+                              gen12DerivedHpIv
+                                ? "In Gen 1–2, HP DV is derived from the lowest bit of Atk/Def/Spe/Spc DVs"
+                                : undefined
+                            }
+                            value={eff.ivs[stat]}
+                            onChange={(e) => handleIvChange(stat, Number(e.target.value))}
+                            className="ce-input w-14 px-1.5 py-1 text-base font-medium tabular-nums disabled:opacity-50 sm:text-xs"
+                          />
+                        </td>
+                        <td className="py-1.5 px-1.5">
+                          <div className="flex items-center gap-1.5">
+                            <BufferedRangeSlider
+                              min={0}
+                              max={252}
+                              step={4}
+                              disabled={!writable}
+                              value={eff.evs[stat]}
+                              onPreview={(next) =>
+                                setPreviewEvs((prev) => {
+                                  if (next === null) {
+                                    if (!(stat in prev)) return prev;
+                                    const copy = { ...prev };
+                                    delete copy[stat];
+                                    return copy;
+                                  }
+                                  return { ...prev, [stat]: next };
+                                })
+                              }
+                              onCommit={(next) => handleEvChange(stat, next)}
+                              className="w-16 accent-[var(--ce-accent)] sm:w-20"
+                            />
+                            <input
+                              type="number"
+                              min={0}
+                              max={252}
+                              disabled={!writable}
+                              value={previewEvs[stat] ?? eff.evs[stat]}
+                              onChange={(e) => handleEvChange(stat, Number(e.target.value))}
+                              className="ce-input w-14 px-1.5 py-1 text-base font-medium tabular-nums disabled:opacity-50 sm:text-xs"
+                            />
+                          </div>
+                        </td>
+                        <td className="py-1.5 pl-1.5 text-right font-bold text-[var(--ce-text)] tabular-nums">
+                          {finalStat ?? "—"}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </Card>
+    );
+  }
 
   return (
     <Card compact={isCompact} className="space-y-5">
@@ -3760,7 +5281,7 @@ function PokemonEditorPanel({
               onClick={() => handleEvolveTo(nextEvolutions[0].pokemon)}
               title={
                 nextEvolutions[0].conditions.length > 0
-                  ? `Evolve into ${nextEvolutions[0].pokemon.display_name} (${nextEvolutions[0].conditions.join(" / ")})`
+                  ? `Evolve into ${nextEvolutions[0].pokemon.display_name} (${formatEvolutionConditions(nextEvolutions[0].conditions)})`
                   : `Evolve into ${nextEvolutions[0].pokemon.display_name}`
               }
               className={`inline-flex items-center gap-1 rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1.5 text-xs font-semibold text-amber-800 transition hover:bg-amber-100 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer ${FOCUS_RING}`}
@@ -3803,7 +5324,7 @@ function PokemonEditorPanel({
                         <div className="truncate font-semibold">{opt.pokemon.display_name}</div>
                         {opt.conditions.length > 0 && (
                           <div className="truncate text-[10px] text-slate-500">
-                            {opt.conditions.join(" / ")}
+                            {formatEvolutionConditions(opt.conditions)}
                           </div>
                         )}
                       </div>
@@ -3816,16 +5337,16 @@ function PokemonEditorPanel({
           {levelCap !== null && (
             <button
               type="button"
-              disabled={!writable || eff.level === levelCap}
-              onClick={() => onUpdateEdit((prev) => ({ ...prev, level: levelCap }))}
+              disabled={!writable || isAlreadyEdgedAtCap}
+              onClick={handleEdgeCap}
               title={
                 levelCapTrainerName
-                  ? `Set level to ${levelCapTrainerName}'s cap (${levelCap})`
-                  : `Set level to ${levelCap}`
+                  ? `Edge EXP to 1 short of Lv ${(clampedCap ?? levelCap) + 1} (${levelCapTrainerName}'s cap)`
+                  : `Edge EXP to 1 short of Lv ${(clampedCap ?? levelCap) + 1}`
               }
               className={`rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1.5 text-xs font-semibold text-indigo-800 transition hover:bg-indigo-100 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer ${FOCUS_RING}`}
             >
-              Match Cap (Lv {levelCap})
+              Edge Cap (Lv {levelCap})
             </button>
           )}
 
@@ -3895,12 +5416,7 @@ function PokemonEditorPanel({
               max={100}
               disabled={!writable}
               value={previewLevel ?? eff.level}
-              onChange={(e) =>
-                onUpdateEdit((prev) => ({
-                  ...prev,
-                  level: Math.max(1, Math.min(100, Number(e.target.value) || 1)),
-                }))
-              }
+              onChange={(e) => setManualLevel(Number(e.target.value))}
               className="w-14 rounded border border-slate-200 bg-white px-1.5 py-0.5 text-right text-base sm:text-xs font-bold text-slate-900 tabular-nums"
             />
           </div>
@@ -3910,7 +5426,7 @@ function PokemonEditorPanel({
             disabled={!writable}
             value={eff.level}
             onPreview={setPreviewLevel}
-            onCommit={(next) => onUpdateEdit((prev) => ({ ...prev, level: next }))}
+            onCommit={setManualLevel}
             className="w-full accent-indigo-600"
           />
         </div>

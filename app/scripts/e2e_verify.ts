@@ -1051,9 +1051,10 @@ async function main() {
         await waitFor(`Array.from(document.querySelectorAll('[role="dialog"] button')).some(b=>!b.disabled && /Apply Sync|Accept Save/.test(b.textContent))`, "Review ready");
         await evalPage(`Array.from(document.querySelectorAll('[role="dialog"] button')).find(b=>!b.disabled && /Apply Sync|Accept Save/.test(b.textContent)).click()`);
         await waitFor(`!document.getElementById("save-import-modal-title")`, "Import accepted");
+        const trainerSubTabLabel = forcedUiStyle === "lab" ? "Trainer" : "Trainer & Badges";
         await clickButtonByText("Editor", "[role='group'][aria-label='Workspace mode']");
-        await waitFor(bodyHas("Trainer & Badges"), "Editor loaded");
-        await clickButtonByText("Trainer & Badges");
+        await waitFor(bodyHas(trainerSubTabLabel), "Editor loaded");
+        await clickButtonByText(trainerSubTabLabel);
         await waitFor(`Array.from(document.querySelectorAll("label")).some(l=>l.textContent.includes("Money") && l.querySelector("input")?.value === "${money*100}")`, "Money refreshed");
         await clickButtonByText("Tracker", "[role='group'][aria-label='Workspace mode']");
       }
@@ -1077,7 +1078,7 @@ async function main() {
       })()`);
       await clickButtonByText("Choose Save File");
       await waitFor(bodyHas("Gen 7 edits are copy-only"), "Gen 7 warning");
-      await clickButtonByText("Trainer & Badges");
+      await clickButtonByText(forcedUiStyle === "lab" ? "Trainer" : "Trainer & Badges");
       await waitFor("Array.from(document.querySelectorAll('label')).some(l=>l.textContent.includes('Money'))", "Trainer editor");
       await evalPage("Array.from(document.querySelectorAll('label')).find(l=>l.textContent.includes('Money')).querySelector('button').click()");
       await waitFor("Array.from(document.querySelectorAll('button')).some(b=>b.textContent.trim()==='Revert' && !b.disabled)", "Edited money");

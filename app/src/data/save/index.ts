@@ -45,6 +45,7 @@ export {
   clampEditableBagItemTotal,
   countBagItemSlots,
   countPocketSlotsUsed,
+  edgeExpForLevel,
   expForLevel,
   getAbilityIdToSlugMap,
   getBagPocketStackRule,

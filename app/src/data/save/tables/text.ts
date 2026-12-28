@@ -178,6 +178,16 @@ export function expForLevel(level: number, growthRate: string): number {
   }
 }
 
+/**
+ * Experience total for edging a Pokémon to `level`: 1 EXP short of `level + 1`
+ * when `level < 100`, or the level 100 threshold when `level >= 100`.
+ */
+export function edgeExpForLevel(level: number, growthRate: string): number {
+  const n = Math.max(1, Math.min(100, Math.floor(level)));
+  if (n >= 100) return expForLevel(100, growthRate);
+  return Math.max(0, expForLevel(n + 1, growthRate) - 1);
+}
+
 export function levelFromExp(exp: number, growthRate = "medium"): number {
   if (!Number.isFinite(exp) || exp <= 0) return 1;
   let low = 1;

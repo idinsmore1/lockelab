@@ -37,7 +37,7 @@ import {
   RENEGADE_PLATINUM_MOVE_ID_TO_SLUG,
 } from "./tables/renegadePlatinum";
 import { RUN_AND_BUN_ITEM_ID_TO_SLUG } from "./tables/runAndBun";
-import { GEN4_CHAR_TO_CODE, NATURE_INDEX_TO_SLUG, expForLevel } from "./tables/text";
+import { GEN4_CHAR_TO_CODE, NATURE_INDEX_TO_SLUG, edgeExpForLevel, expForLevel } from "./tables/text";
 import {
   SaveParseError,
   type Gen67Variant,
@@ -45,7 +45,7 @@ import {
   type SupportedSaveGeneration,
 } from "./types";
 
-export { expForLevel };
+export { edgeExpForLevel, expForLevel };
 
 export const GEN1_ITEM_ID_TO_SLUG: Readonly<Record<number, string>> = lazyRecord(() => ({
   ...unpackSlugTable(

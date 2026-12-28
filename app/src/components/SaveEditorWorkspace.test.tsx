@@ -7,7 +7,7 @@ import { threeDS } from "../../scripts/synthetic/three_ds";
 import { gba } from "../../scripts/synthetic/gba";
 import { WorkspaceShell } from "../App";
 import { buildDerivedDexIndex } from "../data/dex";
-import { buildSaveSyncPlan, parseSaveBuffer } from "../data/save";
+import { buildSaveSyncPlan, edgeExpForLevel, parseSaveBuffer } from "../data/save";
 import { computeSha256Hex } from "../data/save/hash";
 import { saveLifecycleStore, type AcceptedSaveRecord } from "../data/save/lifecycle";
 import { buildYellowSave } from "../data/save/yellowFixture";
@@ -2059,5 +2059,274 @@ describe("SaveEditorWorkspace async identity and revision re-validation", () => 
     expect(findButton(dialog!, "Write to Linked File")).toBeUndefined();
     expect(findButton(dialog!, "Download & use as active save")).toBeUndefined();
     expect(dialog?.textContent).not.toContain("Also sync edits to LockeLab run");
+  });
+});
+
+describe("Lab Surgical Workbench Save Editor workspace (#64)", () => {
+  let container: HTMLDivElement;
+  let root: Root;
+
+  beforeEach(() => {
+    const store = new Map<string, string>();
+    store.set(
+      "lockelab:settings:v1",
+      JSON.stringify({
+        uiStyle: "lab",
+        theme: "classic",
+        accent: "default",
+        density: "comfortable",
+      }),
+    );
+    vi.stubGlobal("localStorage", {
+      get length() {
+        return store.size;
+      },
+      clear: () => store.clear(),
+      getItem: (key: string) => store.get(key) ?? null,
+      key: (idx: number) => Array.from(store.keys())[idx] ?? null,
+      removeItem: (key: string) => store.delete(key),
+      setItem: (key: string, value: string) => store.set(key, String(value)),
+    });
+    document.documentElement.dataset.uiStyle = "lab";
+    container = document.createElement("div");
+    document.body.appendChild(container);
+    root = createRoot(container);
+  });
+
+  afterEach(() => {
+    act(() => {
+      root?.unmount();
+    });
+    container?.remove();
+    vi.unstubAllGlobals();
+    delete document.documentElement.dataset.uiStyle;
+  });
+
+  async function mountLabEmerald(overrides: Partial<SaveEditorWorkspaceProps> = {}) {
+    const emeraldBytes = gba("emerald");
+    const emeraldBundle = loadTestBundle("emerald");
+    const emeraldDex = buildDerivedDexIndex(emeraldBundle);
+    const sha256 = await computeSha256Hex(emeraldBytes);
+    const run: RunState = {
+      ...testRun,
+      id: "run-lab-emerald",
+      gameId: "emerald",
+    };
+    const accepted: AcceptedSaveRecord = {
+      runId: run.id,
+      revision: 1,
+      fileName: "emerald.sav",
+      bytes: emeraldBytes,
+      byteLength: emeraldBytes.byteLength,
+      sha256,
+      source: "manual-import",
+      acceptedAt: Date.UTC(2026, 0, 1),
+      hasPersistentLink: true,
+    };
+
+    act(() => {
+      root.render(
+        <SettingsProvider>
+          <SaveEditorWorkspace
+            bundle={emeraldBundle}
+            dexIndex={emeraldDex}
+            run={run}
+            acceptedSave={accepted}
+            levelCap={25}
+            levelCapTrainerName="Wattson"
+            canUseNativePicker
+            canWriteLinkedFile
+            linkedFileName="emerald.sav"
+            onPickNativeCandidate={vi.fn(async () => null)}
+            onDropSaveCandidate={vi.fn(async () => null)}
+            onReadLinkedFile={vi.fn(async () => null)}
+            onWriteLinkedFile={vi.fn(async () => ({ ok: true as const, fileName: "emerald.sav" }))}
+            onCommitEditorSave={vi.fn()}
+            onOpenTab={vi.fn()}
+            {...overrides}
+          />
+        </SettingsProvider>,
+      );
+    });
+    await flushAsync();
+    return { emeraldBundle, emeraldDex, emeraldBytes, run };
+  }
+
+  it("renders fused .ce-sheet-lab command header (desktop Export .sav + mobile inline Revert & omitted top Export .sav), safety banners above the grid, and sticky 272px xl Live Patch rail", async () => {
+    const mismatchedRun: RunState = {
+      ...testRun,
+      id: "run-lab-emerald",
+      gameId: "emerald",
+      lastSave: {
+        fileName: "emerald.sav",
+        hash: "other-hash",
+        byteLength: 131072,
+        acceptedAt: "2026-01-01T00:00:00.000Z",
+        generation: 3,
+        gameHint: "emerald",
+        gameHintLabel: "Gen 3 · Emerald",
+        trainerName: "OTHER",
+        trainerId: 99999,
+        badgeCount: 0,
+        pcBoxesComplete: true,
+      },
+    };
+    await mountLabEmerald({ run: mismatchedRun });
+
+    const header = container.querySelector("header.ce-sheet-lab");
+    expect(header).not.toBeNull();
+    expect(header?.textContent).toContain("emerald.sav");
+    expect(header?.textContent).toContain("Checksums OK");
+
+    // Mobile-only inline Revert button sits beside sub-tabs; desktop right actions wrapper (containing top Export .sav) is hidden on <sm.
+    const mobileRevertBtn = header?.querySelector<HTMLButtonElement>('button[aria-label="Revert all pending edits"]');
+    expect(mobileRevertBtn?.className).toContain("sm:hidden");
+    const desktopExportBtn = Array.from(header?.querySelectorAll("button") ?? []).find((b) =>
+      b.textContent?.includes("Export .sav"),
+    );
+    expect(desktopExportBtn?.parentElement?.className).toContain("hidden");
+    expect(desktopExportBtn?.parentElement?.className).toContain("sm:flex");
+
+    // Safety banner renders above the workbench grid.
+    const grid = container.querySelector('[class*="xl:grid-cols-[minmax(0,1fr)_272px]"]');
+    expect(grid).not.toBeNull();
+    const mismatchBanner = container.querySelector('[role="alert"]');
+    expect(mismatchBanner).not.toBeNull();
+    expect(mismatchBanner!.compareDocumentPosition(grid!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+
+    // Docked Live Patch & Safety rail is sticky at xl and contains backup + Verify & Export .sav controls.
+    const rail = container.querySelector('aside[aria-label="Live Patch & Safety"]');
+    expect(rail).not.toBeNull();
+    expect(rail?.className).toContain("xl:sticky");
+    expect(rail?.textContent).toContain("Auto-backup .bak");
+    expect(rail?.textContent).toContain("Download untouched .bak");
+    expect(rail?.textContent).toContain("Verify & Export .sav");
+  });
+
+  it("renders horizontal Party/Boxes/Grave strip with dirty dot, 2-col Specimen Desk, non-wrapping Evolve/Edge Cap/Shiny actions without Deposit/Grave clutter, and clears edged EXP on manual level change", async () => {
+    const { emeraldBundle } = await mountLabEmerald();
+
+    // Horizontal roster strip
+    const rosterSection = container.querySelector('section[aria-label="Party and boxes roster"]');
+    expect(rosterSection).not.toBeNull();
+    expect(rosterSection?.textContent).toContain("Party (");
+    expect(rosterSection?.textContent).toContain("Boxes (");
+    expect(rosterSection?.textContent).toContain("Grave (");
+    expect(container.querySelector('[data-testid="dirty-dot"]')).toBeNull();
+
+    // Specimen header omits Deposit / Move to Grave clutter in Lab
+    expect(findButton(container, "Deposit to Box")).toBeUndefined();
+    expect(findButton(container, "Move to Party")).toBeUndefined();
+    expect(findButton(container, "Move to Grave")).toBeUndefined();
+    expect(findButton(container, "Restore to Box")).toBeUndefined();
+
+    // Evolve button omits "→ <name>" suffix and keeps formatted target & conditions in title (never "[object Object]")
+    const evolveBtn = Array.from(container.querySelectorAll("button")).find((b) =>
+      b.textContent?.trim() === "Evolve",
+    );
+    expect(evolveBtn).toBeDefined();
+    expect(evolveBtn!.textContent?.trim()).toBe("Evolve");
+    expect(evolveBtn!.textContent).not.toContain("→");
+    expect(evolveBtn!.getAttribute("title") ?? "").toContain("Evolve into");
+    expect(evolveBtn!.getAttribute("title") ?? "").not.toContain("[object Object]");
+
+    // 2-column Specimen Desk split (lg:col-span-6 / lg:col-span-6)
+    const twoColGrid = container.querySelector(".lg\\:grid-cols-12");
+    expect(twoColGrid).not.toBeNull();
+    expect(twoColGrid?.querySelectorAll(".lg\\:col-span-6").length).toBe(2);
+
+    // Edge Cap (25) sets EXP to expForLevel(26, growthRate) - 1 and lights up dirty-dot
+    const edgeBtn = findButton(container, "Edge Cap (25)");
+    expect(edgeBtn).toBeDefined();
+    expect(edgeBtn?.disabled).toBe(false);
+    act(() => {
+      edgeBtn!.click();
+    });
+    expect(edgeBtn?.disabled).toBe(true);
+    expect(container.querySelector('[data-testid="dirty-dot"]')).not.toBeNull();
+
+    const parsed = parseSaveBuffer(gba("emerald").slice().buffer, "emerald.sav");
+    const firstMon = parsed.party[0];
+    const spEntry = Object.values(emeraldBundle.pokemon).find((p) => p.species_id === firstMon.speciesNationalId);
+    const expectedEdged = edgeExpForLevel(25, spEntry?.growth_rate ?? "medium");
+    const rail = container.querySelector('aside[aria-label="Live Patch & Safety"]');
+    expect(rail?.textContent).toContain(`${expectedEdged.toLocaleString()} · edged`);
+
+    // Manual level edit clears the edged EXP override
+    const lvInput = container.querySelector<HTMLInputElement>("#save-ed-level");
+    expect(lvInput).not.toBeNull();
+    act(() => {
+      const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
+      setter.call(lvInput, "26");
+      lvInput!.dispatchEvent(new Event("input", { bubbles: true }));
+      lvInput!.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    expect(rail?.textContent).toContain("→ Lv 26");
+    expect(rail?.textContent).not.toContain("edged");
+  });
+
+  it("renders 2-pane Bag & QoL with subtitle-free +50 quick-injects + steppers, 2-col Trainer & Badges, and .ce-floating Verified Save Patch Preview modal", async () => {
+    await mountLabEmerald();
+
+    // Switch to Bag & QoL
+    const bagTab = findButton(container, "Bag & QoL");
+    expect(bagTab).toBeDefined();
+    act(() => {
+      bagTab!.click();
+    });
+
+    const quickInject = container.querySelector('section[aria-label="Nuzlocke Quick Inject"]');
+    expect(quickInject).not.toBeNull();
+    expect(quickInject?.textContent).toContain("+50 Rare Candies");
+    expect(quickInject?.textContent).toContain("+50 Max Repels");
+    expect(quickInject?.textContent).toContain("+50 Heart Scales");
+    expect(quickInject?.textContent).toContain("+50 EV Berries");
+    expect(quickInject?.textContent).not.toContain("Skip wild");
+    expect(quickInject?.textContent).not.toContain("Unlimited Move Reminder");
+
+    // Clicking +50 Rare Candies adds 50 to the bag and renders − / qty / + stepper buttons
+    const rareCandyBtn = findButton(quickInject!, "+50 Rare Candies");
+    act(() => {
+      rareCandyBtn!.click();
+    });
+    const rareCandyQty = container.querySelector<HTMLInputElement>('input[aria-label="Rare Candy quantity"]');
+    expect(rareCandyQty).not.toBeNull();
+    expect(Number(rareCandyQty!.value)).toBeGreaterThanOrEqual(50);
+
+    const incBtn = container.querySelector<HTMLButtonElement>('button[aria-label="Increase Rare Candy quantity"]');
+    const beforeQty = Number(rareCandyQty!.value);
+    act(() => {
+      incBtn!.click();
+    });
+    expect(Number(rareCandyQty!.value)).toBe(beforeQty + 1);
+
+    // Switch to Trainer tab and verify 2-col Trainer Profile + Gym Badges grid
+    act(() => {
+      findButton(container, "Trainer")!.click();
+    });
+    expect(container.textContent).toContain("Trainer Profile");
+    expect(container.textContent).toContain("Gym Badges");
+    expect(container.textContent).toContain("Badge 1");
+    expect(container.textContent).toContain("Badge 8");
+
+    // Open Verified Save Patch Preview modal via Live Patch rail
+    act(() => {
+      findButton(container, "Verify & Export .sav")!.click();
+    });
+    const dialog = document.body.querySelector<HTMLDivElement>('[role="dialog"]');
+    expect(dialog).not.toBeNull();
+    expect(dialog?.querySelector(".ce-floating")).not.toBeNull();
+    expect(dialog?.textContent).toContain("Verified Save Patch Preview");
+    expect(dialog?.textContent).toContain("Integrity Verified:");
+    expect(dialog?.textContent).toContain("Recalculated Checksums");
+    expect(dialog?.textContent).toContain("→");
+
+    // EmulatorCloseConfirmation gates Write to Linked File
+    const writeBtn = findButton(dialog!, "Write to Linked File");
+    expect(writeBtn?.disabled).toBe(true);
+    act(() => {
+      findEmulatorCheckbox(dialog!)?.click();
+    });
+    expect(writeBtn?.disabled).toBe(false);
   });
 });
