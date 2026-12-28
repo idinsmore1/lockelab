@@ -1,0 +1,638 @@
+/* ============================================================================
+ * LockeLab `Lab` UI Style Tokens, Font, 12 Color Themes, and 6 Accents
+ *
+ * Isolation Contract (ADR 0001):
+ * - All existing `Original` CSS rules in `app/src/index.css` remain untouched.
+ * - `Plus Jakarta Sans Variable` (Latin-only WOFF2, ~27 KB) is loaded via an
+ *   explicit `@font-face` and applied strictly under `[data-ui-style="lab"]`
+ *   so `Original` stays on OS `system-ui` with zero custom font fetches.
+ * - Base semantic tokens (`--ce-bg`, `--ce-well`, `--ce-surface`, `--ce-floating`,
+ *   `--ce-border`, `--ce-text`, `--ce-text-muted`, `--ce-accent`, etc.) are
+ *   opaque colors so Tailwind `/NN` opacity modifiers work without multiplying alpha.
+ * ============================================================================ */
+
+@custom-variant dark (&:where([data-theme-mode="dark"], [data-theme-mode="dark"] *));
+@custom-variant lab (&:where([data-ui-style="lab"], [data-ui-style="lab"] *));
+
+@theme inline {
+  --color-ce-bg: var(--ce-bg);
+  --color-ce-well: var(--ce-well, var(--ce-surface-muted));
+  --color-ce-surface: var(--ce-surface);
+  --color-ce-floating: var(--ce-floating, var(--ce-surface));
+  --color-ce-header: var(--ce-header-bg);
+  --color-ce-tabbar: var(--ce-tabbar);
+  --color-ce-border: var(--ce-border);
+  --color-ce-text: var(--ce-text);
+  --color-ce-text-muted: var(--ce-text-muted, var(--ce-search-text));
+  --color-ce-accent: var(--ce-accent);
+  --color-ce-accent-hover: var(--ce-accent-hover);
+  --color-ce-accent-fg: var(--ce-accent-fg, #ffffff);
+  --color-ce-accent-text: var(--ce-accent-text, var(--ce-accent));
+  --color-ce-accent-soft: var(--ce-accent-soft);
+}
+
+@font-face {
+  font-family: "Plus Jakarta Sans Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url("../assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+D, U+20-7E, U+A0-AC, U+AE-FF, U+131, U+152-153, U+1FA-1FB, U+22A-22D, U+2C6, U+2DA, U+2DC, U+300-304, U+308-30A, U+323, U+327, U+1E08-1E09, U+1E2E-1E2F, U+1E4C-1E4F, U+1EA0-1EA1, U+1EA4-1EAD, U+1EB8-1EB9, U+1EBE-1EC7, U+1ECC-1ECD, U+1ED0-1ED9, U+2002, U+2009, U+200B, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215;
+}
+
+/* ----------------------------------------------------------------------------
+ * 1. Typography, 5-Step Type Scale, Tactile Radius Ladder, Density & Motion
+ * ---------------------------------------------------------------------------- */
+
+[data-ui-style="lab"] {
+  --ce-font-sans: "Plus Jakarta Sans Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --ce-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  --font-sans: var(--ce-font-sans);
+  --font-mono: var(--ce-font-mono);
+
+  /* 5-step type scale (identical across Comfortable & Compact; mobile inputs stay 16px) */
+  --ce-text-title-size: 1.25rem;          /* 20px, 700, -0.025em */
+  --ce-text-title-tracking: -0.025em;
+  --ce-text-heading-size: 0.9375rem;      /* 15px, 700, -0.015em */
+  --ce-text-heading-tracking: -0.015em;
+  --ce-text-body-size: 0.875rem;          /* 14px */
+  --ce-text-dense-size: 0.8125rem;        /* 13px */
+  --ce-text-eyebrow-size: 0.6875rem;      /* 11px, 600, uppercase, +0.05em */
+  --ce-text-eyebrow-tracking: 0.05em;
+  --ce-text-micro-size: 0.6875rem;        /* 11px (10px xs badges), 600, tabular-nums */
+
+  /* Tactile radius ladder (zero rounded-full text pills) */
+  --ce-radius-floating: 16px;
+  --ce-radius-popover: 13px;
+  --ce-radius-sheet: 14px;
+  --ce-radius-control: 8px;
+  --ce-radius-badge: 6px;
+  --ce-radius-tag: 4px;
+
+  /* Control geometry & density tokens (Comfortable baseline) */
+  --ce-control-height-desktop: 36px;
+  --ce-control-height-mobile: 40px;
+  --ce-sheet-pad: 1.125rem;
+  --ce-row-py: 0.5625rem;
+
+  /* Two-tier motion grammar */
+  --ce-dur-micro: 140ms;
+  --ce-ease-micro: cubic-bezier(0.2, 0, 0, 1);
+  --ce-dur-structural: 220ms;
+  --ce-ease-structural: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Light-mode 4-plane elevation & scrim defaults */
+  --ce-shadow-sheet: 0 1px 2px rgba(20, 28, 42, 0.05), 0 4px 14px -4px rgba(20, 28, 42, 0.06);
+  --ce-shadow-floating: 0 14px 36px -10px rgba(15, 23, 42, 0.18), 0 4px 12px -2px rgba(15, 23, 42, 0.08);
+  --ce-rim-sheet: inset 0 1px 0 rgba(255, 255, 255, 0.72);
+  --ce-rim-control: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  --ce-shadow-control: 0 1px 2px rgba(15, 23, 42, 0.08);
+  --ce-scrim-bg: rgba(15, 23, 42, 0.44);
+}
+
+/* Compact density in Lab: font sizes never shrink; only spacing, row heights, and desktop control height tighten */
+[data-ui-style="lab"][data-density="compact"] {
+  --ce-control-height-desktop: 32px;
+  --ce-sheet-pad: 0.875rem;
+  --ce-row-py: 0.375rem;
+}
+
+[data-ui-style="lab"][data-theme-mode="dark"] {
+  --ce-shadow-sheet: 0 2px 6px rgba(0, 0, 0, 0.32), 0 8px 22px -8px rgba(0, 0, 0, 0.45);
+  --ce-shadow-floating: 0 20px 48px -12px rgba(0, 0, 0, 0.65), 0 6px 16px -4px rgba(0, 0, 0, 0.45);
+  --ce-rim-sheet: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --ce-rim-control: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  --ce-shadow-control: 0 1px 2px rgba(0, 0, 0, 0.32);
+  --ce-scrim-bg: rgba(0, 0, 0, 0.62);
+}
+
+@layer base {
+  [data-ui-style="lab"] body {
+    font-family: var(--ce-font-sans);
+    font-variant-numeric: tabular-nums;
+    background-color: var(--ce-bg);
+    color: var(--ce-text);
+  }
+
+  [data-ui-style="lab"] kbd {
+    font-family: var(--ce-font-sans);
+    font-variant-numeric: tabular-nums;
+  }
+
+  [data-ui-style="lab"] code,
+  [data-ui-style="lab"] pre {
+    font-family: var(--ce-font-mono);
+  }
+}
+
+/* Keep <kbd> badges on Plus Jakarta Sans Variable + tabular-nums even when carrying .font-mono */
+[data-ui-style="lab"] kbd {
+  font-family: var(--ce-font-sans);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ----------------------------------------------------------------------------
+ * 2. 12 Redesigned Color Themes for `Lab` (WCAG AA/AAA Verified)
+ *    4 Light Themes (unified tonal light chrome, zero dark header bars)
+ *    8 Dark Themes (4-plane elevation ladder + hue-harmonized neutrals)
+ * ---------------------------------------------------------------------------- */
+
+/* Light 1: Classic Slate (crisp cool-neutral slate-paper) */
+:root[data-ui-style="lab"],
+[data-ui-style="lab"][data-theme="classic"] {
+  --ce-bg: #eef2f6;
+  --ce-well: #e6ebf2;
+  --ce-surface: #ffffff;
+  --ce-surface-muted: #e6ebf2;
+  --ce-floating: #ffffff;
+  --ce-header-bg: #f6f8fb;
+  --ce-header-border: #d2dce7;
+  --ce-header-text: #111827;
+  --ce-header-muted: #4b5563;
+  --ce-header-chip: #e6ebf2;
+  --ce-header-chip-hover: #dce3ed;
+  --ce-header-chip-border: #ccd6e2;
+  --ce-tabbar: #e3e9f1;
+  --ce-border: #d2dce7;
+  --ce-text: #111827;
+  --ce-text-muted: #4b5563;
+  --ce-accent: #4f46e5;
+  --ce-accent-hover: #4338ca;
+  --ce-accent-fg: #ffffff;
+  --ce-accent-text: #4338ca;
+  --ce-accent-soft: #eef2ff;
+  --ce-accent-border: #c7d2fe;
+  --ce-search-bg: #e6ebf2;
+  --ce-search-hover: #dde4ee;
+  --ce-search-text: #4b5563;
+  --ce-search-kbd-bg: #ffffff;
+  --ce-search-kbd-border: #cbd5e1;
+}
+
+/* Light 2: Pokédex Crimson */
+[data-ui-style="lab"][data-theme="pokedex"] {
+  --ce-bg: #f5edec;
+  --ce-well: #ece0de;
+  --ce-surface: #fffcfb;
+  --ce-surface-muted: #ece0de;
+  --ce-floating: #ffffff;
+  --ce-header-bg: #f9f3f2;
+  --ce-header-border: #dcc8c6;
+  --ce-header-text: #231415;
+  --ce-header-muted: #654c4e;
+  --ce-header-chip: #ece0de;
+  --ce-header-chip-hover: #e3d3d1;
+  --ce-header-chip-border: #d4bebb;
+  --ce-tabbar: #e8dad8;
+  --ce-border: #dcc8c6;
+  --ce-text: #231415;
+  --ce-text-muted: #654c4e;
+  --ce-accent: #c81e1e;
+  --ce-accent-hover: #a61717;
+  --ce-accent-fg: #ffffff;
+  --ce-accent-text: #b91c1c;
+  --ce-accent-soft: #fef2f2;
+  --ce-accent-border: #fecaca;
+  --ce-search-bg: #ece0de;
+  --ce-search-hover: #e3d3d1;
+  --ce-search-text: #654c4e;
+  --ce-search-kbd-bg: #fffcfb;
+  --ce-search-kbd-border: #d4bebb;
+}
+
+/* Light 3: Hoenn Emerald */
+[data-ui-style="lab"][data-theme="emerald"] {
+  --ce-bg: #ecf3ee;
+  --ce-well: #e0ebe3;
+  --ce-surface: #fbfdfb;
+  --ce-surface-muted: #e0ebe3;
+  --ce-floating: #ffffff;
+  --ce-header-bg: #f3f8f4;
+  --ce-header-border: #c5d9cb;
+  --ce-header-text: #10231a;
+  --ce-header-muted: #3f5d4f;
+  --ce-header-chip: #e0ebe3;
+  --ce-header-chip-hover: #d3e3d8;
+  --ce-header-chip-border: #bdd3c4;
+  --ce-tabbar: #dbe8df;
+  --ce-border: #c5d9cb;
+  --ce-text: #10231a;
+  --ce-text-muted: #3f5d4f;
+  --ce-accent: #047857;
+  --ce-accent-hover: #065f46;
+  --ce-accent-fg: #ffffff;
+  --ce-accent-text: #065f46;
+  --ce-accent-soft: #ecfdf5;
+  --ce-accent-border: #a7f3d0;
+  --ce-search-bg: #e0ebe3;
+  --ce-search-hover: #d4e3d9;
+  --ce-search-text: #3f5d4f;
+  --ce-search-kbd-bg: #fbfdfb;
+  --ce-search-kbd-border: #bdd3c4;
+}
+
+/* Light 4: Silph Warm Paper (warm archival sepia) */
+[data-ui-style="lab"][data-theme="warm"] {
+  --ce-bg: #efe8dc;
+  --ce-well: #e5dccb;
+  --ce-surface: #fffdf7;
+  --ce-surface-muted: #e5dccb;
+  --ce-floating: #fffefb;
+  --ce-header-bg: #f5efe4;
+  --ce-header-border: #d3c6b0;
+  --ce-header-text: #251e16;
+  --ce-header-muted: #625648;
+  --ce-header-chip: #e5dccb;
+  --ce-header-chip-hover: #dbd0bc;
+  --ce-header-chip-border: #c9baa1;
+  --ce-tabbar: #e2d8c5;
+  --ce-border: #d3c6b0;
+  --ce-text: #251e16;
+  --ce-text-muted: #625648;
+  --ce-accent: #b45309;
+  --ce-accent-hover: #92400e;
+  --ce-accent-fg: #ffffff;
+  --ce-accent-text: #9a4508;
+  --ce-accent-soft: #fef3c7;
+  --ce-accent-border: #fcd34d;
+  --ce-search-bg: #e5dccb;
+  --ce-search-hover: #dcd1be;
+  --ce-search-text: #625648;
+  --ce-search-kbd-bg: #fffdf7;
+  --ce-search-kbd-border: #c9baa1;
+  --ce-shadow-sheet: 0 1px 2px rgba(56, 40, 20, 0.06), 0 4px 14px -4px rgba(56, 40, 20, 0.08);
+}
+
+/* Dark 1: Midnight Navy */
+[data-ui-style="lab"][data-theme="midnight"] {
+  --ce-bg: #0b1120;
+  --ce-well: #0f172a;
+  --ce-surface: #162036;
+  --ce-surface-muted: #0f172a;
+  --ce-floating: #1e2c48;
+  --ce-header-bg: #0d1425;
+  --ce-header-border: #273654;
+  --ce-header-text: #f1f5f9;
+  --ce-header-muted: #9fb0c7;
+  --ce-header-chip: #162036;
+  --ce-header-chip-hover: #1e2c48;
+  --ce-header-chip-border: #273654;
+  --ce-tabbar: #090f1d;
+  --ce-border: #273654;
+  --ce-text: #f1f5f9;
+  --ce-text-muted: #9fb0c7;
+  --ce-accent: #4f46e5;
+  --ce-accent-hover: #4338ca;
+  --ce-accent-fg: #ffffff;
+  --ce-accent-text: #99a3fc;
+  --ce-accent-soft: rgba(79, 70, 229, 0.18);
+  --ce-accent-border: rgba(153, 163, 252, 0.35);
+  --ce-search-bg: #0f172a;
+  --ce-search-hover: #1a2640;
+  --ce-search-text: #9fb0c7;
+  --ce-search-kbd-bg: #0b1120;
+  --ce-search-kbd-border: #273654;
+}
+
+/* Dark 2: Charcoal Graphite */
+[data-ui-style="lab"][data-theme="graphite"] {
+  --ce-bg: #111317;
+  --ce-well: #16181e;
+  --ce-surface: #1d2028;
+  --ce-surface-muted: #16181e;
+  --ce-floating: #262a34;
+  --ce-header-bg: #13151a;
+  --ce-header-border: #303542;
+  --ce-header-text: #f4f4f6;
+  --ce-header-muted: #a1a6b3;
+  --ce-header-chip: #1d2028;
+  --ce-header-chip-hover: #262a34;
+  --ce-header-chip-border: #303542;
+  --ce-tabbar: #0e1014;
+  --ce-border: #303542;
+  --ce-text: #f4f4f6;
+  --ce-text-muted: #a1a6b3;
+  --ce-accent: #2563eb;
+  --ce-accent-hover: #1d4ed8;
+  --ce-accent-fg: #ffffff;
+  --ce-accent-text: #60a5fa;
+  --ce-accent-soft: rgba(37, 99, 235, 0.18);
+  --ce-accent-border: rgba(96, 165, 250, 0.35);
+  --ce-search-bg: #16181e;
+  --ce-search-hover: #222630;
+  --ce-search-text: #a1a6b3;
+  --ce-search-kbd-bg: #111317;
+  --ce-search-kbd-border: #303542;
+}
+
+/* Dark 3: OLED Obsidian (true #000000 canvas + header) */
+[data-ui-style="lab"][data-theme="oled"] {
+  --ce-bg: #000000;
+  --ce-well: #06090e;
+  --ce-surface: #0d1118;
+  --ce-surface-muted: #06090e;
+  --ce-floating: #161d29;
+  --ce-header-bg: #000000;
+  --ce-header-border: #263042;
+  --ce-header-text: #f8fafc;
+  --ce-header-muted: #9ba6b8;
+  --ce-header-chip: #0d1118;
+  --ce-header-chip-hover: #161d29;
+  --ce-header-chip-border: #263042;
+  --ce-tabbar: #05070b;
+  --ce-border: #263042;
+  --ce-text: #f8fafc;
+  --ce-text-muted: #9ba6b8;
+  --ce-accent: #0369a1;
+  --ce-accent-hover: #075985;
+  --ce-accent-fg: #ffffff;
+  --ce-accent-text: #38bdf8;
+  --ce-accent-soft: rgba(3, 105, 161, 0.22);
+  --ce-accent-border: rgba(56, 189, 248, 0.38);
+  --ce-search-bg: #06090e;
+  --ce-search-hover: #121824;
+  --ce-search-text: #9ba6b8;
+  --ce-search-kbd-bg: #000000;
+  --ce-search-kbd-border: #263042;
+}
+
+/* Dark 4: Gengar Dusk */
+[data-ui-style="lab"][data-theme="gengar"] {
+  --ce-bg: #120e1c;
+  --ce-well: #171224;
+  --ce-surface: #1f1930;
+  --ce-surface-muted: #171224;
+  --ce-floating: #29213f;
+  --ce-header-bg: #141020;
+  --ce-header-border: #382d54;
+  --ce-header-text: #f5f3ff;
+  --ce-header-muted: #b3a2db;
+  --ce-header-chip: #1f1930;
+  --ce-header-chip-hover: #29213f;
+  --ce-header-chip-border: #382d54;
+  --ce-tabbar: #0f0b17;
+  --ce-border: #382d54;
+  --ce-text: #f5f3ff;
+  --ce-text-muted: #b3a2db;
+  --ce-accent: #7e22ce;
+  --ce-accent-hover: #6b21a8;
+  --ce-accent-fg: #ffffff;
+  --ce-accent-text: #cb98fd;
+  --ce-accent-soft: rgba(126, 34, 206, 0.22);
+  --ce-accent-border: rgba(203, 152, 253, 0.36);
+  --ce-search-bg: #171224;
+  --ce-search-hover: #251e3a;
+  --ce-search-text: #b3a2db;
+  --ce-search-kbd-bg: #120e1c;
+  --ce-search-kbd-border: #382d54;
+}
+
+/* Dark 5: Rocket Carbon (matte neutral-carbon surfaces + crisp crimson accents) */
+[data-ui-style="lab"][data-theme="rocket"] {
+  --ce-bg: #101013;
+  --ce-well: #151519;
+  --ce-surface: #1c1c22;
+  --ce-surface-muted: #151519;
+  --ce-floating: #25252d;
+  --ce-header-bg: #121216;
+  --ce-header-border: #32323d;
+  --ce-header-text: #fafafa;
+  --ce-header-muted: #a3a3b0;
+  --ce-header-chip: #1c1c22;
+  --ce-header-chip-hover: #25252d;
+  --ce-header-chip-border: #32323d;
+  --ce-tabbar: #0d0d10;
+  --ce-border: #32323d;
+  --ce-text: #fafafa;
+  --ce-text-muted: #a3a3b0;
+  --ce-accent: #c81e1e;
+  --ce-accent-hover: #a61717;
+  --ce-accent-fg: #ffffff;
+  --ce-accent-text: #fa8585;
+  --ce-accent-soft: rgba(200, 30, 30, 0.2);
+  --ce-accent-border: rgba(250, 133, 133, 0.35);
+  --ce-search-bg: #151519;
+  --ce-search-hover: #22222a;
+  --ce-search-text: #a3a3b0;
+  --ce-search-kbd-bg: #101013;
+  --ce-search-kbd-border: #32323d;
+}
+
+/* Dark 6: Viridian Canopy */
+[data-ui-style="lab"][data-theme="viridian"] {
+  --ce-bg: #0a1411;
+  --ce-well: #0f1c18;
+  --ce-surface: #152520;
+  --ce-surface-muted: #0f1c18;
+  --ce-floating: #1d322b;
+  --ce-header-bg: #0c1714;
+  --ce-header-border: #264238;
+  --ce-header-text: #ecfdf5;
+  --ce-header-muted: #8fb8a8;
+  --ce-header-chip: #152520;
+  --ce-header-chip-hover: #1d322b;
+  --ce-header-chip-border: #264238;
+  --ce-tabbar: #08100d;
+  --ce-border: #264238;
+  --ce-text: #ecfdf5;
+  --ce-text-muted: #8fb8a8;
+  --ce-accent: #047857;
+  --ce-accent-hover: #065f46;
+  --ce-accent-fg: #ffffff;
+  --ce-accent-text: #34d399;
+  --ce-accent-soft: rgba(4, 120, 87, 0.22);
+  --ce-accent-border: rgba(52, 211, 153, 0.35);
+  --ce-search-bg: #0f1c18;
+  --ce-search-hover: #1a2e27;
+  --ce-search-text: #8fb8a8;
+  --ce-search-kbd-bg: #0a1411;
+  --ce-search-kbd-border: #264238;
+}
+
+/* Dark 7: Nordic Frost (steel solid fill + Nord frost cyan text highlight) */
+[data-ui-style="lab"][data-theme="nord"] {
+  --ce-bg: #1b202b;
+  --ce-well: #202633;
+  --ce-surface: #272f3f;
+  --ce-surface-muted: #202633;
+  --ce-floating: #313b4f;
+  --ce-header-bg: #1e2430;
+  --ce-header-border: #3c485f;
+  --ce-header-text: #eceff4;
+  --ce-header-muted: #a5b2c7;
+  --ce-header-chip: #272f3f;
+  --ce-header-chip-hover: #313b4f;
+  --ce-header-chip-border: #3c485f;
+  --ce-tabbar: #181d27;
+  --ce-border: #3c485f;
+  --ce-text: #eceff4;
+  --ce-text-muted: #a5b2c7;
+  --ce-accent: #476994;
+  --ce-accent-hover: #3b587d;
+  --ce-accent-fg: #ffffff;
+  --ce-accent-text: #88c0d0;
+  --ce-accent-soft: rgba(136, 192, 208, 0.16);
+  --ce-accent-border: rgba(136, 192, 208, 0.36);
+  --ce-search-bg: #202633;
+  --ce-search-hover: #2c3546;
+  --ce-search-text: #a5b2c7;
+  --ce-search-kbd-bg: #1b202b;
+  --ce-search-kbd-border: #3c485f;
+}
+
+/* Dark 8: Amber Espresso */
+[data-ui-style="lab"][data-theme="espresso"] {
+  --ce-bg: #15110e;
+  --ce-well: #1b1612;
+  --ce-surface: #231d18;
+  --ce-surface-muted: #1b1612;
+  --ce-floating: #2e2620;
+  --ce-header-bg: #181310;
+  --ce-header-border: #3f342a;
+  --ce-header-text: #faf6f0;
+  --ce-header-muted: #b5a694;
+  --ce-header-chip: #231d18;
+  --ce-header-chip-hover: #2e2620;
+  --ce-header-chip-border: #3f342a;
+  --ce-tabbar: #120e0b;
+  --ce-border: #3f342a;
+  --ce-text: #faf6f0;
+  --ce-text-muted: #b5a694;
+  --ce-accent: #b45309;
+  --ce-accent-hover: #92400e;
+  --ce-accent-fg: #ffffff;
+  --ce-accent-text: #fbbf24;
+  --ce-accent-soft: rgba(180, 83, 9, 0.22);
+  --ce-accent-border: rgba(251, 191, 36, 0.36);
+  --ce-search-bg: #1b1612;
+  --ce-search-hover: #29221c;
+  --ce-search-text: #b5a694;
+  --ce-search-kbd-bg: #15110e;
+  --ce-search-kbd-border: #3f342a;
+}
+
+/* Dark-mode base token precedence over index.css [data-theme-mode="dark"] */
+:root[data-ui-style="lab"][data-theme-mode="dark"] {
+  --ce-search-bg: var(--ce-well);
+  --ce-search-text: var(--ce-text-muted);
+  --ce-search-kbd-bg: var(--ce-bg);
+  --ce-search-kbd-border: var(--ce-border);
+}
+
+/* ----------------------------------------------------------------------------
+ * 3. Mode-Aware 3-Role Accent Overrides (6 Accents, #ffffff fg everywhere)
+ *    Leaves Calc Player/Opponent Indigo/Rose, TypeBadge, and Nuzlocke status
+ *    colors semantically fixed.
+ *    Uses `:root[data-ui-style="lab"]...` (`>= (0, 3, 0)` / `(0, 4, 0)`) so
+ *    Original's 2-attribute `[data-theme-mode="dark"][data-accent="..."]`
+ *    rules in `index.css` can never override Lab's AA solid fills or washes.
+ * ---------------------------------------------------------------------------- */
+
+:root[data-ui-style="lab"][data-accent="indigo"] {
+  --ce-accent: #4f46e5;
+  --ce-accent-hover: #4338ca;
+  --ce-accent-fg: #ffffff;
+  --ce-accent-text: #4338ca;
+  --ce-accent-soft: #eef2ff;
+  --ce-accent-border: #c7d2fe;
+}
+:root[data-ui-style="lab"][data-theme-mode="dark"][data-accent="indigo"] {
+  --ce-accent: #4f46e5;
+  --ce-accent-hover: #4338ca;
+  --ce-accent-fg: #ffffff;
+  --ce-accent-text: #99a3fc;
+  --ce-accent-soft: rgba(79, 70, 229, 0.2);
+  --ce-accent-border: rgba(153, 163, 252, 0.38);
+}
+
+:root[data-ui-style="lab"][data-accent="crimson"] {
+  --ce-accent: #c81e1e;
+  --ce-accent-hover: #a61717;
+  --ce-accent-fg: #ffffff;
+  --ce-accent-text: #b91c1c;
+  --ce-accent-soft: #fef2f2;
+  --ce-accent-border: #fecaca;
+}
+:root[data-ui-style="lab"][data-theme-mode="dark"][data-accent="crimson"] {
+  --ce-accent: #c81e1e;
+  --ce-accent-hover: #a61717;
+  --ce-accent-fg: #ffffff;
+  --ce-accent-text: #fa8585;
+  --ce-accent-soft: rgba(200, 30, 30, 0.2);
+  --ce-accent-border: rgba(250, 133, 133, 0.38);
+}
+
+:root[data-ui-style="lab"][data-accent="emerald"] {
+  --ce-accent: #047857;
+  --ce-accent-hover: #065f46;
+  --ce-accent-fg: #ffffff;
+  --ce-accent-text: #065f46;
+  --ce-accent-soft: #ecfdf5;
+  --ce-accent-border: #a7f3d0;
+}
+:root[data-ui-style="lab"][data-theme-mode="dark"][data-accent="emerald"] {
+  --ce-accent: #047857;
+  --ce-accent-hover: #065f46;
+  --ce-accent-fg: #ffffff;
+  --ce-accent-text: #34d399;
+  --ce-accent-soft: rgba(4, 120, 87, 0.22);
+  --ce-accent-border: rgba(52, 211, 153, 0.38);
+}
+
+:root[data-ui-style="lab"][data-accent="amber"] {
+  --ce-accent: #b45309;
+  --ce-accent-hover: #92400e;
+  --ce-accent-fg: #ffffff;
+  --ce-accent-text: #9a4508;
+  --ce-accent-soft: #fef3c7;
+  --ce-accent-border: #fcd34d;
+}
+:root[data-ui-style="lab"][data-theme-mode="dark"][data-accent="amber"] {
+  --ce-accent: #b45309;
+  --ce-accent-hover: #92400e;
+  --ce-accent-fg: #ffffff;
+  --ce-accent-text: #fbbf24;
+  --ce-accent-soft: rgba(180, 83, 9, 0.22);
+  --ce-accent-border: rgba(251, 191, 36, 0.38);
+}
+
+:root[data-ui-style="lab"][data-accent="violet"] {
+  --ce-accent: #7c3aed;
+  --ce-accent-hover: #6d28d9;
+  --ce-accent-fg: #ffffff;
+  --ce-accent-text: #6d28d9;
+  --ce-accent-soft: #f5f3ff;
+  --ce-accent-border: #ddd6fe;
+}
+:root[data-ui-style="lab"][data-theme-mode="dark"][data-accent="violet"] {
+  --ce-accent: #7c3aed;
+  --ce-accent-hover: #6d28d9;
+  --ce-accent-fg: #ffffff;
+  --ce-accent-text: #cb98fd;
+  --ce-accent-soft: rgba(124, 58, 237, 0.22);
+  --ce-accent-border: rgba(203, 152, 253, 0.38);
+}
+
+:root[data-ui-style="lab"][data-accent="sky"] {
+  --ce-accent: #0369a1;
+  --ce-accent-hover: #075985;
+  --ce-accent-fg: #ffffff;
+  --ce-accent-text: #075985;
+  --ce-accent-soft: #f0f9ff;
+  --ce-accent-border: #bae6fd;
+}
+:root[data-ui-style="lab"][data-theme-mode="dark"][data-accent="sky"] {
+  --ce-accent: #0369a1;
+  --ce-accent-hover: #075985;
+  --ce-accent-fg: #ffffff;
+  --ce-accent-text: #38bdf8;
+  --ce-accent-soft: rgba(3, 105, 161, 0.22);
+  --ce-accent-border: rgba(56, 189, 248, 0.38);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-ui-style="lab"] {
+    --ce-dur-micro: 0ms;
+    --ce-dur-structural: 0ms;
+  }
+}

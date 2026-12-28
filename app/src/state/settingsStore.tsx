@@ -1,5 +1,6 @@
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useMemo,
@@ -27,6 +28,12 @@ export type DarkThemeId =
 export type ThemeId = LightThemeId | DarkThemeId;
 export type AccentId = "default" | "indigo" | "crimson" | "emerald" | "amber" | "violet" | "sky";
 export type UiDensity = "comfortable" | "compact";
+export type UiStyle = "original" | "lab";
+
+// Stage 1 (Opt-in Beta): "original"
+// Stage 2 (Default Graduation): "lab"
+// Must stay strictly synced between Settings store and app/public/theme-init.js.
+export const DEFAULT_UI_STYLE: UiStyle = "original";
 
 export interface ThemeDefinition {
   id: ThemeId;
@@ -38,10 +45,18 @@ export interface ThemeDefinition {
   swatches: readonly [string, string, string, string];
 }
 
+export interface LabThemePreview {
+  /** [header, canvas, surface, accent] swatches for Lab UI Style preview & theme-color */
+  swatches: readonly [string, string, string, string];
+  description: string;
+}
+
 export interface AccentDefinition {
   id: AccentId;
   label: string;
   swatch: string;
+  labLightSwatch: string;
+  labDarkSwatch: string;
 }
 
 export interface UserSettingsV1 {
@@ -54,6 +69,8 @@ export interface UserSettingsV1 {
   showStoryBattles: boolean;
   promptBossVictoryTeam: boolean;
   mobileSwipeTabs: boolean;
+  /** Intentionally omitted until the user explicitly selects a UI Style. */
+  uiStyle?: UiStyle;
 }
 
 const t = (
@@ -84,14 +101,65 @@ export const THEME_MAP: Readonly<Record<ThemeId, ThemeDefinition>> = Object.from
   THEMES.map((def) => [def.id, def]),
 ) as Record<ThemeId, ThemeDefinition>;
 
+export const LAB_THEME_PREVIEWS: Readonly<Record<ThemeId, LabThemePreview>> = {
+  classic: {
+    swatches: ["#f6f8fb", "#eef2f6", "#ffffff", "#4f46e5"],
+    description: "Crisp cool-neutral slate paper with unified light chrome and cobalt ink.",
+  },
+  pokedex: {
+    swatches: ["#f9f3f2", "#f5edec", "#fffcfb", "#c81e1e"],
+    description: "Restrained rose-tinted light paper with crisp crimson signatures.",
+  },
+  emerald: {
+    swatches: ["#f3f8f4", "#ecf3ee", "#fbfdfb", "#047857"],
+    description: "Fresh mint-tinted archival paper with pine-emerald highlights.",
+  },
+  warm: {
+    swatches: ["#f5efe4", "#efe8dc", "#fffdf7", "#b45309"],
+    description: "Warm archival sepia notebook paper with espresso ink and amber brass.",
+  },
+  midnight: {
+    swatches: ["#0d1425", "#0b1120", "#162036", "#99a3fc"],
+    description: "Deep navy 4-plane dark workspace with luminous indigo accents.",
+  },
+  graphite: {
+    swatches: ["#13151a", "#111317", "#1d2028", "#60a5fa"],
+    description: "Neutral charcoal elevation ladder with crisp sky-blue focus.",
+  },
+  oled: {
+    swatches: ["#000000", "#000000", "#0d1118", "#38bdf8"],
+    description: "True #000000 OLED canvas and header with high-contrast elevated sheets.",
+  },
+  gengar: {
+    swatches: ["#141020", "#120e1c", "#1f1930", "#cb98fd"],
+    description: "Plum-harmonized dark surfaces with luminous violet ink.",
+  },
+  rocket: {
+    swatches: ["#121216", "#101013", "#1c1c22", "#fa8585"],
+    description: "Matte carbon surfaces paired with sharp Team Rocket crimson.",
+  },
+  viridian: {
+    swatches: ["#0c1714", "#0a1411", "#152520", "#34d399"],
+    description: "Forest-pine dark surfaces with soothing emerald highlights.",
+  },
+  nord: {
+    swatches: ["#1e2430", "#1b202b", "#272f3f", "#88c0d0"],
+    description: "Arctic steel-blue surfaces with Nord frost cyan text highlights.",
+  },
+  espresso: {
+    swatches: ["#181310", "#15110e", "#231d18", "#fbbf24"],
+    description: "Warm roasted-espresso dark paper with golden amber accents.",
+  },
+};
+
 export const ACCENTS: readonly AccentDefinition[] = [
-  { id: "default", label: "Theme Default", swatch: "linear-gradient(135deg, #4f46e5, #059669)" },
-  { id: "indigo", label: "Indigo", swatch: "#4f46e5" },
-  { id: "crimson", label: "Crimson", swatch: "#dc2626" },
-  { id: "emerald", label: "Emerald", swatch: "#059669" },
-  { id: "amber", label: "Amber", swatch: "#d97706" },
-  { id: "violet", label: "Violet", swatch: "#7c3aed" },
-  { id: "sky", label: "Sky", swatch: "#0284c7" },
+  { id: "default", label: "Theme Default", swatch: "linear-gradient(135deg, #4f46e5, #059669)", labLightSwatch: "linear-gradient(135deg, #4f46e5, #047857)", labDarkSwatch: "linear-gradient(135deg, #99a3fc, #34d399)" },
+  { id: "indigo", label: "Indigo", swatch: "#4f46e5", labLightSwatch: "#4f46e5", labDarkSwatch: "#99a3fc" },
+  { id: "crimson", label: "Crimson", swatch: "#dc2626", labLightSwatch: "#c81e1e", labDarkSwatch: "#fa8585" },
+  { id: "emerald", label: "Emerald", swatch: "#059669", labLightSwatch: "#047857", labDarkSwatch: "#34d399" },
+  { id: "amber", label: "Amber", swatch: "#d97706", labLightSwatch: "#b45309", labDarkSwatch: "#fbbf24" },
+  { id: "violet", label: "Violet", swatch: "#7c3aed", labLightSwatch: "#7c3aed", labDarkSwatch: "#cb98fd" },
+  { id: "sky", label: "Sky", swatch: "#0284c7", labLightSwatch: "#0369a1", labDarkSwatch: "#38bdf8" },
 ];
 
 export const DEFAULT_SETTINGS: UserSettingsV1 = {
@@ -114,6 +182,8 @@ export function parsePersistedSettings(raw: string | null): UserSettingsV1 {
   try {
     const p: unknown = JSON.parse(raw);
     if (!isPlainObject(p)) return { ...DEFAULT_SETTINGS };
+    const uiStyle: UiStyle | undefined =
+      p.uiStyle === "original" || p.uiStyle === "lab" ? p.uiStyle : undefined;
     return {
       version: 1,
       theme: typeof p.theme === "string" && VALID_THEMES.has(p.theme) ? (p.theme as ThemeId) : DEFAULT_SETTINGS.theme,
@@ -130,10 +200,24 @@ export function parsePersistedSettings(raw: string | null): UserSettingsV1 {
         typeof p.mobileSwipeTabs === "boolean"
           ? p.mobileSwipeTabs
           : DEFAULT_SETTINGS.mobileSwipeTabs,
+      ...(uiStyle !== undefined ? { uiStyle } : {}),
     };
   } catch {
     return { ...DEFAULT_SETTINGS };
   }
+}
+
+export function resolveEffectiveUiStyle(
+  settings: Pick<UserSettingsV1, "uiStyle">,
+  defaultUiStyle: UiStyle = DEFAULT_UI_STYLE,
+): UiStyle {
+  return settings.uiStyle ?? defaultUiStyle;
+}
+
+export function resolveThemeColor(effectiveTheme: ThemeId, effectiveUiStyle: UiStyle): string {
+  return effectiveUiStyle === "lab"
+    ? LAB_THEME_PREVIEWS[effectiveTheme].swatches[0]
+    : THEME_MAP[effectiveTheme].swatches[0];
 }
 
 export function resolveEffectiveTheme(settings: UserSettingsV1, systemPrefersDark: boolean): ThemeId {
@@ -156,23 +240,36 @@ export function applySettingsToDocument(settings: UserSettingsV1, effectiveTheme
   if (typeof document === "undefined") return;
   const root = document.documentElement;
   const def = THEME_MAP[effectiveTheme];
+  const effectiveUiStyle = resolveEffectiveUiStyle(settings);
+  root.setAttribute("data-ui-style", effectiveUiStyle);
   root.setAttribute("data-theme", effectiveTheme);
   root.setAttribute("data-theme-mode", def.mode);
   root.setAttribute("data-density", settings.density);
   if (settings.accent === "default") root.removeAttribute("data-accent");
   else root.setAttribute("data-accent", settings.accent);
   root.style.colorScheme = def.mode;
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", def.swatches[0]);
+  document
+    .querySelector('meta[name="theme-color"]')
+    ?.setAttribute("content", resolveThemeColor(effectiveTheme, effectiveUiStyle));
+}
+
+export interface UiStyleContextValue {
+  effectiveUiStyle: UiStyle;
+  isLab: boolean;
+  setUiStyle: (style: UiStyle) => void;
 }
 
 interface SettingsContextValue {
   settings: UserSettingsV1;
   effectiveTheme: ThemeId;
   effectiveThemeDef: ThemeDefinition;
+  effectiveUiStyle: UiStyle;
+  isLab: boolean;
   isCompact: boolean;
   setTheme: (theme: ThemeId) => void;
   setAccent: (accent: AccentId) => void;
   setDensity: (density: UiDensity) => void;
+  setUiStyle: (style: UiStyle) => void;
   setFollowSystem: (followSystem: boolean) => void;
   setShowLeagueBosses: (showLeagueBosses: boolean) => void;
   setShowStoryBattles: (showStoryBattles: boolean) => void;
@@ -183,6 +280,11 @@ interface SettingsContextValue {
 
 const SettingsContext = createContext<SettingsContextValue | null>(null);
 const CompactDensityContext = createContext<boolean>(false);
+const UiStyleContext = createContext<UiStyleContextValue>({
+  effectiveUiStyle: DEFAULT_UI_STYLE,
+  isLab: resolveEffectiveUiStyle({}) === "lab",
+  setUiStyle: () => {},
+});
 
 export function loadPersistedSettings(): UserSettingsV1 {
   return loadJson(SETTINGS_STORAGE_KEY, parsePersistedSettings, LEGACY_SETTINGS_STORAGE_KEY);
@@ -205,6 +307,8 @@ export function SettingsProvider({ children }: { children: ReactNode }): ReactEl
     [settings, systemPrefersDark],
   );
   const effectiveThemeDef = THEME_MAP[effectiveTheme];
+  const effectiveUiStyle = resolveEffectiveUiStyle(settings);
+  const isLab = effectiveUiStyle === "lab";
 
   useEffect(() => {
     applySettingsToDocument(settings, effectiveTheme);
@@ -214,6 +318,11 @@ export function SettingsProvider({ children }: { children: ReactNode }): ReactEl
     saveJson(SETTINGS_STORAGE_KEY, settings);
   }, [settings]);
 
+  const setUiStyle = useCallback(
+    (uiStyle: UiStyle) => setSettings((prev) => ({ ...prev, uiStyle })),
+    [],
+  );
+
   const actions = useMemo(() => {
     const setField = <K extends keyof UserSettingsV1>(key: K) => (value: UserSettingsV1[K]) =>
       setSettings((prev) => ({ ...prev, [key]: value }));
@@ -221,6 +330,7 @@ export function SettingsProvider({ children }: { children: ReactNode }): ReactEl
       setTheme: (theme: ThemeId) => setSettings((prev) => ({ ...prev, theme, followSystem: false })),
       setAccent: setField("accent"),
       setDensity: setField("density"),
+      setUiStyle,
       setFollowSystem: setField("followSystem"),
       setShowLeagueBosses: setField("showLeagueBosses"),
       setShowStoryBattles: setField("showStoryBattles"),
@@ -228,24 +338,33 @@ export function SettingsProvider({ children }: { children: ReactNode }): ReactEl
       setMobileSwipeTabs: setField("mobileSwipeTabs"),
       resetSettings: () => setSettings({ ...DEFAULT_SETTINGS }),
     };
-  }, []);
+  }, [setUiStyle]);
 
   const isCompact = settings.density === "compact";
+  const uiStyleValue = useMemo<UiStyleContextValue>(
+    () => ({ effectiveUiStyle, isLab, setUiStyle }),
+    [effectiveUiStyle, isLab, setUiStyle],
+  );
+
   const value = useMemo<SettingsContextValue>(
     () => ({
       settings,
       effectiveTheme,
       effectiveThemeDef,
+      effectiveUiStyle,
+      isLab,
       isCompact,
       ...actions,
     }),
-    [settings, effectiveTheme, effectiveThemeDef, isCompact, actions],
+    [settings, effectiveTheme, effectiveThemeDef, effectiveUiStyle, isLab, isCompact, actions],
   );
 
   return (
-    <CompactDensityContext.Provider value={isCompact}>
-      <SettingsContext.Provider value={value}>{children}</SettingsContext.Provider>
-    </CompactDensityContext.Provider>
+    <UiStyleContext.Provider value={uiStyleValue}>
+      <CompactDensityContext.Provider value={isCompact}>
+        <SettingsContext.Provider value={value}>{children}</SettingsContext.Provider>
+      </CompactDensityContext.Provider>
+    </UiStyleContext.Provider>
   );
 }
 
@@ -257,4 +376,12 @@ export function useSettingsStore(): SettingsContextValue {
 
 export function useIsCompact(): boolean {
   return useContext(CompactDensityContext);
+}
+
+export function useUiStyle(): UiStyleContextValue {
+  return useContext(UiStyleContext);
+}
+
+export function useIsLab(): boolean {
+  return useContext(UiStyleContext).isLab;
 }

@@ -1,0 +1,295 @@
+/* ============================================================================
+ * LockeLab Canonical `@layer components` Primitive Set (`.ce-*`)
+ *
+ * Cascade & Coexistence Rule (ADR 0001, #45, #47, #53):
+ * - All 9 primitives provide an `Original` baseline matching LockeLab's
+ *   pre-overhaul appearance pixel-for-pixel, and `[data-ui-style="lab"]`
+ *   overrides that apply the 4-plane hierarchy, tactile radius ladder
+ *   (`16px / 14px / 8px / 6–4px`), top-rim bevels, and motion grammar.
+ * - Whenever an element adopts a `.ce-*` primitive, strip raw `bg-white`,
+ *   `bg-slate-50`, `bg-slate-900`, `border-slate-200`, and `shadow-*` utilities
+ *   so `Original`'s unlayered dark/warm overrides never collide with
+ *   `@layer components`.
+ * ============================================================================ */
+
+@layer components {
+  /* 1. Plane 3: Primary Sheet / Card */
+  .ce-sheet {
+    background-color: var(--ce-surface);
+    border: 1px solid var(--ce-border);
+    border-radius: 0.75rem;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    color: var(--ce-text);
+  }
+
+  [data-ui-style="lab"] .ce-sheet {
+    border-radius: var(--ce-radius-sheet);
+    box-shadow: var(--ce-rim-sheet), var(--ce-shadow-sheet);
+  }
+
+  /* 2. Lab-only Plane 3 Sheet (transparent & borderless in Original) */
+  .ce-sheet-lab {
+    background-color: transparent;
+    border: 0 solid transparent;
+    box-shadow: none;
+  }
+
+  [data-ui-style="lab"] .ce-sheet-lab {
+    background-color: var(--ce-surface);
+    border: 1px solid var(--ce-border);
+    border-radius: var(--ce-radius-sheet);
+    box-shadow: var(--ce-rim-sheet), var(--ce-shadow-sheet);
+    color: var(--ce-text);
+  }
+
+  /* 3. Plane 2: Recessed Well (tonal inset fill + hairline border, zero shadow) */
+  .ce-well {
+    background-color: var(--ce-surface-muted);
+    border: 1px solid var(--ce-border);
+    border-radius: 0.5rem;
+    box-shadow: none;
+  }
+
+  [data-ui-style="lab"] .ce-well {
+    background-color: var(--ce-well);
+    border: 1px solid var(--ce-border);
+    border-radius: var(--ce-radius-control);
+    box-shadow: none;
+  }
+
+  /* 4. Plane 4: Floating Overlay (modals, drawers, popovers, tooltips) */
+  .ce-floating {
+    background-color: var(--ce-surface);
+    border: 1px solid var(--ce-border);
+    border-radius: 1rem;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+    color: var(--ce-text);
+  }
+
+  [data-ui-style="lab"] .ce-floating {
+    background-color: var(--ce-floating);
+    border: 1px solid var(--ce-border);
+    border-radius: var(--ce-radius-floating);
+    box-shadow: var(--ce-rim-sheet), var(--ce-shadow-floating);
+    color: var(--ce-text);
+  }
+
+  /* 5. Overlay Backdrop Scrim */
+  .ce-scrim {
+    background-color: rgba(15, 23, 42, 0.5);
+  }
+
+  [data-theme-mode="dark"] .ce-scrim {
+    background-color: rgba(0, 0, 0, 0.58);
+  }
+
+  [data-ui-style="lab"] .ce-scrim {
+    background-color: var(--ce-scrim-bg);
+  }
+
+  /* 6. Inputs, Selects, and Textareas */
+  .ce-input {
+    width: 100%;
+    border-radius: 0.5rem;
+    border: 1px solid var(--color-slate-300, var(--ce-border));
+    background-color: var(--ce-surface);
+    padding: 0.5rem 0.75rem;
+    font-size: 1rem;
+    line-height: 1.5rem;
+    color: var(--ce-text);
+  }
+
+  .ce-input::placeholder {
+    color: var(--color-slate-400, #94a3b8);
+  }
+
+  .ce-input:focus {
+    outline: none;
+    border-color: var(--ce-accent);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--ce-accent) 22%, transparent);
+  }
+
+  @media (min-width: 640px) {
+    .ce-input {
+      font-size: 0.875rem;
+      line-height: 1.25rem;
+    }
+  }
+
+  [data-ui-style="lab"] .ce-input {
+    min-height: var(--ce-control-height-mobile);
+    border-radius: var(--ce-radius-control);
+    border: 1px solid var(--ce-border);
+    background-color: var(--ce-surface);
+    font-size: 1rem; /* 16px on mobile to prevent iOS Safari auto-zoom */
+    color: var(--ce-text);
+    transition:
+      border-color var(--ce-dur-micro) var(--ce-ease-micro),
+      box-shadow var(--ce-dur-micro) var(--ce-ease-micro),
+      background-color var(--ce-dur-micro) var(--ce-ease-micro);
+  }
+
+  [data-ui-style="lab"] .ce-input::placeholder {
+    color: var(--ce-text-muted);
+    opacity: 0.75;
+  }
+
+  [data-ui-style="lab"] .ce-input:focus {
+    border-color: var(--ce-accent);
+    box-shadow: 0 0 0 2.5px color-mix(in srgb, var(--ce-accent) 24%, transparent);
+  }
+
+  @media (min-width: 640px) {
+    [data-ui-style="lab"] .ce-input {
+      min-height: var(--ce-control-height-desktop);
+      padding-top: 0.375rem;
+      padding-bottom: 0.375rem;
+      font-size: var(--ce-text-body-size);
+    }
+  }
+
+  /* 7. Primary CTA Button */
+  .ce-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    border-radius: 0.5rem;
+    border: 1px solid transparent;
+    background-color: var(--ce-accent);
+    padding: 0.375rem 0.875rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #ffffff;
+    transition: background-color 150ms ease;
+  }
+
+  .ce-btn-primary:hover:not(:disabled) {
+    background-color: var(--ce-accent-hover);
+  }
+
+  [data-ui-style="lab"] .ce-btn-primary {
+    min-height: var(--ce-control-height-mobile);
+    border-radius: var(--ce-radius-control);
+    border-color: color-mix(in srgb, var(--ce-accent-hover) 65%, transparent);
+    background-color: var(--ce-accent);
+    color: var(--ce-accent-fg);
+    box-shadow: var(--ce-rim-control), var(--ce-shadow-control);
+    transition:
+      background-color var(--ce-dur-micro) var(--ce-ease-micro),
+      box-shadow var(--ce-dur-micro) var(--ce-ease-micro),
+      transform var(--ce-dur-micro) var(--ce-ease-micro);
+  }
+
+  [data-ui-style="lab"] .ce-btn-primary:hover:not(:disabled) {
+    background-color: var(--ce-accent-hover);
+  }
+
+  [data-ui-style="lab"] .ce-btn-primary:active:not(:disabled) {
+    transform: translateY(0.5px);
+  }
+
+  @media (min-width: 640px) {
+    [data-ui-style="lab"] .ce-btn-primary {
+      min-height: var(--ce-control-height-desktop);
+    }
+  }
+
+  /* 8. Secondary Button / Action Chip */
+  .ce-btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    border-radius: 0.5rem;
+    border: 1px solid var(--ce-border);
+    background-color: var(--ce-surface);
+    padding: 0.375rem 0.75rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--ce-text);
+    transition: background-color 150ms ease, border-color 150ms ease;
+  }
+
+  .ce-btn-secondary:hover:not(:disabled) {
+    background-color: var(--ce-surface-muted);
+  }
+
+  [data-ui-style="lab"] .ce-btn-secondary {
+    min-height: var(--ce-control-height-mobile);
+    border-radius: var(--ce-radius-control);
+    border: 1px solid var(--ce-border);
+    background-color: var(--ce-surface);
+    color: var(--ce-text);
+    box-shadow: var(--ce-rim-sheet), 0 1px 2px rgba(15, 23, 42, 0.04);
+    transition:
+      background-color var(--ce-dur-micro) var(--ce-ease-micro),
+      border-color var(--ce-dur-micro) var(--ce-ease-micro),
+      transform var(--ce-dur-micro) var(--ce-ease-micro);
+  }
+
+  [data-ui-style="lab"] .ce-btn-secondary:hover:not(:disabled) {
+    background-color: var(--ce-well);
+  }
+
+  [data-ui-style="lab"] .ce-btn-secondary:active:not(:disabled) {
+    transform: translateY(0.5px);
+  }
+
+  @media (min-width: 640px) {
+    [data-ui-style="lab"] .ce-btn-secondary {
+      min-height: var(--ce-control-height-desktop);
+    }
+  }
+
+  /* 9. Quiet / Ghost Row Action Button (zero layout shift) */
+  .ce-btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    border-radius: 0.5rem;
+    border: 1px solid transparent;
+    background-color: transparent;
+    padding: 0.25rem 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--ce-text-muted, var(--ce-search-text));
+    transition: background-color 150ms ease, color 150ms ease;
+  }
+
+  .ce-btn-ghost:hover:not(:disabled),
+  .ce-btn-ghost:focus-visible:not(:disabled) {
+    background-color: var(--ce-surface-muted);
+    color: var(--ce-text);
+  }
+
+  [data-ui-style="lab"] .ce-btn-ghost {
+    border-radius: var(--ce-radius-control);
+    color: var(--ce-text-muted);
+    transition:
+      background-color var(--ce-dur-micro) var(--ce-ease-micro),
+      border-color var(--ce-dur-micro) var(--ce-ease-micro),
+      color var(--ce-dur-micro) var(--ce-ease-micro);
+  }
+
+  [data-ui-style="lab"] .ce-btn-ghost:hover:not(:disabled),
+  [data-ui-style="lab"] .ce-btn-ghost:focus-visible:not(:disabled) {
+    background-color: var(--ce-well);
+    border-color: var(--ce-border);
+    color: var(--ce-text);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-ui-style="lab"] .ce-input,
+    [data-ui-style="lab"] .ce-btn-primary,
+    [data-ui-style="lab"] .ce-btn-secondary,
+    [data-ui-style="lab"] .ce-btn-ghost {
+      transition: none;
+    }
+    [data-ui-style="lab"] .ce-btn-primary:active:not(:disabled),
+    [data-ui-style="lab"] .ce-btn-secondary:active:not(:disabled) {
+      transform: none;
+    }
+  }
+}
