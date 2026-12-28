@@ -98,9 +98,9 @@ export const KeyboardShortcutsModal: FC<KeyboardShortcutsModalProps> = ({ isOpen
         <button
           type="button"
           onClick={() => { onClose(); onReplayWalkthrough(); }}
-          className="ce-btn-primary ce-shortcut-cta min-h-[40px] px-4 py-2 text-xs font-medium cursor-pointer sm:min-h-0"
+          className="ce-btn-primary ce-shortcut-cta min-h-[40px] shrink-0 whitespace-nowrap px-4 py-2 text-xs font-medium cursor-pointer sm:min-h-0"
         >
-          <Play className="h-3.5 w-3.5 fill-current" />
+          <Play className="h-3.5 w-3.5 shrink-0 fill-current" />
           Take Interactive Tour
         </button>
       </>

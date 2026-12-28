@@ -2231,7 +2231,7 @@ export const DamageCalcWorkspace = memo(function DamageCalcWorkspace({
                                 </div>
 
                                 <div className="ml-auto flex items-center gap-2 sm:ml-0">
-                                  <span className="w-[82px] sm:w-[92px] shrink-0 text-right font-mono text-[11px] font-semibold whitespace-nowrap text-ce-text tabular-nums">
+                                  <span className="min-w-[82px] sm:min-w-[96px] shrink-0 text-right font-sans text-[11px] font-semibold whitespace-nowrap text-ce-text tabular-nums">
                                     {isStatus ? "Status" : `${move.minPercent}% – ${move.maxPercent}%`}
                                   </span>
                                   <span

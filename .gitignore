@@ -19,6 +19,7 @@ wheels/
 # Frontend / Bun
 node_modules/
 app/dist/
+app/.audit/
 *.tsbuildinfo
 .worktrees/
 

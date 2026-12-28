@@ -108,12 +108,12 @@ export function SaveFileGuide({
           aria-expanded={isOpen}
           aria-controls={panelId}
           onClick={() => setIsOpen((prev) => !prev)}
-          className={`inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-700 shadow-2xs transition hover:border-slate-300 hover:bg-slate-50 cursor-pointer ${FOCUS_RING}`}
+          className={`ce-btn-secondary gap-1.5 rounded-xl px-3.5 py-2.5 text-xs font-semibold cursor-pointer lab:rounded-[var(--ce-radius-control)] ${FOCUS_RING}`}
         >
-          <HelpCircle className="h-3.5 w-3.5 shrink-0 text-[var(--ce-accent)]" aria-hidden="true" />
+          <HelpCircle className="h-3.5 w-3.5 shrink-0 text-[var(--ce-accent)] lab:text-[var(--ce-accent-text)]" aria-hidden="true" />
           <span>Where’s my save file?</span>
           <ChevronDown
-            className={`h-3.5 w-3.5 shrink-0 text-slate-400 transition-transform ${isOpen ? "rotate-180" : ""}`}
+            className={`h-3.5 w-3.5 shrink-0 text-slate-400 lab:text-[var(--ce-text-muted)] transition-transform ${isOpen ? "rotate-180" : ""}`}
             aria-hidden="true"
           />
         </button>
@@ -316,13 +316,13 @@ export function SaveFileDropzone({
       }}
       onDragLeave={() => setIsDragging(false)}
       onDrop={handleDrop}
-      className={`flex flex-col items-center justify-center rounded-2xl border-2 border-dashed px-6 ${paddingClass} text-center transition ${
+      className={`ce-well flex flex-col items-center justify-center rounded-2xl border-2 border-dashed px-6 ${paddingClass} text-center transition lab:rounded-[var(--ce-radius-sheet)] ${
         isDragging
           ? "border-[var(--ce-accent)] bg-[var(--ce-accent-soft)]"
-          : "border-slate-300 bg-slate-50/70 hover:border-slate-400"
+          : "border-slate-300 hover:border-slate-400 lab:border-[var(--ce-border)] lab:hover:border-[var(--ce-accent-border)]"
       }`}
     >
-      <div className="mb-3 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--ce-accent-soft)] text-[var(--ce-accent)]">
+      <div className="mb-3 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--ce-accent-soft)] text-[var(--ce-accent)] lab:rounded-xl lab:border lab:border-[var(--ce-accent-border)] lab:text-[var(--ce-accent-text)]">
         {isBusy ? (
           <RefreshCw className="h-6 w-6 animate-spin" aria-hidden="true" />
         ) : (
@@ -337,7 +337,7 @@ export function SaveFileDropzone({
           type="button"
           disabled={isBusy}
           onClick={onChooseFile}
-          className={`inline-flex items-center gap-2 rounded-xl bg-[var(--ce-accent)] px-4 py-2.5 text-xs font-semibold text-white shadow-xs transition hover:bg-[var(--ce-accent-hover)] disabled:opacity-60 cursor-pointer ${FOCUS_RING}`}
+          className={`ce-btn-primary gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold disabled:opacity-60 cursor-pointer lab:rounded-[var(--ce-radius-control)] ${FOCUS_RING}`}
         >
           <Upload className="h-4 w-4" aria-hidden="true" />
           <span>{chooseLabel}</span>

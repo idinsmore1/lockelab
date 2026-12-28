@@ -204,17 +204,17 @@ export function SettingsDrawer({
       titleId="settings-drawer-title" title="Appearance & Settings" subtitle="Changes preview live and save automatically." closeLabel="Close settings"
       footer={
         <>
-          <button type="button" onClick={handleResetAppearance} className={`ce-btn-secondary min-h-[40px] sm:min-h-0 px-3 py-1.5 cursor-pointer ${FOCUS_RING}`}><RotateCcw className="h-3.5 w-3.5" /><span>Reset to Default</span></button>
+          <button type="button" onClick={handleResetAppearance} className={`ce-btn-secondary min-h-[40px] shrink-0 whitespace-nowrap sm:min-h-0 px-2.5 sm:px-3 py-1.5 cursor-pointer ${FOCUS_RING}`}><RotateCcw className="h-3.5 w-3.5 shrink-0" /><span>Reset to Default</span></button>
           <a
             href={KOFI_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className={`inline-flex items-center rounded transition opacity-90 hover:opacity-100 ${FOCUS_RING}`}
+            className={`inline-flex shrink-0 items-center rounded transition opacity-90 hover:opacity-100 ${FOCUS_RING}`}
             aria-label="Support me on Ko-fi"
           >
             <img src="/kofi-button.svg" alt="Support me on Ko-fi" className="h-7 w-auto" />
           </a>
-          <button type="button" onClick={onClose} className={`ce-btn-primary min-h-[40px] sm:min-h-0 px-4 py-1.5 cursor-pointer ${FOCUS_RING}`}>Done</button>
+          <button type="button" onClick={onClose} className={`ce-btn-primary min-h-[40px] shrink-0 whitespace-nowrap sm:min-h-0 px-4 py-1.5 cursor-pointer ${FOCUS_RING}`}>Done</button>
         </>
       }
     >
