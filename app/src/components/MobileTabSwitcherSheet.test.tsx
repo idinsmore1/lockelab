@@ -38,7 +38,7 @@ describe("MobileTabSwitcherSheet (Lab vs Original)", () => {
     localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({ version: 1, uiStyle }));
   }
 
-  it("keeps Original untouched with 2-column research cards and no Lab .ce-floating/.ce-scrim surface", () => {
+  it("keeps Original untouched with 2-column research cards while inheriting ModalShell's unified .ce-scrim/.ce-floating", () => {
     setStoredUiStyle("original");
     act(() => {
       root.render(
@@ -64,8 +64,12 @@ describe("MobileTabSwitcherSheet (Lab vs Original)", () => {
 
     const dialog = document.body.querySelector('[role="dialog"]')!;
     expect(dialog).not.toBeNull();
-    expect(dialog.className).not.toContain("ce-scrim");
-    expect(dialog.querySelector(".ce-floating")).toBeNull();
+    // ModalShell unifies .ce-scrim and .ce-floating across both Original and Lab via CSS inheritance
+    expect(dialog.className).toContain("ce-scrim");
+    expect(dialog.querySelector(".ce-floating")).not.toBeNull();
+    // Original keeps its own 2-column research card grid rather than Lab's single-column .divide-y list
+    expect(dialog.querySelector(".divide-y")).toBeNull();
+    expect(dialog.textContent).toContain("Tap any card to jump");
   });
 
   it("renders Lab compact 2x2 Core & Calc tiles, single-column Research Tabs with rectangular kind tags, and 40px+ controls", () => {

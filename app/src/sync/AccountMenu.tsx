@@ -4,7 +4,7 @@ import { usePopoverDismiss } from "../hooks/usePopoverDismiss";
 import { useCloud } from "./context";
 import { providerLabel, lastProvider, ProviderLogo } from "./ProviderBrand";
 
-const row = "flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm hover:bg-slate-100 disabled:opacity-50";
+const row = "flex min-h-[40px] w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm transition hover:bg-slate-100 lab:hover:bg-[var(--ce-well)] disabled:opacity-50 sm:min-h-0";
 
 export function AccountMenu({ onOpen, className }: {
   onOpen: (view: "account" | "backups") => void;
@@ -35,12 +35,12 @@ export function AccountMenu({ onOpen, className }: {
         <span className="hidden xl:inline">{label}</span>
       </button>
       {signedIn && open && (
-        <div className="absolute -right-10 top-full z-30 mt-2 w-60 max-w-[90vw] rounded-xl border border-slate-200 bg-white p-1.5 text-slate-800 shadow-xl sm:right-0">
-          <div className="mb-1 border-b border-slate-200 px-3 py-2">
+        <div className="ce-floating absolute -right-10 top-full z-30 mt-2 w-60 max-w-[90vw] rounded-xl p-1.5 lab:rounded-[var(--ce-radius-popover)] sm:right-0">
+          <div className="mb-1 border-b border-slate-200 px-3 py-2 lab:border-[var(--ce-border)]">
             <div className="flex items-center gap-2 text-sm font-semibold">
               {provider ? <><ProviderLogo provider={provider} />Signed in with {providerLabel(provider)}</> : "Signed in"}
             </div>
-            <p role="status" className="mt-1 text-xs text-slate-600">{status}</p>
+            <p role="status" className="mt-1 text-xs text-slate-600 lab:text-[var(--ce-text-muted)]">{status}</p>
           </div>
           <button type="button" className={row} disabled={cloud.busy} onClick={cloud.refresh}><RefreshCw size={15}/> Sync now</button>
           <button type="button" className={row} onClick={() => manage("account")}><Settings2 size={15}/> Manage account</button>

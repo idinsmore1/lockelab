@@ -59,8 +59,6 @@ export function MobileTabSwitcherSheet({
         onClose={onClose}
         escapeOptions={{ exclusive: true }}
         titleId="mobile-tab-switcher-title"
-        backdropClassName="ce-scrim fixed inset-0 z-50 flex items-end justify-center p-0 sm:items-center sm:p-4 sm:backdrop-blur-[1px]"
-        panelClassName="ce-floating ce-sheet-enter flex max-h-[92dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-2xl rounded-b-none sm:max-h-[90dvh] sm:rounded-2xl"
         header={
           <div className="ce-chrome-no-select flex shrink-0 items-start justify-between gap-3 border-b border-[var(--ce-border)] bg-[var(--ce-floating)] px-4 py-3">
             <div className="min-w-0">

@@ -341,7 +341,7 @@ export const TopBar = memo(function TopBar({
               </button>
 
               {dropdownOpen && (
-                <div role="menu" className="ce-floating absolute left-0 z-50 mt-1.5 w-80 max-w-[calc(100vw-1.5rem)] overflow-hidden !rounded-[var(--ce-radius-popover)] py-1">
+                <div role="menu" className="ce-floating absolute left-0 z-50 mt-1.5 w-80 max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-xl py-1 lab:rounded-[var(--ce-radius-popover)]">
                   {(onExportRun || onImportRunFile) && (
                     <div className="grid grid-cols-2 gap-1.5 border-b border-[var(--ce-border)] px-2 py-1.5">
                       {onExportRun && (
@@ -577,7 +577,7 @@ export const TopBar = memo(function TopBar({
             </button>
 
             {dropdownOpen && (
-              <div role="menu" className="absolute left-0 z-50 mt-1.5 w-80 max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-lg border border-slate-200 bg-white py-1 text-slate-800 shadow-xl">
+              <div role="menu" className="ce-floating absolute left-0 z-50 mt-1.5 w-80 max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-xl py-1 lab:rounded-[var(--ce-radius-popover)]">
                 {(onExportRun || onImportRunFile) && (
                   <div className="grid grid-cols-2 gap-1.5 border-b border-slate-100 px-2 py-1.5">
                     {onExportRun && (

@@ -62,7 +62,7 @@ const SHORTCUT_GROUPS: Array<{ title: string; items: Array<{ keys: string[]; alt
   },
 ];
 
-const KBD_CLS = "min-w-[24px] px-1.5 py-1 text-center font-mono text-xs font-semibold text-slate-200 bg-slate-900 border border-slate-700 rounded shadow-sm";
+const KBD_CLS = "ce-shortcut-kbd min-w-[24px] px-1.5 py-1 text-center font-mono text-xs font-semibold";
 
 function KeySequence({ keys }: { keys: string[] }): ReactElement {
   return (
@@ -83,22 +83,22 @@ export const KeyboardShortcutsModal: FC<KeyboardShortcutsModalProps> = ({ isOpen
     bodyClassName="flex-1 space-y-6 overflow-y-auto overscroll-contain px-5 py-5 sm:max-h-[65dvh] sm:px-6"
     headerContent={
       <div className="flex items-center gap-2.5">
-        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
+        <div className="ce-shortcut-icon flex h-9 w-9 items-center justify-center rounded-xl">
           <Sparkles className="h-5 w-5" />
         </div>
         <div>
-          <h2 className="text-lg font-semibold text-white">Keyboard Shortcuts</h2>
-          <p className="text-xs text-slate-400">Navigate and command LockeLab instantly</p>
+          <h2 className="ce-modal-title text-lg font-semibold">Keyboard Shortcuts</h2>
+          <p className="ce-modal-subtitle text-xs">Navigate and command LockeLab instantly</p>
         </div>
       </div>
     }
     footer={
       <>
-        <p className="text-xs text-slate-400 text-center sm:text-left">Single-key shortcuts are paused while typing in inputs.</p>
+        <p className="ce-shortcut-muted text-xs text-center sm:text-left">Single-key shortcuts are paused while typing in inputs.</p>
         <button
           type="button"
           onClick={() => { onClose(); onReplayWalkthrough(); }}
-          className="flex items-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 px-4 py-2 text-xs font-medium text-white shadow-lg shadow-indigo-600/20 transition-all hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
+          className="ce-btn-primary ce-shortcut-cta min-h-[40px] px-4 py-2 text-xs font-medium cursor-pointer sm:min-h-0"
         >
           <Play className="h-3.5 w-3.5 fill-current" />
           Take Interactive Tour
@@ -108,16 +108,16 @@ export const KeyboardShortcutsModal: FC<KeyboardShortcutsModalProps> = ({ isOpen
   >
     {SHORTCUT_GROUPS.map((group) => (
       <div key={group.title}>
-        <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-indigo-400">{group.title}</h3>
+        <h3 className="ce-shortcut-heading mb-3 text-xs font-semibold uppercase tracking-wider">{group.title}</h3>
         <div className="space-y-2">
           {group.items.map((item) => (
-            <div key={item.label} className="flex items-center justify-between rounded-xl bg-slate-800/50 px-3.5 py-2.5 border border-slate-700/40">
-              <span className="text-sm text-slate-200">{item.label}</span>
-              <div className="flex items-center gap-1.5">
+            <div key={item.label} className="ce-well ce-shortcut-row flex items-center justify-between gap-3 px-3.5 py-2.5">
+              <span className="text-sm">{item.label}</span>
+              <div className="flex shrink-0 items-center gap-1.5">
                 <KeySequence keys={item.keys} />
                 {item.altKeys && item.altKeys.length > 0 && (
                   <>
-                    <span className="text-xs text-slate-500">/</span>
+                    <span className="ce-shortcut-muted text-xs">/</span>
                     <KeySequence keys={item.altKeys} />
                   </>
                 )}
