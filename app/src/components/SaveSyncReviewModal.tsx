@@ -150,7 +150,7 @@ export function SaveSyncReviewPanel({
       {rollbackRequired && (
         <section
           aria-label="Save progress review"
-          className="space-y-3 rounded-xl border border-amber-300 bg-amber-50/80 p-3.5 text-xs text-amber-950 lab:rounded-[14px] lab:border-amber-300 lab:bg-amber-50 lab:text-amber-950 lab:dark:border-amber-400/35 lab:dark:bg-amber-500/12 lab:dark:text-amber-100"
+          className="ce-sheet space-y-3 border-amber-300 bg-amber-50/80 p-3.5 text-xs text-amber-950 lab:border-amber-300 lab:bg-amber-50 lab:text-amber-950 lab:dark:border-amber-400/35 lab:dark:bg-amber-500/12 lab:dark:text-amber-100"
         >
           <div className="flex items-start gap-2.5">
             {plan.assessment.isTrainerMismatch ? (
@@ -177,7 +177,7 @@ export function SaveSyncReviewPanel({
           </div>
 
           {visibleComparisons.length > 0 && (
-            <div className="ce-sheet overflow-x-auto lab:border-[var(--ce-border)]">
+            <div className="ce-well overflow-x-auto">
               <table className="w-full border-collapse text-left text-[11px] tabular-nums">
                 <thead>
                   <tr className="border-b border-amber-100 bg-amber-50/60 text-amber-900 lab:border-[var(--ce-border)] lab:bg-[var(--ce-well)] lab:text-[var(--ce-text-muted)]">
@@ -187,7 +187,7 @@ export function SaveSyncReviewPanel({
                     <th className="px-2.5 py-1.5 text-right font-semibold">Status</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 lab:divide-[var(--ce-border)]">
+                <tbody className="divide-y divide-slate-100 bg-[var(--ce-surface)] lab:divide-[var(--ce-border)] lab:bg-transparent">
                   {visibleComparisons.map((row) => {
                     const badge = SIGNAL_STATUS_BADGE[row.status];
                     return (
@@ -276,7 +276,7 @@ export function SaveSyncReviewPanel({
         <>
           {/* Ambiguous matches section */}
           {plan.ambiguousMatches.length > 0 && (
-            <section aria-label="Confirm Pokémon matches" className="ce-well space-y-2.5 rounded-xl p-3.5 lab:border-[var(--ce-accent-border)] lab:bg-[var(--ce-accent-soft)]">
+            <section aria-label="Confirm Pokémon matches" className="ce-sheet space-y-2.5 p-3.5 lab:border-[var(--ce-accent-border)]">
               <div className="flex items-start justify-between gap-2">
                 <div className="flex items-start gap-2">
                   <GitCompareArrows className="mt-0.5 h-4 w-4 shrink-0 text-indigo-600 lab:text-[var(--ce-accent-text)]" aria-hidden="true" />
@@ -296,7 +296,7 @@ export function SaveSyncReviewPanel({
                   const monEntry = bundle.pokemon[amb.pokemonSlug];
                   const selectedTarget = decisions.matchChoices?.[amb.saveItemId] ?? "";
                   return (
-                    <div key={amb.saveItemId} className="ce-sheet rounded-xl p-2.5">
+                    <div key={amb.saveItemId} className="ce-well p-2.5">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex min-w-0 items-center gap-2">
                           {monEntry && <PokemonSprite meta={bundle.meta} pokemon={monEntry} size={36} />}
@@ -355,7 +355,7 @@ export function SaveSyncReviewPanel({
 
           {/* Missing Pokémon section (only for complete PC box reads) */}
           {effectiveMissing.length > 0 && (
-            <section aria-label="Missing Pokémon review" className="space-y-2.5 rounded-xl border border-rose-200 bg-rose-50/60 p-3.5 lab:rounded-[14px] lab:border-rose-300/80 lab:bg-rose-50 lab:dark:border-rose-400/35 lab:dark:bg-rose-500/12">
+            <section aria-label="Missing Pokémon review" className="ce-sheet space-y-2.5 border-rose-200 bg-rose-50/60 p-3.5 lab:border-rose-300/80 lab:bg-rose-50 lab:dark:border-rose-400/35 lab:dark:bg-rose-500/12">
               <div className="flex items-start gap-2">
                 <Skull className="mt-0.5 h-4 w-4 shrink-0 text-rose-600 lab:dark:text-rose-300" aria-hidden="true" />
                 <div>
@@ -377,7 +377,7 @@ export function SaveSyncReviewPanel({
                   return (
                     <div
                       key={missing.locationId}
-                      className="ce-sheet flex flex-wrap items-center justify-between gap-2 rounded-xl p-2.5"
+                      className="ce-well flex flex-wrap items-center justify-between gap-2 p-2.5"
                     >
                       <div className="flex min-w-0 items-center gap-2">
                         {monEntry && <PokemonSprite meta={bundle.meta} pokemon={monEntry} size={36} />}
@@ -470,7 +470,7 @@ export function SaveSyncReviewPanel({
                 No matching Pokémon found in this save file.
               </div>
             ) : (
-              <div className="ce-sheet max-h-72 divide-y divide-slate-100 overflow-y-auto lab:divide-[var(--ce-border)]">
+              <div className="ce-sheet max-h-72 space-y-1.5 overflow-y-auto p-2">
                 {plan.items.map((item) => {
                   const pokemon = item.record.pokemonSlug ? bundle.pokemon[item.record.pokemonSlug] : null;
                   if (!pokemon) return null;
@@ -486,7 +486,7 @@ export function SaveSyncReviewPanel({
                     <div
                       key={item.id}
                       style={{ contentVisibility: "auto", containIntrinsicSize: "auto 52px" }}
-                      className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-xs"
+                      className="ce-well flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-xs"
                     >
                       <div className="flex min-w-0 items-center gap-2.5">
                         <PokemonSprite meta={bundle.meta} pokemon={pokemon} size={36} />

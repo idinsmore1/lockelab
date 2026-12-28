@@ -71,16 +71,16 @@ function ReferenceLayout({ icon, label, title, badges, isCompact, effectText, ef
   return (
     <div className={`mx-auto max-w-5xl ${isCompact ? "space-y-3" : "space-y-5"}`}>
       <Card as="header" compact={isCompact}>
-        <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-slate-500">{icon}<span>{label}</span></div>
+        <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-slate-500 lab:text-[var(--ce-text-muted)]">{icon}<span>{label}</span></div>
         <div className="mt-2 flex flex-wrap items-center gap-3">
-          <h1 className={`font-bold tracking-tight text-slate-900 ${isCompact ? "text-xl sm:text-2xl" : "text-2xl sm:text-3xl"}`}>{title}</h1>
+          <h1 className={`font-bold tracking-tight text-slate-900 lab:text-[var(--ce-text)] ${isCompact ? "text-xl sm:text-2xl" : "text-2xl sm:text-3xl"}`}>{title}</h1>
           {badges}
         </div>
         {headerContent}
         {effectText !== undefined && (
-          <div className={`border-t border-slate-100 ${effectNote ? "space-y-1.5" : ""} ${isCompact ? "mt-3 pt-2.5" : "mt-4 pt-3"}`}>
-            <p className="text-sm leading-relaxed text-slate-700">{effectText || "No effect description available."}</p>
-            {effectNote && <p className="text-xs text-slate-400">{effectNote}</p>}
+          <div className={`border-t border-slate-100 lab:border-[var(--ce-border)] ${effectNote ? "space-y-1.5" : ""} ${isCompact ? "mt-3 pt-2.5" : "mt-4 pt-3"}`}>
+            <p className="text-sm leading-relaxed text-slate-700 lab:text-[var(--ce-text)]">{effectText || "No effect description available."}</p>
+            {effectNote && <p className="text-xs text-slate-400 lab:text-[var(--ce-text-muted)]">{effectNote}</p>}
           </div>
         )}
       </Card>
@@ -129,14 +129,14 @@ function ReferencePokemonGrid({
 
   return (
     <Card compact={isCompact} className={isTable ? "overflow-hidden !p-0" : ""}>
-      <div className={`flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between ${isTable ? `border-b border-slate-200 ${isCompact ? "px-3 py-2.5 sm:px-4" : "px-4 py-3 sm:px-5 sm:py-3.5"}` : isCompact ? "mb-2.5" : "mb-3"}`}>
-        <h2 className="text-sm font-semibold tracking-wider text-slate-500 uppercase">{title} ({filtered.length}{filtered.length !== items.length ? ` of ${items.length}` : ""})</h2>
+      <div className={`flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between ${isTable ? `border-b border-slate-200 lab:border-[var(--ce-border)] ${isCompact ? "px-3 py-2.5 sm:px-4" : "px-4 py-3 sm:px-5 sm:py-3.5"}` : isCompact ? "mb-2.5" : "mb-3"}`}>
+        <h2 className="text-sm font-semibold tracking-wider text-slate-500 uppercase lab:text-[var(--ce-text-muted)]">{title} ({filtered.length}{filtered.length !== items.length ? ` of ${items.length}` : ""})</h2>
         {items.length > 0 && (
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-            <SearchFilterBar value={searchQuery} onChange={setSearchQuery} placeholder={placeholder} className="w-full sm:w-56" inputClassName="bg-slate-50/50 focus:bg-white" />
+            <SearchFilterBar value={searchQuery} onChange={setSearchQuery} placeholder={placeholder} className="w-full sm:w-56" />
             {isMatchingRun && (
               <button type="button" onClick={() => setInRunOnly((p) => !p)} aria-pressed={inRunOnly}
-                className={`inline-flex min-h-[34px] shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition sm:min-h-0 ${inRunOnly ? "border-transparent bg-indigo-600 text-white shadow-xs hover:bg-indigo-700" : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"}`}>
+                className={`min-h-[34px] shrink-0 cursor-pointer gap-1.5 px-2.5 py-1.5 text-xs font-semibold sm:min-h-0 ${FOCUS_RING} ${inRunOnly ? "ce-btn-primary" : "ce-btn-secondary"}`}>
                 <Sparkles className="h-3.5 w-3.5" aria-hidden="true" /><span>In your run ({inRunCount})</span>
               </button>
             )}
@@ -145,26 +145,26 @@ function ReferencePokemonGrid({
       </div>
 
       {items.length === 0 ? (
-        <p className={`text-sm text-slate-500 ${isTable ? "p-4 sm:p-5" : ""}`}>{emptyMessage}</p>
+        <p className={`text-sm text-slate-500 lab:text-[var(--ce-text-muted)] ${isTable ? "p-4 sm:p-5" : ""}`}>{emptyMessage}</p>
       ) : filtered.length === 0 ? (
-        <p className={`text-center text-sm text-slate-500 ${isTable ? "p-4 sm:p-5" : "py-4"}`}>{noMatchMessage}</p>
+        <p className={`text-center text-sm text-slate-500 lab:text-[var(--ce-text-muted)] ${isTable ? "p-4 sm:p-5" : "py-4"}`}>{noMatchMessage}</p>
       ) : isTable ? (
         !isDesktop ? (
-          <div className="divide-y divide-slate-100">
+          <div className="divide-y divide-slate-100 lab:divide-[var(--ce-border)]">
             {filtered.map(({ slug: pSlug, pokemon, detail }) => {
               const info = caughtMap.get(pSlug);
               return (
                 <button key={`m-${pSlug}`} type="button" onClick={() => onOpenTab("pokemon", pSlug, pokemon.display_name)}
                   style={filtered.length > 40 ? MOBILE_ROW_CV_STYLE : undefined}
-                  className={`flex w-full cursor-pointer items-center justify-between gap-2.5 px-3.5 py-2.5 text-left transition active:bg-slate-50 ${info ? (info.status === "dead" ? "bg-rose-50/40" : "bg-indigo-50/50") : ""}`}>
+                  className={`flex w-full cursor-pointer items-center justify-between gap-2.5 px-3.5 py-2.5 text-left transition active:bg-slate-50 lab:active:bg-[var(--ce-well)] ${info ? (info.status === "dead" ? "bg-rose-50/40 lab:bg-rose-500/10" : "bg-indigo-50/50 lab:bg-[var(--ce-accent-soft)]") : ""}`}>
                   <div className="flex min-w-0 items-center gap-2.5">
                     <PokemonSprite meta={bundle.meta} pokemon={pokemon} size={32} />
                     <div className="min-w-0">
-                      <div className="flex items-center gap-1.5"><span className="truncate text-sm font-semibold text-slate-900">{pokemon.display_name}</span>{renderPill(info)}</div>
+                      <div className="flex items-center gap-1.5"><span className="truncate text-sm font-semibold text-slate-900 lab:text-[var(--ce-text)]">{pokemon.display_name}</span>{renderPill(info)}</div>
                       <div className="mt-0.5 flex flex-wrap gap-1">{pokemon.types.map((t) => <TypeBadge key={t} type={t} size="xs" />)}</div>
                     </div>
                   </div>
-                  {detail && <span className="shrink-0 text-right text-xs font-medium text-slate-600 tabular-nums">{detail}</span>}
+                  {detail && <span className="shrink-0 text-right text-xs font-medium text-slate-600 tabular-nums lab:text-[var(--ce-text-muted)]">{detail}</span>}
                 </button>
               );
             })}
@@ -173,27 +173,29 @@ function ReferencePokemonGrid({
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left text-sm">
               <thead>
-                <tr className="border-b border-slate-200 bg-slate-50/80 text-xs font-semibold tracking-wider text-slate-500 uppercase">
+                <tr className="border-b border-slate-200 bg-slate-50/80 text-xs font-semibold tracking-wider text-slate-500 uppercase lab:border-[var(--ce-border)] lab:bg-[var(--ce-well)] lab:text-[var(--ce-text-muted)]">
                   <th className="px-5 py-2.5">Pokémon</th><th className="px-4 py-2.5">Types</th><th className="px-5 py-2.5 text-right">{detailHeader}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-slate-100 lab:divide-[var(--ce-border)]">
                 {filtered.map(({ slug: pSlug, pokemon, detail }) => {
                   const info = caughtMap.get(pSlug);
-                  const rowBg = info ? (info.status === "dead" ? "bg-rose-50/35 hover:bg-rose-50/60" : "bg-indigo-50/45 hover:bg-indigo-50/75") : "hover:bg-slate-50/80";
+                  const rowBg = info
+                    ? (info.status === "dead" ? "bg-rose-50/35 hover:bg-rose-50/60 lab:bg-rose-500/10 lab:hover:bg-rose-500/15" : "bg-indigo-50/45 hover:bg-indigo-50/75 lab:bg-[var(--ce-accent-soft)] lab:hover:bg-[var(--ce-accent-soft)]")
+                    : "hover:bg-slate-50/80 lab:hover:bg-[var(--ce-well)]/60";
                   return (
                     <tr key={pSlug} className={`transition ${rowBg}`}>
                       <td className={`px-5 ${pad}`}>
                         <div className="flex items-center gap-2.5">
                           <button type="button" onClick={() => onOpenTab("pokemon", pSlug, pokemon.display_name)}
-                            className={`flex cursor-pointer items-center gap-2.5 text-left font-semibold text-slate-900 transition hover:text-indigo-600 ${FOCUS_RING}`}>
+                            className={`flex cursor-pointer items-center gap-2.5 text-left font-semibold text-slate-900 transition hover:text-indigo-600 lab:text-[var(--ce-text)] lab:hover:text-[var(--ce-accent-text)] ${FOCUS_RING}`}>
                             <PokemonSprite meta={bundle.meta} pokemon={pokemon} size={32} /><span>{pokemon.display_name}</span>
                           </button>
                           {renderPill(info)}
                         </div>
                       </td>
                       <td className={`px-4 ${pad}`}><div className="flex flex-wrap gap-1">{pokemon.types.map((t) => <TypeBadge key={t} type={t} size="xs" onClick={() => onOpenTab("type", t, bundle.types[t]?.name ?? titleCaseSlug(t))} />)}</div></td>
-                      <td className={`px-5 ${pad} text-right text-xs font-medium text-slate-600 tabular-nums`}>{detail}</td>
+                      <td className={`px-5 ${pad} text-right text-xs font-medium text-slate-600 tabular-nums lab:text-[var(--ce-text-muted)]`}>{detail}</td>
                     </tr>
                   );
                 })}
@@ -206,15 +208,17 @@ function ReferencePokemonGrid({
           {filtered.map(({ slug: pSlug, pokemon }) => {
             const info = caughtMap.get(pSlug);
             const hl = info
-              ? (info.status === "dead" ? "border-rose-200 bg-rose-50/40 hover:border-rose-300" : "border-indigo-300 bg-indigo-50/50 hover:border-indigo-400")
-              : "border-slate-200 bg-slate-50/60 hover:border-indigo-300 hover:bg-indigo-50/50";
+              ? (info.status === "dead"
+                ? "rounded-lg border border-rose-200 bg-rose-50/40 hover:border-rose-300 lab:border-rose-400/35 lab:bg-rose-500/12"
+                : "rounded-lg border border-indigo-300 bg-indigo-50/50 hover:border-indigo-400 lab:border-[var(--ce-accent-border)] lab:bg-[var(--ce-accent-soft)]")
+              : "ce-well hover:border-indigo-300 hover:bg-indigo-50/50 lab:hover:border-[var(--ce-accent-border)] lab:hover:bg-[var(--ce-accent-soft)]";
             return (
               <button key={pSlug} type="button" onClick={() => onOpenTab("pokemon", pSlug, pokemon.display_name)}
                 style={!isDesktop && filtered.length > 40 ? MOBILE_ROW_CV_STYLE : undefined}
-                className={`flex cursor-pointer items-center gap-3 rounded-lg border text-left transition ${FOCUS_RING} ${isCompact ? "p-2" : "p-2.5"} ${hl}`}>
+                className={`flex cursor-pointer items-center gap-3 text-left transition ${FOCUS_RING} ${isCompact ? "p-2" : "p-2.5"} ${hl}`}>
                 <PokemonSprite meta={bundle.meta} pokemon={pokemon} size={40} />
                 <div className="min-w-0 flex-1">
-                  <div className="flex items-center justify-between gap-1.5"><span className="truncate text-sm font-semibold text-slate-900">{pokemon.display_name}</span>{renderPill(info)}</div>
+                  <div className="flex items-center justify-between gap-1.5"><span className="truncate text-sm font-semibold text-slate-900 lab:text-[var(--ce-text)]">{pokemon.display_name}</span>{renderPill(info)}</div>
                   <div className="mt-1 flex flex-wrap gap-1">{pokemon.types.map((t) => <TypeBadge key={t} type={t} size="xs" />)}</div>
                 </div>
               </button>
@@ -255,9 +259,9 @@ export const MoveView = memo(function MoveView({ bundle, dexIndex, slug, onOpenT
       headerContent={
         <div className={`grid grid-cols-2 sm:grid-cols-4 ${isCompact ? "mt-3 gap-2" : "mt-4 gap-3"}`}>
           {stats.map(([lbl, val]) => (
-            <div key={lbl} className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
-              <div className="text-[11px] font-semibold tracking-wider text-slate-500 uppercase">{lbl}</div>
-              <div className="mt-0.5 text-lg font-bold text-slate-900 tabular-nums">{val}</div>
+            <div key={lbl} className="ce-well px-3 py-2">
+              <div className="text-[11px] font-semibold tracking-wider text-slate-500 uppercase lab:text-[var(--ce-text-muted)]">{lbl}</div>
+              <div className="mt-0.5 text-lg font-bold text-slate-900 tabular-nums lab:text-[var(--ce-text)]">{val}</div>
             </div>
           ))}
         </div>
@@ -295,17 +299,17 @@ export const TypeView = memo(function TypeView({ bundle, dexIndex, slug, onOpenT
 
   return (
     <ReferenceLayout
-      icon={<Tag className="h-3.5 w-3.5 text-indigo-500" />} label="Type" title={typeEntry.name} isCompact={isCompact} badges={<TypeBadge type={slug} />}
-      headerContent={<p className="mt-2 text-xs text-slate-500">Matchups shown are for Generation {bundle.meta.mechanics_generation ?? bundle.meta.generation} ({bundle.meta.name})</p>}
+      icon={<Tag className="h-3.5 w-3.5 text-indigo-500 lab:text-[var(--ce-accent-text)]" />} label="Type" title={typeEntry.name} isCompact={isCompact} badges={<TypeBadge type={slug} />}
+      headerContent={<p className="mt-2 text-xs text-slate-500 lab:text-[var(--ce-text-muted)]">Matchups shown are for Generation {bundle.meta.mechanics_generation ?? bundle.meta.generation} ({bundle.meta.name})</p>}
     >
       <div className={`grid grid-cols-1 md:grid-cols-2 ${isCompact ? "gap-3" : "gap-4"}`}>
         {sections.map(([secTitle, secIcon, rows]) => (
           <Card key={secTitle} compact={isCompact} className={isCompact ? "space-y-3" : "space-y-4"}>
-            <div className="flex items-center gap-2">{secIcon}<h2 className="text-sm font-semibold tracking-wider text-slate-600 uppercase">{secTitle}</h2></div>
+            <div className="flex items-center gap-2">{secIcon}<h2 className="text-sm font-semibold tracking-wider text-slate-600 uppercase lab:text-[var(--ce-text-muted)]">{secTitle}</h2></div>
             {rows.map(([label, cls, types]) => (
               <div key={label} className="space-y-1.5">
                 <span className={`inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-semibold ${cls}`}>{label}</span>
-                {types.length === 0 ? <p className="text-xs text-slate-400">None</p> : (
+                {types.length === 0 ? <p className="text-xs text-slate-400 lab:text-[var(--ce-text-muted)]">None</p> : (
                   <div className="flex flex-wrap gap-1.5">{types.map((t) => <TypeBadge key={t} type={t} onClick={() => onOpenTab("type", t, bundle.types[t]?.name ?? titleCaseSlug(t))} />)}</div>
                 )}
               </div>
@@ -353,22 +357,22 @@ export const ItemView = memo(function ItemView({ bundle, dexIndex, slug, onOpenT
     >
       {itemEvolutions.length > 0 && (
         <Card compact={isCompact}>
-          <h2 className="mb-3 text-sm font-semibold tracking-wider text-slate-500 uppercase">Pokémon that evolve with {item.name} ({itemEvolutions.length})</h2>
+          <h2 className="mb-3 text-sm font-semibold tracking-wider text-slate-500 uppercase lab:text-[var(--ce-text-muted)]">Pokémon that evolve with {item.name} ({itemEvolutions.length})</h2>
           <div className={`grid grid-cols-1 sm:grid-cols-2 ${isCompact ? "gap-2" : "gap-2.5"}`}>
             {itemEvolutions.map(({ fromSlug, fromPokemon, toSlug, toPokemon, detail }) => (
-              <div key={`${fromSlug}-${toSlug}`} className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50/60 px-3 py-2">
-                <button type="button" onClick={() => onOpenTab("pokemon", fromSlug, fromPokemon.display_name)} className="flex min-w-0 cursor-pointer items-center gap-2 text-left transition hover:text-indigo-700"><PokemonSprite meta={bundle.meta} pokemon={fromPokemon} size={36} /><span className="truncate text-xs font-semibold text-slate-900">{fromPokemon.display_name}</span></button>
-                <div className="flex shrink-0 flex-col items-center px-1 text-slate-400"><ArrowRight className="h-3.5 w-3.5 text-indigo-500" aria-hidden="true" /><span className="text-[10px] font-medium text-slate-500">{detail}</span></div>
-                <button type="button" onClick={() => onOpenTab("pokemon", toSlug, toPokemon.display_name)} className="flex min-w-0 cursor-pointer items-center gap-2 text-right transition hover:text-indigo-700"><span className="truncate text-xs font-semibold text-indigo-700">{toPokemon.display_name}</span><PokemonSprite meta={bundle.meta} pokemon={toPokemon} size={36} /></button>
+              <div key={`${fromSlug}-${toSlug}`} className="ce-well flex items-center justify-between gap-2 px-3 py-2">
+                <button type="button" onClick={() => onOpenTab("pokemon", fromSlug, fromPokemon.display_name)} className="flex min-w-0 cursor-pointer items-center gap-2 text-left transition hover:text-indigo-700 lab:hover:text-[var(--ce-accent-text)]"><PokemonSprite meta={bundle.meta} pokemon={fromPokemon} size={36} /><span className="truncate text-xs font-semibold text-slate-900 lab:text-[var(--ce-text)]">{fromPokemon.display_name}</span></button>
+                <div className="flex shrink-0 flex-col items-center px-1 text-slate-400 lab:text-[var(--ce-text-muted)]"><ArrowRight className="h-3.5 w-3.5 text-indigo-500 lab:text-[var(--ce-accent-text)]" aria-hidden="true" /><span className="text-[10px] font-medium text-slate-500 lab:text-[var(--ce-text-muted)]">{detail}</span></div>
+                <button type="button" onClick={() => onOpenTab("pokemon", toSlug, toPokemon.display_name)} className="flex min-w-0 cursor-pointer items-center gap-2 text-right transition hover:text-indigo-700 lab:hover:text-[var(--ce-accent-text)]"><span className="truncate text-xs font-semibold text-indigo-700 lab:text-[var(--ce-accent-text)]">{toPokemon.display_name}</span><PokemonSprite meta={bundle.meta} pokemon={toPokemon} size={36} /></button>
               </div>
             ))}
           </div>
         </Card>
       )}
       <Card compact={isCompact}>
-        <h2 className="mb-3 text-sm font-semibold tracking-wider text-slate-500 uppercase">Trainers holding {item.name} ({trainerIds.length})</h2>
-        {trainerIds.length === 0 ? <p className="text-sm text-slate-500">No trainers in {bundle.meta.name} hold this item.</p> : (
-          <div className="divide-y divide-slate-100 rounded-lg border border-slate-200">
+        <h2 className="mb-3 text-sm font-semibold tracking-wider text-slate-500 uppercase lab:text-[var(--ce-text-muted)]">Trainers holding {item.name} ({trainerIds.length})</h2>
+        {trainerIds.length === 0 ? <p className="text-sm text-slate-500 lab:text-[var(--ce-text-muted)]">No trainers in {bundle.meta.name} hold this item.</p> : (
+          <div className="ce-well divide-y divide-slate-100 overflow-hidden lab:divide-[var(--ce-border)]">
             {trainerIds.map((tId) => {
               const t = bundle.trainers[tId];
               const name = formatTrainerDisplayName(t);
@@ -376,16 +380,16 @@ export const ItemView = memo(function ItemView({ bundle, dexIndex, slug, onOpenT
               const holders = t.party.filter((m) => m.held_item === slug).map((m) => `${bundle.pokemon[m.pokemon_id]?.display_name ?? titleCaseSlug(m.pokemon_id)} (Lv. ${m.level})`);
               return (
                 <button key={tId} type="button" onClick={() => onOpenTab("trainer", tId, name)}
-                  className={`flex w-full cursor-pointer flex-col gap-1 px-4 text-left transition hover:bg-indigo-50/50 sm:flex-row sm:items-center sm:justify-between ${FOCUS_RING} ${isCompact ? "py-2" : "py-3"}`}>
+                  className={`flex w-full cursor-pointer flex-col gap-1 px-4 text-left transition hover:bg-indigo-50/50 lab:hover:bg-[var(--ce-accent-soft)] sm:flex-row sm:items-center sm:justify-between ${FOCUS_RING} ${isCompact ? "py-2" : "py-3"}`}>
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-semibold text-slate-900">{name}</span>
+                      <span className="font-semibold text-slate-900 lab:text-[var(--ce-text)]">{name}</span>
                       {t.trainer_class && <StatusPill tone="slate" size="xs" className="px-2 text-[11px] font-medium">{t.trainer_class}</StatusPill>}
                       {t.is_boss && t.level_cap !== null && <StatusPill tone="indigo" size="xs" className="px-2 text-[11px] tabular-nums">Cap {t.level_cap}</StatusPill>}
                     </div>
-                    {holders.length > 0 && <p className="mt-0.5 text-xs text-slate-500">Held by: {holders.join(", ")}</p>}
+                    {holders.length > 0 && <p className="mt-0.5 text-xs text-slate-500 lab:text-[var(--ce-text-muted)]">Held by: {holders.join(", ")}</p>}
                   </div>
-                  {loc && <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-slate-500"><MapPin className="h-3.5 w-3.5 text-slate-400" />{loc.name}</span>}
+                  {loc && <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-slate-500 lab:text-[var(--ce-text-muted)]"><MapPin className="h-3.5 w-3.5 text-slate-400 lab:text-[var(--ce-text-muted)]" />{loc.name}</span>}
                 </button>
               );
             })}

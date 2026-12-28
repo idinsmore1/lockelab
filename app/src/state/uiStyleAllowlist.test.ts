@@ -44,6 +44,7 @@ export const UI_STYLE_BRANCHING_ALLOWLIST = new Set<string>([
 const FORBIDDEN_SINGLE_JSX_FILES = [
   "components/ui.tsx",
   "components/ModalShell.tsx",
+  "components/SaveSyncReviewModal.tsx",
   "views/LocationView.tsx",
   "views/TrainerView.tsx",
   "views/ReferenceViews.tsx",

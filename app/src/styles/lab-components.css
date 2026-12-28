@@ -607,4 +607,125 @@
     background-color: var(--ce-sticky-bg);
     color: var(--ce-sticky-text);
   }
+
+  /* --------------------------------------------------------------------------
+   * 14. HallOfFameView Semantic Hero Tints (Gold / Rose / Slate)
+   *     Preserves Original gradients; provides dark-mode-safe WCAG AA tonal
+   *     surfaces across all 12 Color Themes in Lab.
+   * -------------------------------------------------------------------------- */
+  :root:not([data-ui-style="lab"]) .ce-hof-hero-gold {
+    border-color: color-mix(in srgb, var(--color-amber-200) 90%, transparent);
+    --ce-hof-icon-bg: var(--color-amber-100);
+    --ce-hof-icon-border: color-mix(in srgb, var(--color-amber-300, var(--color-amber-200)) 80%, transparent);
+    --ce-hof-icon-fg: var(--color-amber-600, #d97706);
+    --ce-hof-kicker: var(--color-amber-700);
+  }
+
+  :root:not([data-ui-style="lab"]) .ce-hof-hero-gold .ce-hof-hero-body {
+    background-image: linear-gradient(
+      to right,
+      var(--color-amber-50),
+      color-mix(in srgb, var(--color-indigo-50) 40%, transparent),
+      color-mix(in srgb, var(--color-emerald-50) 40%, transparent)
+    );
+  }
+
+  :root:not([data-ui-style="lab"]) .ce-hof-hero-rose {
+    border-color: color-mix(in srgb, var(--color-rose-200) 90%, transparent);
+    --ce-hof-icon-bg: var(--color-rose-100);
+    --ce-hof-icon-border: color-mix(in srgb, var(--color-rose-300, var(--color-rose-200)) 80%, transparent);
+    --ce-hof-icon-fg: var(--color-rose-700);
+    --ce-hof-kicker: var(--color-rose-700);
+  }
+
+  :root:not([data-ui-style="lab"]) .ce-hof-hero-rose .ce-hof-hero-body {
+    background-image: linear-gradient(
+      to right,
+      var(--color-rose-50),
+      color-mix(in srgb, var(--color-slate-50) 60%, transparent),
+      color-mix(in srgb, var(--color-amber-50) 30%, transparent)
+    );
+  }
+
+  :root:not([data-ui-style="lab"]) .ce-hof-hero-slate {
+    border-color: color-mix(in srgb, var(--color-slate-300) 90%, transparent);
+    --ce-hof-icon-bg: color-mix(in srgb, var(--color-slate-200) 80%, transparent);
+    --ce-hof-icon-border: var(--color-slate-300);
+    --ce-hof-icon-fg: var(--color-slate-700);
+    --ce-hof-kicker: var(--color-slate-600);
+  }
+
+  :root:not([data-ui-style="lab"]) .ce-hof-hero-slate .ce-hof-hero-body {
+    background-image: linear-gradient(
+      to right,
+      color-mix(in srgb, var(--color-slate-100) 80%, transparent),
+      color-mix(in srgb, var(--color-indigo-50) 30%, transparent),
+      var(--color-slate-50)
+    );
+  }
+
+  /* Lab Light: warm archival semantic tonal fills (WCAG AA/AAA verified across all 4 light themes) */
+  [data-ui-style="lab"] .ce-hof-hero-gold {
+    --ce-hof-bg: #fef9e7;
+    --ce-hof-border: #e3c778;
+    --ce-hof-icon-bg: #fdefbf;
+    --ce-hof-icon-border: #dbb753;
+    --ce-hof-icon-fg: #92400e;
+    --ce-hof-kicker: #92400e;
+    border-color: var(--ce-hof-border);
+  }
+
+  [data-ui-style="lab"] .ce-hof-hero-rose {
+    --ce-hof-bg: #fdf2f4;
+    --ce-hof-border: #e6b2bc;
+    --ce-hof-icon-bg: #fce0e5;
+    --ce-hof-icon-border: #dc94a3;
+    --ce-hof-icon-fg: #9f1239;
+    --ce-hof-kicker: #9f1239;
+    border-color: var(--ce-hof-border);
+  }
+
+  [data-ui-style="lab"] .ce-hof-hero-slate {
+    --ce-hof-bg: var(--ce-well);
+    --ce-hof-border: var(--ce-border);
+    --ce-hof-icon-bg: var(--ce-surface);
+    --ce-hof-icon-border: var(--ce-border);
+    --ce-hof-icon-fg: var(--ce-text-muted);
+    --ce-hof-kicker: var(--ce-text-muted);
+    border-color: var(--ce-hof-border);
+  }
+
+  /* Lab Dark: deep tonal fills meeting WCAG AA across all 8 dark themes */
+  [data-ui-style="lab"][data-theme-mode="dark"] .ce-hof-hero-gold {
+    --ce-hof-bg: #231d10;
+    --ce-hof-border: #5c481e;
+    --ce-hof-icon-bg: #322813;
+    --ce-hof-icon-border: #735a24;
+    --ce-hof-icon-fg: #fcd34d;
+    --ce-hof-kicker: #fcd34d;
+  }
+
+  [data-ui-style="lab"][data-theme-mode="dark"] .ce-hof-hero-rose {
+    --ce-hof-bg: #251318;
+    --ce-hof-border: #662d3d;
+    --ce-hof-icon-bg: #361922;
+    --ce-hof-icon-border: #7e374b;
+    --ce-hof-icon-fg: #fda4af;
+    --ce-hof-kicker: #fda4af;
+  }
+
+  [data-ui-style="lab"] .ce-hof-hero-body {
+    background-color: var(--ce-hof-bg);
+    background-image: none;
+  }
+
+  .ce-hof-hero-icon {
+    border-color: var(--ce-hof-icon-border);
+    background-color: var(--ce-hof-icon-bg);
+    color: var(--ce-hof-icon-fg);
+  }
+
+  .ce-hof-hero-kicker {
+    color: var(--ce-hof-kicker);
+  }
 }

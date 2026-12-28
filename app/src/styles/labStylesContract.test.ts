@@ -340,4 +340,60 @@ describe("Lab 12 Color Themes x 6 Accents (72 pairs) WCAG AA contrast & full CSS
 
     expect(verifiedPairs).toBe(72);
   });
+
+  it("verifies WCAG AA contrast for HallOfFameView gold, rose, and slate Lab hero tints across all 12 Color Themes", () => {
+    const indexCss = readFileSync(INDEX_CSS_PATH, "utf8");
+    const labTokensCss = readFileSync(LAB_TOKENS_PATH, "utf8");
+    const labComponentsCss = readFileSync(LAB_COMPONENTS_PATH, "utf8");
+    const combinedCss = indexCss.replace('@import "./styles/lab-tokens.css";', labTokensCss);
+    const cascadeRules = parseCombinedRootTokenRules(combinedCss);
+
+    const extractBlockVars = (selectorPattern: RegExp): Record<string, string> => {
+      const m = labComponentsCss.match(selectorPattern);
+      expect(m, `Missing CSS block matching ${selectorPattern}`).not.toBeNull();
+      const vars: Record<string, string> = {};
+      for (const prop of m![1].matchAll(/(--ce-hof-[a-z-]+)\s*:\s*([^;]+);/gi)) {
+        vars[prop[1].trim()] = prop[2].trim();
+      }
+      return vars;
+    };
+
+    const goldLight = extractBlockVars(/\[data-ui-style="lab"\]\s+\.ce-hof-hero-gold\s*\{([^}]*)\}/);
+    const roseLight = extractBlockVars(/\[data-ui-style="lab"\]\s+\.ce-hof-hero-rose\s*\{([^}]*)\}/);
+    const goldDark = extractBlockVars(/\[data-ui-style="lab"\]\[data-theme-mode="dark"\]\s+\.ce-hof-hero-gold\s*\{([^}]*)\}/);
+    const roseDark = extractBlockVars(/\[data-ui-style="lab"\]\[data-theme-mode="dark"\]\s+\.ce-hof-hero-rose\s*\{([^}]*)\}/);
+
+    for (const theme of THEMES) {
+      const tokens = resolveCascadeTokens(cascadeRules, {
+        "data-ui-style": "lab",
+        "data-theme": theme.id,
+        "data-theme-mode": theme.mode,
+      });
+
+      const variants = [
+        { name: "gold", vars: theme.mode === "dark" ? goldDark : goldLight },
+        { name: "rose", vars: theme.mode === "dark" ? roseDark : roseLight },
+        {
+          name: "slate",
+          vars: {
+            "--ce-hof-bg": tokens["--ce-well"],
+            "--ce-hof-icon-bg": tokens["--ce-surface"],
+            "--ce-hof-icon-fg": tokens["--ce-text-muted"],
+            "--ce-hof-kicker": tokens["--ce-text-muted"],
+          },
+        },
+      ];
+
+      for (const { name, vars } of variants) {
+        const bg = vars["--ce-hof-bg"];
+        const iconBg = vars["--ce-hof-icon-bg"];
+        const iconFg = vars["--ce-hof-icon-fg"];
+        const kicker = vars["--ce-hof-kicker"];
+        expect(contrastRatio(tokens["--ce-text"], bg), `${theme.id} ${name}: text on hero`).toBeGreaterThanOrEqual(7.0);
+        expect(contrastRatio(tokens["--ce-text-muted"], bg), `${theme.id} ${name}: muted on hero`).toBeGreaterThanOrEqual(4.5);
+        expect(contrastRatio(kicker, bg), `${theme.id} ${name}: kicker on hero`).toBeGreaterThanOrEqual(4.5);
+        expect(contrastRatio(iconFg, iconBg), `${theme.id} ${name}: icon on icon box`).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  });
 });
