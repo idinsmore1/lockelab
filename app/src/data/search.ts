@@ -347,26 +347,87 @@ function toResultItem(doc: SearchDocument, score: number, nextBossId?: string | 
   return { kind: doc.kind, slug: doc.slug, title: doc.title, subtitle: isNext ? `${doc.subtitle}, next boss` : doc.subtitle, score, badge: doc.badge };
 }
 
-function buildDefaultGroups(index: OmnisearchIndex, maxPerCategory: number, nextBossId?: string | null): SearchResultGroup[] {
-  const cap = Math.min(maxPerCategory, 5);
-  if (cap <= 0) return [];
+function buildDefaultGroups(
+  index: OmnisearchIndex,
+  maxPerCategory: number,
+  nextBossId?: string | null,
+  category?: SearchCategory | null,
+): SearchResultGroup[] {
+  if (maxPerCategory <= 0) return [];
   const groups: SearchResultGroup[] = [];
-  const push = (category: SearchCategory, docs: SearchDocument[], base: number) => {
-    if (docs.length > 0) groups.push({ category, label: CATEGORY_LABELS[category], items: docs.map((d, i) => toResultItem(d, base - i, nextBossId)) });
+  const push = (cat: SearchCategory, docs: SearchDocument[], base: number) => {
+    if (docs.length > 0) {
+      groups.push({
+        category: cat,
+        label: CATEGORY_LABELS[cat],
+        items: docs.map((d, i) => toResultItem(d, base - i, nextBossId)),
+      });
+    }
   };
 
-  const trainerPicks: SearchDocument[] = [];
-  const nextDoc = nextBossId ? index.trainersBySlug.get(nextBossId) : undefined;
-  if (nextDoc) trainerPicks.push(nextDoc);
-  for (const boss of index.bosses) {
-    if (trainerPicks.length >= cap) break;
-    if (boss.slug !== nextBossId) trainerPicks.push(boss);
-  }
-  if (trainerPicks.length === 0) trainerPicks.push(...index.documents.filter((d) => d.kind === "trainer").slice(0, cap));
-  push("trainer", trainerPicks, 1000);
+  const pickTrainers = (limit: number): SearchDocument[] => {
+    const picks: SearchDocument[] = [];
+    const seen = new Set<string>();
+    const add = (doc: SearchDocument | undefined) => {
+      if (!doc || seen.has(doc.slug) || picks.length >= limit) return;
+      seen.add(doc.slug);
+      picks.push(doc);
+    };
+    if (nextBossId) add(index.trainersBySlug.get(nextBossId));
+    for (const boss of index.bosses) {
+      if (picks.length >= limit) break;
+      add(boss);
+    }
+    if (picks.length < limit && (picks.length === 0 || category === "trainer")) {
+      for (const doc of index.documents) {
+        if (picks.length >= limit) break;
+        if (doc.kind === "trainer") add(doc);
+      }
+    }
+    return picks;
+  };
 
-  const locPicks = index.storyLocations.length ? index.storyLocations.slice(0, cap) : index.documents.filter((d) => d.kind === "location").slice(0, cap);
-  push("location", locPicks, 900);
+  const pickLocations = (limit: number): SearchDocument[] => {
+    if (!category) {
+      return index.storyLocations.length
+        ? index.storyLocations.slice(0, limit)
+        : index.documents.filter((d) => d.kind === "location").slice(0, limit);
+    }
+    const picks: SearchDocument[] = [];
+    const seen = new Set<string>();
+    for (const loc of index.storyLocations) {
+      if (picks.length >= limit) break;
+      seen.add(loc.slug);
+      picks.push(loc);
+    }
+    for (const doc of index.documents) {
+      if (picks.length >= limit) break;
+      if (doc.kind === "location" && !seen.has(doc.slug)) {
+        seen.add(doc.slug);
+        picks.push(doc);
+      }
+    }
+    return picks;
+  };
+
+  if (category) {
+    if (category === "trainer") {
+      push("trainer", pickTrainers(maxPerCategory), 1000);
+    } else if (category === "location") {
+      push("location", pickLocations(maxPerCategory), 900);
+    } else {
+      push(
+        category,
+        index.documents.filter((d) => d.kind === category).slice(0, maxPerCategory),
+        800,
+      );
+    }
+    return groups;
+  }
+
+  const cap = Math.min(maxPerCategory, 5);
+  push("trainer", pickTrainers(cap), 1000);
+  push("location", pickLocations(cap), 900);
   if (groups.length === 0) push("pokemon", index.documents.filter((d) => d.kind === "pokemon").slice(0, cap), 800);
   return groups;
 }
@@ -374,13 +435,14 @@ function buildDefaultGroups(index: OmnisearchIndex, maxPerCategory: number, next
 export function searchOmnisearch(
   index: OmnisearchIndex | null,
   query: string,
-  options?: { nextBossId?: string | null; maxPerCategory?: number },
+  options?: { nextBossId?: string | null; maxPerCategory?: number; category?: SearchCategory | null },
 ): SearchResultGroup[] {
   if (!index) return [];
   const maxPerCategory = options?.maxPerCategory ?? 6;
   const nextBossId = options?.nextBossId;
+  const category = options?.category ?? null;
   const q = normalizeText(query);
-  if (!q) return buildDefaultGroups(index, maxPerCategory, nextBossId);
+  if (!q) return buildDefaultGroups(index, maxPerCategory, nextBossId, category);
   if (maxPerCategory <= 0) return [];
 
   const qTokens = q.split(" ");
@@ -392,6 +454,7 @@ export function searchOmnisearch(
   const docs = index.documents;
   for (let di = 0; di < docs.length; di += 1) {
     const doc = docs[di];
+    if (category && doc.kind !== category) continue;
     const primaryScore = scoreIndexed(q, qTokens, qTokenNumeric, spacedQ, doc.primaryField);
     let bestSec = 0;
     if (primaryScore < 720) {

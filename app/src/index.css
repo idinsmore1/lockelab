@@ -1,4 +1,6 @@
 @import "tailwindcss";
+@import "./styles/lab-tokens.css";
+@import "./styles/lab-components.css";
 
 @layer base {
   a[href],

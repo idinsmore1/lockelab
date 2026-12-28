@@ -191,21 +191,21 @@ export const BattlePrepStickyNote = memo(function BattlePrepStickyNote({
           onClose();
         }
       }}
-      className={`${positionClass} ${defaultWidthCls} z-40 flex flex-col overflow-hidden rounded-xl border border-amber-300/80 bg-white shadow-2xl ring-1 ring-amber-400/30`}
+      className={`${positionClass} ${defaultWidthCls} ce-floating ce-sticky-amber z-40 flex flex-col overflow-hidden rounded-xl`}
     >
       <div
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
-        className="flex items-center justify-between gap-2 border-b border-amber-200/80 bg-amber-50/90 px-3 py-2 select-none md:cursor-move"
+        className="ce-sticky-header flex items-center justify-between gap-2 px-3 py-2 select-none md:cursor-move"
       >
         <div className="flex min-w-0 flex-1 items-center gap-1.5">
-          <GripVertical className="hidden h-3.5 w-3.5 shrink-0 text-amber-600/70 md:inline-block" aria-hidden="true" />
-          <NotebookPen className="h-3.5 w-3.5 shrink-0 text-amber-600" aria-hidden="true" />
-          <span className="truncate text-xs font-bold text-slate-900">Prep Notes</span>
+          <GripVertical className="hidden h-3.5 w-3.5 shrink-0 text-[var(--ce-sticky-icon)] opacity-75 md:inline-block" aria-hidden="true" />
+          <NotebookPen className="h-3.5 w-3.5 shrink-0 text-[var(--ce-sticky-icon)]" aria-hidden="true" />
+          <span className="truncate text-xs font-bold text-[var(--ce-sticky-text)]">Prep Notes</span>
           {activeLineCount > 0 && (
-            <span className="shrink-0 rounded border border-amber-300/70 bg-white/80 px-1 py-0.5 font-mono text-[10px] font-bold leading-none text-amber-900 tabular-nums">
+            <span className="shrink-0 rounded border border-[var(--ce-sticky-border)] bg-[var(--ce-sticky-badge-bg)] px-1 py-0.5 font-mono text-[10px] font-bold leading-none text-[var(--ce-sticky-badge-text)] tabular-nums">
               {activeLineCount}
             </span>
           )}
@@ -217,7 +217,7 @@ export const BattlePrepStickyNote = memo(function BattlePrepStickyNote({
               onClick={() => { setDragPos(null); setSize(null); }}
               title="Reset sticky note position & size"
               aria-label="Reset sticky note position & size"
-              className={`hidden md:inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md border border-amber-300/70 bg-white/80 text-slate-600 transition hover:bg-white hover:text-slate-900 ${FOCUS_RING}`}
+              className={`ce-sticky-btn hidden h-10 w-10 min-h-[40px] min-w-[40px] cursor-pointer items-center justify-center rounded-md transition sm:h-6 sm:w-6 sm:min-h-0 sm:min-w-0 md:inline-flex ${FOCUS_RING}`}
             >
               <RotateCcw className="h-3 w-3" aria-hidden="true" />
             </button>
@@ -227,7 +227,7 @@ export const BattlePrepStickyNote = memo(function BattlePrepStickyNote({
             onClick={onClose}
             aria-label="Close Battle Prep Notes"
             title="Close Prep Notes (Esc)"
-            className={`inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md border border-amber-300/70 bg-white/80 text-slate-600 transition hover:bg-white hover:text-slate-900 ${FOCUS_RING}`}
+            className={`ce-sticky-btn inline-flex h-10 w-10 min-h-[40px] min-w-[40px] cursor-pointer items-center justify-center rounded-md transition sm:h-6 sm:w-6 sm:min-h-0 sm:min-w-0 ${FOCUS_RING}`}
           >
             <X className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
@@ -240,7 +240,7 @@ export const BattlePrepStickyNote = memo(function BattlePrepStickyNote({
             aria-label="Trainer for prep notes"
             value={trainerId ?? ""}
             onChange={(e) => onSelectTrainer(e.target.value)}
-            className={`min-w-0 flex-1 rounded-md border border-slate-300 bg-white px-2 py-1 text-base sm:text-xs font-medium text-slate-800 ${FOCUS_RING}`}
+            className={`ce-input ce-sticky-select min-w-0 flex-1 rounded-md px-2 py-1 text-base font-medium sm:min-h-0 sm:text-xs ${FOCUS_RING}`}
           >
             {!trainerId && <option value="">Select a trainer…</option>}
             {trainerOptions.withNotes.length > 0 && (
@@ -271,7 +271,7 @@ export const BattlePrepStickyNote = memo(function BattlePrepStickyNote({
               onClick={() => onChangePrepNotes(trainerId, "")}
               title="Clear prep notes for this trainer"
               aria-label="Clear prep notes for this trainer"
-              className={`inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md border border-slate-200 bg-slate-50 text-slate-500 transition hover:border-rose-300 hover:bg-rose-50 hover:text-rose-600 ${FOCUS_RING}`}
+              className={`ce-sticky-btn inline-flex h-10 w-10 min-h-[40px] min-w-[40px] shrink-0 cursor-pointer items-center justify-center rounded-md transition hover:border-rose-400 hover:bg-rose-500/15 hover:text-rose-500 sm:h-7 sm:w-7 sm:min-h-0 sm:min-w-0 ${FOCUS_RING}`}
             >
               <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
@@ -292,16 +292,16 @@ export const BattlePrepStickyNote = memo(function BattlePrepStickyNote({
               ? `Game plan for ${formatTrainerDisplayName(activeTrainer)} (leads, pivots, pinned calc lines)…`
               : "Pick a trainer above to write battle prep notes."
           }
-          className="min-h-[120px] w-full flex-1 resize-none rounded-lg border border-slate-200 bg-slate-50/70 p-2 text-base sm:text-xs leading-relaxed text-slate-800 placeholder:text-slate-400 focus:border-amber-400 focus:bg-white focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
+          className="ce-input ce-sticky-textarea min-h-[120px] w-full flex-1 resize-none rounded-lg p-2 text-base leading-relaxed disabled:cursor-not-allowed disabled:opacity-60 sm:text-xs"
         />
 
-        <div className="flex shrink-0 items-center justify-between gap-2 text-[11px] text-slate-500">
+        <div className="flex shrink-0 items-center justify-between gap-2 text-[11px] text-[var(--ce-sticky-muted)]">
           <span>Saved separately from victory notes</span>
           {onOpenCalc && trainerId && activeTrainer && (
             <button
               type="button"
               onClick={() => onOpenCalc(trainerId)}
-              className={`cursor-pointer font-semibold text-indigo-600 hover:text-indigo-800 ${FOCUS_RING}`}
+              className={`cursor-pointer font-semibold text-indigo-600 hover:text-indigo-800 lab:text-[var(--ce-accent-text)] lab:hover:underline ${FOCUS_RING}`}
             >
               Calc vs {activeTrainer.name} →
             </button>

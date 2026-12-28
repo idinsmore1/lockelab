@@ -38,7 +38,7 @@ export function OverlayBackdrop({
   canClose = true,
   closeOnEscape = true,
   escapeOptions,
-  backdropClassName = "fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 p-0 sm:items-center sm:p-4 sm:backdrop-blur-[1px]",
+  backdropClassName = "ce-scrim fixed inset-0 z-50 flex items-end justify-center p-0 sm:items-center sm:p-4 sm:backdrop-blur-[1px]",
   backdropRef,
   ariaLabel,
   ariaLabelledBy,
@@ -208,33 +208,32 @@ export function ModalShell({
     onClose,
   });
 
-  const defaultPanel = isDrawer
-    ? `ce-sheet-enter flex max-h-[90dvh] w-full ${width} flex-col overflow-hidden rounded-t-2xl border-t border-slate-200 bg-white text-slate-900 shadow-2xl sm:h-[100dvh] sm:max-h-none sm:rounded-none sm:border-t-0 sm:border-l`
+  const basePanel = isDrawer
+    ? `ce-floating ce-sheet-enter flex max-h-[90dvh] w-full ${width} flex-col overflow-hidden rounded-t-2xl rounded-b-none sm:h-[100dvh] sm:max-h-none sm:rounded-none sm:border-y-0 sm:border-r-0 sm:border-l`
     : isDark
-      ? `ce-force-dark-slate ce-sheet-enter relative flex max-h-[90dvh] w-full ${width} flex-col overflow-hidden rounded-t-2xl border border-slate-700/80 bg-[#161e2e] text-slate-100 shadow-2xl sm:rounded-2xl sm:backdrop-blur-md`
-      : `ce-sheet-enter flex max-h-[92dvh] w-full ${width} flex-col overflow-hidden rounded-t-2xl border border-slate-200 bg-white shadow-xl sm:max-h-[90dvh] sm:rounded-2xl`;
+      ? `ce-floating ce-sheet-enter relative flex max-h-[90dvh] w-full ${width} flex-col overflow-hidden rounded-t-2xl rounded-b-none sm:rounded-2xl sm:backdrop-blur-md`
+      : `ce-floating ce-sheet-enter flex max-h-[92dvh] w-full ${width} flex-col overflow-hidden rounded-t-2xl rounded-b-none sm:max-h-[90dvh] sm:rounded-2xl`;
+
+  const resolvedPanelClassName = panelClassName ? `${basePanel} ${panelClassName}` : basePanel;
 
   const resolvedHeaderClass = headerClassName ?? (isDrawer
-    ? "flex shrink-0 items-center justify-between gap-3 border-b border-slate-200 px-4 py-3 sm:px-5 sm:pt-[calc(0.875rem+env(safe-area-inset-top))] sm:pb-3.5"
+    ? "ce-modal-header flex shrink-0 items-center justify-between gap-3 border-b border-[var(--ce-border)] px-4 py-3 sm:px-5 sm:pt-[calc(0.875rem+env(safe-area-inset-top))] sm:pb-3.5"
     : isDark
-      ? "flex shrink-0 items-center justify-between gap-3 border-b border-slate-800 px-5 py-4 sm:px-6"
-      : "flex shrink-0 items-start justify-between gap-4 border-b border-slate-100 px-4 py-3.5 sm:px-6 sm:py-4");
+      ? "ce-modal-header flex shrink-0 items-center justify-between gap-3 border-b border-[var(--ce-border)] px-5 py-4 sm:px-6"
+      : "ce-modal-header flex shrink-0 items-start justify-between gap-4 border-b border-slate-100 lab:border-[var(--ce-border)] px-4 py-3.5 sm:px-6 sm:py-4");
 
   const resolvedBodyClass = bodyClassName ?? (isDrawer
     ? "flex-1 space-y-6 overflow-y-auto overscroll-contain px-4 py-4 sm:px-5"
     : "flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6 sm:py-5");
 
   const resolvedFooterClass = footerClassName ?? (isDrawer
-    ? "flex shrink-0 items-center justify-between gap-3 border-t border-slate-200 bg-slate-50 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:px-5"
+    ? "ce-well ce-modal-footer flex shrink-0 items-center justify-between gap-3 rounded-none border-0 border-t border-[var(--ce-border)] px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:px-5"
     : isDark
-      ? "flex shrink-0 flex-col sm:flex-row items-center justify-between gap-3 border-t border-slate-800 bg-slate-900/40 px-5 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:px-6 sm:py-4 sm:rounded-b-2xl"
-      : "flex shrink-0 items-center justify-end gap-2 border-t border-slate-100 bg-slate-50/60 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:px-6 sm:py-3");
+      ? "ce-well ce-modal-footer flex shrink-0 flex-col items-center justify-between gap-3 rounded-none border-0 border-t border-[var(--ce-border)] px-5 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:flex-row sm:rounded-b-2xl sm:px-6 sm:py-4"
+      : "ce-well ce-modal-footer flex shrink-0 items-center justify-end gap-2 rounded-none border-0 border-t border-slate-100 lab:border-[var(--ce-border)] px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:px-6 sm:py-3");
 
-  const closeBtnClass = isDark
-    ? "inline-flex h-9 w-9 sm:h-8 sm:w-8 shrink-0 items-center justify-center rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-800 hover:text-white cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
-    : isDrawer
-      ? "inline-flex h-9 w-9 sm:h-8 sm:w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50 hover:text-slate-900 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
-      : "inline-flex h-9 w-9 sm:h-8 sm:w-8 shrink-0 items-center justify-center rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-50 hover:text-slate-600 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500";
+  const closeBtnClass =
+    "ce-modal-close inline-flex h-10 w-10 min-h-[40px] min-w-[40px] shrink-0 cursor-pointer items-center justify-center rounded-lg border border-transparent p-1.5 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 lab:focus-visible:ring-[var(--ce-accent)] sm:h-8 sm:w-8 sm:min-h-0 sm:min-w-0";
 
   const content = (
     <>
@@ -250,7 +249,7 @@ export function ModalShell({
           data-sheet-drag-handle
           className="ce-chrome-no-select flex shrink-0 touch-none justify-center pt-2.5 pb-1 sm:hidden"
         >
-          <span className={`h-1 w-10 rounded-full ${isDark ? "bg-slate-600" : "bg-slate-300"}`} aria-hidden="true" />
+          <span className="ce-modal-handle h-1 w-10 rounded-full bg-slate-300 lab:bg-[var(--ce-border)]" aria-hidden="true" />
         </div>
       )}
       {header ? (
@@ -261,19 +260,31 @@ export function ModalShell({
         <div data-sheet-drag-handle className={`${resolvedHeaderClass} ce-chrome-no-select touch-none sm:touch-auto`}>
           {headerContent ?? (
             <div className="min-w-0">
-              {eyebrow && <p className="text-xs font-medium uppercase tracking-wide text-slate-400">{eyebrow}</p>}
+              {eyebrow && <p className="text-xs font-medium uppercase tracking-wide text-slate-400 lab:text-[var(--ce-text-muted)]">{eyebrow}</p>}
               {title && (
                 <h2
                   id={titleId}
                   className={
-                    isDrawer ? "text-sm font-bold text-slate-900" : isDark ? "text-lg font-semibold text-white" : `${eyebrow ? "mt-0.5 truncate " : ""}text-lg font-semibold text-slate-900`
+                    isDrawer
+                      ? "ce-modal-title text-sm font-bold text-slate-900 lab:text-[var(--ce-text)]"
+                      : isDark
+                        ? "ce-modal-title text-lg font-semibold"
+                        : `ce-modal-title ${eyebrow ? "mt-0.5 truncate " : ""}text-lg font-semibold text-slate-900 lab:text-[var(--ce-text)]`
                   }
                 >
                   {title}
                 </h2>
               )}
               {subtitle && (
-                <p className={isDrawer ? "text-xs text-slate-500" : isDark ? "text-xs text-slate-400" : "mt-0.5 text-xs text-slate-500"}>
+                <p
+                  className={
+                    isDrawer
+                      ? "ce-modal-subtitle text-xs text-slate-500 lab:text-[var(--ce-text-muted)]"
+                      : isDark
+                        ? "ce-modal-subtitle text-xs"
+                        : "ce-modal-subtitle mt-0.5 text-xs text-slate-500 lab:text-[var(--ce-text-muted)]"
+                  }
+                >
                   {subtitle}
                 </p>
               )}
@@ -302,18 +313,28 @@ export function ModalShell({
       backdropClassName={
         backdropClassName ??
         (isDrawer
-          ? "fixed inset-0 z-50 flex items-end justify-center bg-black/30 sm:items-stretch sm:justify-end sm:backdrop-blur-[1px]"
-          : "fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 p-0 sm:items-center sm:p-4 sm:backdrop-blur-[1px]")
+          ? "ce-scrim fixed inset-0 z-50 flex items-end justify-center sm:items-stretch sm:justify-end sm:backdrop-blur-[1px]"
+          : "ce-scrim fixed inset-0 z-50 flex items-end justify-center p-0 sm:items-center sm:p-4 sm:backdrop-blur-[1px]")
       }
       ariaLabel={ariaLabel}
       ariaLabelledBy={titleId}
     >
       {isDrawer ? (
-        <aside ref={(el) => { panelRef.current = el; }} className={panelClassName ?? defaultPanel}>
+        <aside
+          ref={(el) => { panelRef.current = el; }}
+          data-modal-variant="drawer"
+          data-modal-tone={isDark ? "dark" : undefined}
+          className={resolvedPanelClassName}
+        >
           {panelBody}
         </aside>
       ) : (
-        <div ref={(el) => { panelRef.current = el; }} className={panelClassName ?? defaultPanel}>
+        <div
+          ref={(el) => { panelRef.current = el; }}
+          data-modal-variant="modal"
+          data-modal-tone={isDark ? "dark" : undefined}
+          className={resolvedPanelClassName}
+        >
           {panelBody}
         </div>
       )}

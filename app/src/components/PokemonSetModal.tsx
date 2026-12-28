@@ -226,7 +226,7 @@ export function PokemonSetModal({ bundle, record, onEvolve, onSave, onClose }: P
   return (
     <ModalShell
       onClose={onClose} closeOnEscape={!isEvolutionModalOpen && !isEditingName} escapeOptions={{ exclusive: true }} titleId="pokemon-set-modal-title" maxWidthClass="max-w-3xl"
-      panelClassName="ce-sheet-enter flex h-[94dvh] w-full max-w-3xl flex-col overflow-hidden rounded-t-2xl border border-slate-200 bg-white shadow-xl sm:h-auto sm:max-h-[90dvh] sm:rounded-2xl"
+      panelClassName="h-[94dvh] max-h-[94dvh] sm:h-auto"
       bodyClassName="flex-1 space-y-5 overflow-y-auto overscroll-contain px-4 py-4 sm:px-5"
       footerClassName="flex shrink-0 items-center justify-end gap-2 border-t border-slate-200 bg-slate-50/70 px-4 pt-3 pb-[calc(0.875rem+env(safe-area-inset-bottom))] sm:px-5 sm:py-3"
       header={

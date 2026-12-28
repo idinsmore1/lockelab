@@ -1,13 +1,15 @@
 import { memo, useMemo, type ReactElement } from "react";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, Shield } from "lucide-react";
 import {
   formatTrainerDisplayName,
   type ActiveLevelCapInfo,
   type DerivedDexIndex,
 } from "../data/dex";
 import { summarizeRunCounts } from "../state/runQueries";
+import { useIsLab } from "../state/settingsStore";
 import type { TrainerEntry } from "../types/bundle";
 import { BUNDLE_STARTER_LOCATION_ID, STARTER_LOCATION_ID, type RunState } from "../types/run";
+import { getBossSpineColor } from "./BossesSection";
 import { RunRulesBadge } from "./RunRulesBadge";
 import { FOCUS_RING } from "./ui";
 
@@ -38,6 +40,7 @@ export const RunWorkspaceHeader = memo(function RunWorkspaceHeader({
   onOpenNextBoss,
   onUpdateRules,
 }: RunWorkspaceHeaderProps): ReactElement {
+  const isLab = useIsLab();
   const { partyCount: party, boxCount: box, deadCount: dead, aliveCount: alive } = summarizeRunCounts(run);
   const open = useMemo(() => {
     const customLocations = run.customLocations ?? [];
@@ -113,6 +116,7 @@ export const RunWorkspaceHeader = memo(function RunWorkspaceHeader({
       ? Math.max(...upNextTrainer.party.map((p) => p.level))
       : null);
   const upNextLevelLabel = levelCapInfo ? `Cap ${upNextLevel}` : upNextLevel ? `Lv. ${upNextLevel}` : null;
+  const labUpNextLevelLabel = levelCapInfo ? `Lv. ${levelCapInfo.cap}` : null;
 
   const compactSubtitle =
     tabKind === "roster"
@@ -122,6 +126,68 @@ export const RunWorkspaceHeader = memo(function RunWorkspaceHeader({
           ? `${badgesEarned}/${totalBadges} badges`
           : `${bossCounts.defeated}/${bossCounts.total} defeated`
         : `${counts.alive} alive · ${counts.open} open`;
+
+  const labSubtitle =
+    tabKind === "run"
+      ? `${counts.alive} alive · ${counts.dead} dead · ${counts.open} open`
+      : compactSubtitle;
+
+  if (isLab) {
+    const upNextSpineColor = upNextTrainer
+      ? (upNextTrainer.specialty_type?.trim() ? getBossSpineColor(upNextTrainer) : "var(--ce-accent)")
+      : "var(--ce-accent)";
+
+    return (
+      <header className={`shrink-0 ${isCompact ? "mb-2 px-3 md:mb-3 md:px-0" : "mb-2.5 px-3 md:mb-4 md:px-0"}`}>
+        <div className="flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className={`font-bold tracking-tight text-[var(--ce-text)] ${isCompact ? "text-lg md:text-xl" : "text-xl md:text-2xl"}`}>
+                {title}
+              </h1>
+              <RunRulesBadge rules={run.rules} isCompact={isCompact} onUpdateRules={onUpdateRules} />
+            </div>
+            <p className={`mt-0.5 hidden text-xs font-medium text-[var(--ce-text-muted)] tabular-nums md:block ${isCompact ? "" : "md:text-[13px]"}`}>
+              {labSubtitle}
+            </p>
+          </div>
+
+          <span className="shrink-0 text-xs font-medium text-[var(--ce-text-muted)] tabular-nums md:hidden">{compactSubtitle}</span>
+
+          {upNextTrainer && upNextTrainerId && (
+            <button
+              type="button"
+              onClick={() => onOpenNextBoss(upNextTrainerId, formatTrainerDisplayName(upNextTrainer))}
+              title={`Jump to ${formatTrainerDisplayName(upNextTrainer)} in Bosses`}
+              className={`ce-sheet hidden cursor-pointer items-center gap-2.5 overflow-hidden py-1.5 pr-2.5 pl-0 text-xs transition hover:border-[var(--ce-accent)] md:inline-flex ${FOCUS_RING}`}
+            >
+              <span
+                aria-hidden="true"
+                className="w-1 shrink-0 self-stretch"
+                style={{ backgroundColor: upNextSpineColor }}
+              />
+              <span
+                aria-hidden="true"
+                className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-[var(--ce-accent-border)] bg-[var(--ce-accent-soft)] text-[var(--ce-accent-text)]"
+              >
+                <Shield className="h-3.5 w-3.5" />
+              </span>
+              <div className="text-left leading-tight">
+                <div className="text-[10px] font-semibold tracking-wider text-[var(--ce-text-muted)] uppercase">Up Next</div>
+                <div className="font-bold text-[var(--ce-text)]">{formatTrainerDisplayName(upNextTrainer)}</div>
+              </div>
+              {labUpNextLevelLabel && (
+                <span className="ml-1 rounded-md border border-[var(--ce-accent-border)] bg-[var(--ce-accent-soft)] px-1.5 py-0.5 text-[11px] font-bold text-[var(--ce-accent-text)] tabular-nums">
+                  {labUpNextLevelLabel}
+                </span>
+              )}
+              <ChevronRight className="h-3.5 w-3.5 text-[var(--ce-text-muted)]" aria-hidden="true" />
+            </button>
+          )}
+        </div>
+      </header>
+    );
+  }
 
   return (
     <header className={`${isCompact ? "mb-2 px-3 md:mb-3 md:px-0" : "mb-2 px-3 md:mb-4 md:px-0"} space-y-0 md:space-y-1.5 shrink-0`}>

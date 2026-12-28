@@ -260,12 +260,12 @@ export function BossVictoryModal({
       isOpen
       onClose={handleDismiss}
       maxWidthClass="max-w-xl"
-      panelClassName={`ce-sheet-enter flex max-h-[92dvh] w-full max-w-xl flex-col overflow-hidden rounded-t-2xl border border-slate-200 bg-white sm:max-h-[90dvh] sm:rounded-2xl transition-[transform,opacity] duration-200 ease-out ${
+      panelClassName={`transition-[transform,opacity] duration-200 ease-out ${
         remainingInQueue >= 3
-          ? "shadow-xl sm:shadow-[0_10px_0_-5px_rgba(148,163,184,0.4),0_20px_0_-10px_rgba(148,163,184,0.22),0_20px_25px_-5px_rgba(0,0,0,0.18)]"
+          ? "sm:shadow-[0_10px_0_-5px_rgba(148,163,184,0.4),0_20px_0_-10px_rgba(148,163,184,0.22),0_20px_25px_-5px_rgba(0,0,0,0.18)]"
           : remainingInQueue === 2
-            ? "shadow-xl sm:shadow-[0_10px_0_-5px_rgba(148,163,184,0.4),0_20px_25px_-5px_rgba(0,0,0,0.18)]"
-            : "shadow-xl"
+            ? "sm:shadow-[0_10px_0_-5px_rgba(148,163,184,0.4),0_20px_25px_-5px_rgba(0,0,0,0.18)]"
+            : ""
       } ${
         exitDir === "right"
           ? "translate-x-10 opacity-0"

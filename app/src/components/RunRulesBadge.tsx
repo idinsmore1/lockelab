@@ -68,7 +68,7 @@ export function RunRulesBadge({ rules, isCompact = false, onUpdateRules }: RunRu
             key={preset.id}
             type="button"
             onClick={() => setDraftRules((prev) => applyRulesetPreset(prev, preset.id))}
-            className="cursor-pointer truncate rounded-md border border-slate-200 bg-slate-50 px-1.5 py-1 text-center text-[11px] font-medium text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700"
+            className="ce-btn-secondary min-h-[36px] cursor-pointer truncate rounded-md px-1.5 py-1 text-center text-[11px] sm:min-h-0"
           >
             {preset.label}
           </button>
@@ -105,18 +105,18 @@ export function RunRulesBadge({ rules, isCompact = false, onUpdateRules }: RunRu
         })}
       </div>
 
-      <div className="flex items-center justify-end gap-1.5 border-t border-slate-100 pt-2">
+      <div className="flex items-center justify-end gap-1.5 border-t border-slate-100 pt-2 lab:border-[var(--ce-border)]">
         <button
           type="button"
           onClick={() => setIsEditing(false)}
-          className={`cursor-pointer rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-600 transition hover:bg-slate-50 hover:text-slate-900 ${FOCUS_RING}`}
+          className={`ce-btn-secondary min-h-[40px] cursor-pointer px-2.5 py-1 sm:min-h-0 ${FOCUS_RING}`}
         >
           Cancel
         </button>
         <button
           type="button"
           onClick={handleSave}
-          className={`cursor-pointer rounded-lg bg-indigo-600 px-3 py-1 text-xs font-semibold text-white transition hover:bg-indigo-700 ${FOCUS_RING}`}
+          className={`ce-btn-primary min-h-[40px] cursor-pointer px-3 py-1 sm:min-h-0 ${FOCUS_RING}`}
         >
           Save Rules
         </button>
@@ -162,11 +162,11 @@ export function RunRulesBadge({ rules, isCompact = false, onUpdateRules }: RunRu
         </ul>
       )}
       {onUpdateRules && (
-        <div className="mt-2.5 border-t border-slate-100 pt-2">
+        <div className="mt-2.5 border-t border-slate-100 pt-2 lab:border-[var(--ce-border)]">
           <button
             type="button"
             onClick={startEditing}
-            className={`inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50/80 px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50/50 hover:text-indigo-700 ${FOCUS_RING}`}
+            className={`ce-btn-secondary min-h-[40px] w-full cursor-pointer sm:min-h-0 ${FOCUS_RING}`}
           >
             <Pencil className="h-3 w-3" aria-hidden="true" />
             <span>Edit Rules</span>
@@ -190,11 +190,11 @@ export function RunRulesBadge({ rules, isCompact = false, onUpdateRules }: RunRu
         aria-haspopup={isDesktop ? undefined : "dialog"}
         className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md border font-medium transition ${
           open
-            ? "border-indigo-300 bg-indigo-50 text-indigo-700"
-            : "border-slate-200 bg-white text-slate-600 hover:border-indigo-300 hover:text-indigo-700"
+            ? "border-indigo-300 bg-indigo-50 text-indigo-700 lab:border-[var(--ce-accent-border)] lab:bg-[var(--ce-accent-soft)] lab:text-[var(--ce-accent-text)]"
+            : "border-[var(--ce-border)] bg-[var(--ce-surface)] text-slate-600 hover:border-indigo-300 hover:text-indigo-700 lab:text-[var(--ce-text-muted)] lab:hover:border-[var(--ce-accent)] lab:hover:text-[var(--ce-accent-text)]"
         } ${isCompact ? "px-2 py-0.5 text-[11px]" : "px-2.5 py-1 text-xs"} ${FOCUS_RING}`}
       >
-        <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-indigo-600" aria-hidden="true" />
+        <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-indigo-600 lab:text-[var(--ce-accent-text)]" aria-hidden="true" />
         <span className="whitespace-nowrap sm:hidden">{getRunRulesetSummary(rules).split(" · ")[0]}</span>
         <span className="hidden whitespace-nowrap sm:inline">{getRunRulesetSummary(rules)}</span>
         <ChevronDown
@@ -207,11 +207,11 @@ export function RunRulesBadge({ rules, isCompact = false, onUpdateRules }: RunRu
         <div
           role="region"
           aria-label={headingLabel}
-          className="absolute left-0 top-full z-30 mt-2 w-80 rounded-xl border border-slate-200 bg-white p-3 shadow-lg"
+          className="ce-floating absolute left-0 top-full z-30 mt-2 w-80 rounded-xl p-3 lab:rounded-[var(--ce-radius-popover)]"
         >
-          <div className="mb-2 flex items-center justify-between gap-2 border-b border-slate-100 pb-1.5">
-            <span className="text-xs font-semibold text-slate-900">{headingLabel}</span>
-            <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600 tabular-nums">
+          <div className="mb-2 flex items-center justify-between gap-2 border-b border-slate-100 pb-1.5 lab:border-[var(--ce-border)]">
+            <span className="text-xs font-semibold text-slate-900 lab:text-[var(--ce-text)]">{headingLabel}</span>
+            <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600 tabular-nums lab:bg-[var(--ce-well)] lab:text-[var(--ce-text-muted)]">
               {rulesCount}
             </span>
           </div>

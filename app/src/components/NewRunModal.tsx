@@ -279,8 +279,8 @@ export function NewRunModal({
       onClose={onClose}
       canClose={canClose}
       swipeToDismiss={false}
-      backdropClassName="fixed inset-0 z-50 flex flex-col items-center justify-between bg-slate-900/50 p-0 backdrop-blur-[1px]"
-      panelClassName="ce-sheet-enter my-auto flex max-h-[calc(100dvh-4.25rem)] w-[calc(100%-1.5rem)] max-w-3xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl sm:max-h-[calc(100dvh-5.5rem)] sm:w-[calc(100%-2rem)]"
+      backdropClassName="ce-scrim fixed inset-0 z-50 flex flex-col items-center justify-between p-0 backdrop-blur-[1px]"
+      panelClassName="my-auto max-h-[calc(100dvh-4.25rem)] w-[calc(100%-1.5rem)] rounded-2xl sm:max-h-[calc(100dvh-5.5rem)] sm:w-[calc(100%-2rem)]"
       maxWidthClass="max-w-3xl"
       titleId="new-run-modal-title"
       title="Start a Nuzlocke run"

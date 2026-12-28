@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createNewRun } from "../../state/runStore";
 import { STARTER_LOCATION_ID } from "../../types/run";
-import { savedPokemonLevel } from "./tables/text";
+import { edgeExpForLevel, expForLevel, levelFromExp, savedPokemonLevel } from "./tables/text";
 import { loadTestBundle } from "../testBundle";
 import {
   BLOCK_SHUFFLE_ORDERS,
@@ -3637,6 +3637,329 @@ describe("Multi-stack bag aggregation and stack rebuilding across Gen 1–7", ()
     expect(usOutView.getUint32(medOff + 4, true)).toBe(((10 << 10) | 23) >>> 0);
     expect(usOutView.getUint32(medOff + 8, true)).toBe(0);
     expect(usOutView.getUint16(usBo + 0x14 + 0 * 8 + 6, true)).toBe(crc16Invert(usCompacted.bytes, 0x00000, 0x0e28));
+  });
+});
+
+describe("Edge Cap EXP edging and +50 quick-inject round-trip verification (Gen 1–7)", () => {
+  it("computes exact edgeExpForLevel across all growth rates including cap = 100 boundary", () => {
+    const rates = ["fast", "medium", "medium-slow", "medium slow", "slow", "erratic", "fluctuating"];
+    for (const rate of rates) {
+      for (let cap = 1; cap < 100; cap += 1) {
+        const edged = edgeExpForLevel(cap, rate);
+        expect(edged).toBe(expForLevel(cap + 1, rate) - 1);
+        expect(edged).toBeGreaterThanOrEqual(expForLevel(cap, rate));
+        expect(levelFromExp(edged, rate)).toBe(cap);
+      }
+      expect(edgeExpForLevel(100, rate)).toBe(expForLevel(100, rate));
+      expect(edgeExpForLevel(120, rate)).toBe(expForLevel(100, rate));
+      expect(levelFromExp(edgeExpForLevel(100, rate), rate)).toBe(100);
+    }
+  });
+
+  it("Gen 1 Yellow & Gen 2 Crystal: Edge Cap writes exact EXP bytes, +50 Rare Candies & Max Repels round-trip, and footer stays byte-exact", () => {
+    // Gen 1 Yellow (with 44-byte RTC footer)
+    const yRaw = buildGen1YellowSaveWithFooter();
+    const yCtx = buildSaveWriteContext(yellowBundle);
+    const ySnap = inspectSaveBufferForEditor(yRaw, "yellow.sav", yCtx);
+    const ySpecies = ySnap.pokemon[0].speciesNationalId;
+    const yRate = yCtx.growthRateByNationalId?.[ySpecies] ?? "medium";
+    const yItems = getSlugToItemIdMap(1);
+    const yEdgedExp = edgeExpForLevel(24, yRate);
+
+    const yRes = applySaveEdits(
+      ySnap,
+      {
+        pokemonEdits: { "party:0": { level: 24, exp: yEdgedExp } },
+        bagEdits: [
+          { pocketId: "items", itemId: yItems["rare-candy"], count: 50 },
+          { pocketId: "items", itemId: yItems["max-repel"], count: 50 },
+        ],
+      },
+      yCtx,
+    );
+    expect(yRes.bytes.length).toBe(yRaw.byteLength);
+    expect(Array.from(yRes.bytes.subarray(0x8000))).toEqual(Array.from(new Uint8Array(yRaw).subarray(0x8000)));
+    expect(yRes.reparsed.party[0].level).toBe(24);
+    expect(yRes.reparsed.party[0].exp).toBe(yEdgedExp);
+    expect(levelFromExp(yRes.reparsed.party[0].exp, yRate)).toBe(24);
+    expect(yRes.checksums.length).toBeGreaterThan(0);
+
+    const yAfter = inspectSaveBufferForEditor(yRes.bytes, "yellow.sav", yCtx);
+    expect(yAfter.bag.pockets[0].items.find((i) => i.slug === "rare-candy")?.count).toBe(50);
+    expect(yAfter.bag.pockets[0].items.find((i) => i.slug === "max-repel")?.count).toBe(50);
+
+    // Gen 1 cap = 100 boundary
+    const yCap100Exp = edgeExpForLevel(100, yRate);
+    const y100 = applySaveEdits(yAfter, { pokemonEdits: { "party:0": { level: 100, exp: yCap100Exp } } }, yCtx);
+    expect(y100.reparsed.party[0].level).toBe(100);
+    expect(y100.reparsed.party[0].exp).toBe(expForLevel(100, yRate));
+    expect(Array.from(y100.bytes.subarray(0x8000))).toEqual(Array.from(new Uint8Array(yRaw).subarray(0x8000)));
+
+    // Gen 2 Crystal
+    const cRaw = buildGen2CrystalSaveWithEgg();
+    const cCtx = buildSaveWriteContext(crystalBundle);
+    const cSnap = inspectSaveBufferForEditor(cRaw, "crystal.sav", cCtx);
+    const cSpecies = cSnap.pokemon[0].speciesNationalId;
+    const cRate = cCtx.growthRateByNationalId?.[cSpecies] ?? "medium";
+    const cItems = getSlugToItemIdMap(2);
+    const cEdgedExp = edgeExpForLevel(31, cRate);
+
+    const cRes = applySaveEdits(
+      cSnap,
+      {
+        pokemonEdits: { "party:0": { level: 31, exp: cEdgedExp } },
+        bagEdits: [
+          { pocketId: "items", itemId: cItems["rare-candy"], count: 50 },
+          { pocketId: "items", itemId: cItems["max-repel"], count: 50 },
+        ],
+      },
+      cCtx,
+    );
+    expect(cRes.bytes.length).toBe(cRaw.byteLength);
+    expect(cRes.reparsed.party[0].level).toBe(31);
+    expect(cRes.reparsed.party[0].exp).toBe(cEdgedExp);
+    expect(levelFromExp(cRes.reparsed.party[0].exp, cRate)).toBe(31);
+
+    const cAfter = inspectSaveBufferForEditor(cRes.bytes, "crystal.sav", cCtx);
+    expect(cAfter.bag.pockets.find((p) => p.id === "items")?.items.find((i) => i.slug === "rare-candy")?.count).toBe(50);
+    expect(cAfter.bag.pockets.find((p) => p.id === "items")?.items.find((i) => i.slug === "max-repel")?.count).toBe(50);
+  });
+
+  it("Gen 3 Emerald: Edge Cap writes exact EXP (cap < 100 and cap = 100) and +50 Rare Candies / Max Repels / Heart Scales round-trip", () => {
+    const raw = buildGen3EmeraldDualSlotSave();
+    const emeraldBundle = loadTestBundle("emerald");
+    const ctx = buildSaveWriteContext(emeraldBundle);
+    const snap = inspectSaveBufferForEditor(raw, "emerald.sav", ctx);
+    const mon = snap.pokemon[0];
+    const rate = ctx.growthRateByNationalId?.[mon.speciesNationalId] ?? "medium";
+    const items = getSlugToItemIdMap(3);
+    const edgedExp = edgeExpForLevel(38, rate);
+
+    const res = applySaveEdits(
+      snap,
+      {
+        pokemonEdits: { [mon.slotKey]: { level: 38, exp: edgedExp } },
+        bagEdits: [
+          { pocketId: "items", itemId: items["rare-candy"], count: 50 },
+          { pocketId: "items", itemId: items["max-repel"], count: 50 },
+          { pocketId: "items", itemId: items["heart-scale"], count: 50 },
+        ],
+      },
+      ctx,
+    );
+    expect(res.bytes.length).toBe(raw.byteLength);
+    expect(res.reparsed.party[0].level).toBe(38);
+    expect(res.reparsed.party[0].exp).toBe(edgedExp);
+    expect(levelFromExp(res.reparsed.party[0].exp, rate)).toBe(38);
+    expect(res.checksums.length).toBeGreaterThan(0);
+
+    const after = inspectSaveBufferForEditor(res.bytes, "emerald.sav", ctx);
+    const bagItems = after.bag.pockets.find((p) => p.id === "items")?.items ?? [];
+    expect(bagItems.find((i) => i.slug === "rare-candy")?.count).toBe(50);
+    expect(bagItems.find((i) => i.slug === "max-repel")?.count).toBe(50);
+    expect(bagItems.find((i) => i.slug === "heart-scale")?.count).toBe(50);
+
+    // cap = 100 boundary
+    const cap100 = applySaveEdits(
+      after,
+      { pokemonEdits: { [mon.slotKey]: { level: 100, exp: edgeExpForLevel(100, rate) } } },
+      ctx,
+    );
+    expect(cap100.reparsed.party[0].level).toBe(100);
+    expect(cap100.reparsed.party[0].exp).toBe(expForLevel(100, rate));
+  });
+
+  it("Gen 4 Platinum (.dsv) & Gen 5 Black (.sav): Edge Cap writes exact EXP, +50 quick-injects round-trip, checksums & DeSmuME footer stay intact", () => {
+    // Gen 4 Platinum with 122-byte DeSmuME footer
+    const pRaw = buildGen4PlatinumDsv();
+    const pCtx = buildSaveWriteContext(platinumBundle);
+    const pSnap = inspectSaveBufferForEditor(pRaw, "platinum.dsv", pCtx);
+    const pMon = pSnap.pokemon[0];
+    const pRate = pCtx.growthRateByNationalId?.[pMon.speciesNationalId] ?? "medium";
+    const pItems = getSlugToItemIdMap(4);
+    const pEdged = edgeExpForLevel(37, pRate);
+
+    const pRes = applySaveEdits(
+      pSnap,
+      {
+        pokemonEdits: { [pMon.slotKey]: { level: 37, exp: pEdged } },
+        bagEdits: [
+          { pocketId: "medicine", itemId: pItems["rare-candy"], count: 50 },
+          { pocketId: "items", itemId: pItems["max-repel"], count: 50 },
+          { pocketId: "items", itemId: pItems["heart-scale"], count: 50 },
+        ],
+      },
+      pCtx,
+    );
+    expect(pRes.bytes.length).toBe(0x80000 + 122);
+    expect(Array.from(pRes.bytes.subarray(0x80000))).toEqual(Array.from(new Uint8Array(pRaw).subarray(0x80000)));
+    expect(pRes.reparsed.party[0].level).toBe(37);
+    expect(pRes.reparsed.party[0].exp).toBe(pEdged);
+    expect(levelFromExp(pRes.reparsed.party[0].exp, pRate)).toBe(37);
+
+    const pAfter = inspectSaveBufferForEditor(pRes.bytes, "platinum.dsv", pCtx);
+    expect(pAfter.bag.pockets.find((p) => p.id === "medicine")?.items.find((i) => i.slug === "rare-candy")?.count).toBe(50);
+    expect(pAfter.bag.pockets.find((p) => p.id === "items")?.items.find((i) => i.slug === "max-repel")?.count).toBe(50);
+    expect(pAfter.bag.pockets.find((p) => p.id === "items")?.items.find((i) => i.slug === "heart-scale")?.count).toBe(50);
+
+    // Gen 4 cap = 100 boundary
+    const p100 = applySaveEdits(
+      pAfter,
+      { pokemonEdits: { [pMon.slotKey]: { level: 100, exp: edgeExpForLevel(100, pRate) } } },
+      pCtx,
+    );
+    expect(p100.reparsed.party[0].level).toBe(100);
+    expect(p100.reparsed.party[0].exp).toBe(expForLevel(100, pRate));
+    expect(Array.from(p100.bytes.subarray(0x80000))).toEqual(Array.from(new Uint8Array(pRaw).subarray(0x80000)));
+
+    // Gen 5 Black with mirror table
+    const bRaw = buildGen5BlackSaveWithMirrorTable();
+    const bSnap = inspectSaveBufferForEditor(bRaw, "black.sav");
+    const bMon = bSnap.pokemon[0];
+    const bItems = getSlugToItemIdMap(5);
+    const bEdged = edgeExpForLevel(43, "medium");
+
+    const bRes = applySaveEdits(bSnap, {
+      pokemonEdits: { [bMon.slotKey]: { level: 43, exp: bEdged } },
+      bagEdits: [
+        { pocketId: "medicine", itemId: bItems["rare-candy"], count: 50 },
+        { pocketId: "items", itemId: bItems["max-repel"], count: 50 },
+      ],
+    });
+    expect(bRes.bytes.length).toBe(bRaw.byteLength);
+    expect(bRes.reparsed.party[0].level).toBe(43);
+    expect(bRes.reparsed.party[0].exp).toBe(bEdged);
+    expect(levelFromExp(bRes.reparsed.party[0].exp, "medium")).toBe(43);
+
+    const bAfter = inspectSaveBufferForEditor(bRes.bytes, "black.sav");
+    expect(bAfter.bag.pockets.find((p) => p.id === "medicine")?.items.find((i) => i.slug === "rare-candy")?.count).toBe(50);
+    expect(bAfter.bag.pockets.find((p) => p.id === "items")?.items.find((i) => i.slug === "max-repel")?.count).toBe(50);
+  });
+
+  it("Gen 6 ORAS & Gen 7 Ultra Sun: Edge Cap writes exact EXP (cap < 100 and cap = 100) and +50 quick-injects round-trip with valid CRCs", () => {
+    // Gen 6 Alpha Sapphire
+    const asBytes = new Uint8Array(GEN6_ORAS_SIZE);
+    const asView = new DataView(asBytes.buffer);
+    const asBo = GEN6_ORAS_SIZE - 0x200;
+    const setAsCrc = (id: number, off: number, len: number) => {
+      asView.setUint32(asBo + 0x14 + id * 8 + 0, len, true);
+      asView.setUint16(asBo + 0x14 + id * 8 + 4, id, true);
+      asView.setUint16(asBo + 0x14 + id * 8 + 6, crc16Ccitt(asBytes, off, len), true);
+    };
+    asView.setUint16(0x14000, 11111, true);
+    asView.setUint16(0x14002, 22222, true);
+    asBytes[0x14004] = 26;
+    encodeGen67String(asView, 0x14048, "May", 12);
+    // Party count = 1 + encrypted pk6 at 0x14200
+    asBytes[0x14200 + 6 * 260] = 1;
+    const pk6 = buildPk67Mon({
+      gen: 6,
+      isParty: true,
+      ec: 0x12345678,
+      pid: 0x87654321,
+      otid: 11111 | (22222 << 16),
+      species: 258,
+      level: 16,
+      exp: expForLevel(16, "medium"),
+      abilityId: 67,
+      natureIndex: 3,
+      heldItemId: 0,
+      moves: [33],
+      nickname: "Mudkip",
+    });
+    asBytes.set(pk6, 0x14200);
+    setAsCrc(0, 0x0000, 0x2c8);
+    setAsCrc(1, 0x0400, 0xb90);
+    setAsCrc(11, 0x04200, 0x130);
+    setAsCrc(17, 0x14000, 0x170);
+    setAsCrc(18, 0x14200, 0x61c);
+
+    const asSnap = inspectSaveBufferForEditor(asBytes, "main");
+    const asEdged = edgeExpForLevel(32, "medium");
+    const asRes = applySaveEdits(asSnap, {
+      pokemonEdits: { "party:0": { level: 32, exp: asEdged } },
+      bagEdits: [
+        { pocketId: "medicine", itemId: 50, count: 50 }, // Rare Candy
+        { pocketId: "items", itemId: 77, count: 50 }, // Max Repel
+      ],
+    });
+    expect(asRes.unsignedGen7Copy).toBe(false);
+    expect(asRes.bytes.length).toBe(GEN6_ORAS_SIZE);
+    expect(asRes.reparsed.party[0].level).toBe(32);
+    expect(asRes.reparsed.party[0].exp).toBe(asEdged);
+    expect(levelFromExp(asRes.reparsed.party[0].exp, "medium")).toBe(32);
+    const asOutView = new DataView(asRes.bytes.buffer, asRes.bytes.byteOffset, asRes.bytes.byteLength);
+    expect(asOutView.getUint16(asBo + 0x14 + 1 * 8 + 6, true)).toBe(crc16Ccitt(asRes.bytes, 0x0400, 0xb90));
+    expect(asOutView.getUint16(asBo + 0x14 + 18 * 8 + 6, true)).toBe(crc16Ccitt(asRes.bytes, 0x14200, 0x61c));
+    const asAfter = inspectSaveBufferForEditor(asRes.bytes, "main");
+    expect(asAfter.bag.pockets.find((p) => p.id === "medicine")?.items.find((i) => i.slug === "rare-candy")?.count).toBe(50);
+    expect(asAfter.bag.pockets.find((p) => p.id === "items")?.items.find((i) => i.slug === "max-repel")?.count).toBe(50);
+
+    // Gen 7 Ultra Sun (unsigned copy flag preserved, block CRCs valid)
+    const usBytes = new Uint8Array(GEN7_USUM_SIZE);
+    const usView = new DataView(usBytes.buffer);
+    const usBo = GEN7_USUM_SIZE - 0x200;
+    const setUsCrc = (id: number, off: number, len: number) => {
+      usView.setUint32(usBo + 0x14 + id * 8 + 0, len, true);
+      usView.setUint16(usBo + 0x14 + id * 8 + 4, id, true);
+      usView.setUint16(usBo + 0x14 + id * 8 + 6, crc16Invert(usBytes, off, len), true);
+    };
+    usView.setUint16(0x01400, 33333, true);
+    usView.setUint16(0x01402, 44444, true);
+    usBytes[0x01404] = 32;
+    encodeGen67String(usView, 0x01438, "Elio", 12);
+    usBytes[0x01600 + 6 * 260] = 1;
+    const pk7 = buildPk67Mon({
+      gen: 7,
+      isParty: true,
+      ec: 0x22334455,
+      pid: 0x55443322,
+      otid: 33333 | (44444 << 16),
+      species: 728,
+      level: 20,
+      exp: expForLevel(20, "medium"),
+      abilityId: 67,
+      natureIndex: 15,
+      heldItemId: 0,
+      moves: [1],
+      nickname: "Popplio",
+    });
+    usBytes.set(pk7, 0x01600);
+    setUsCrc(0, 0x00000, 0x0e28);
+    setUsCrc(3, 0x01400, 0xc0);
+    setUsCrc(4, 0x01600, 0x61c);
+    setUsCrc(9, 0x04400, 0x1fc);
+
+    const usSnap = inspectSaveBufferForEditor(usBytes, "main");
+    const usEdged = edgeExpForLevel(49, "medium");
+    const usRes = applySaveEdits(
+      usSnap,
+      {
+        pokemonEdits: { "party:0": { level: 49, exp: usEdged } },
+        bagEdits: [
+          { pocketId: "medicine", itemId: 50, count: 50 },
+          { pocketId: "items", itemId: 77, count: 50 },
+        ],
+      },
+      { allowUnsignedGen7Copy: true },
+    );
+    expect(usRes.unsignedGen7Copy).toBe(true);
+    expect(usRes.bytes.length).toBe(GEN7_USUM_SIZE);
+    expect(usRes.reparsed.party[0].level).toBe(49);
+    expect(usRes.reparsed.party[0].exp).toBe(usEdged);
+    expect(levelFromExp(usRes.reparsed.party[0].exp, "medium")).toBe(49);
+    const usAfter = inspectSaveBufferForEditor(usRes.bytes, "main");
+    expect(usAfter.bag.pockets.find((p) => p.id === "medicine")?.items.find((i) => i.slug === "rare-candy")?.count).toBe(50);
+    expect(usAfter.bag.pockets.find((p) => p.id === "items")?.items.find((i) => i.slug === "max-repel")?.count).toBe(50);
+
+    // Gen 7 cap = 100 boundary
+    const us100 = applySaveEdits(
+      usAfter,
+      { pokemonEdits: { "party:0": { level: 100, exp: edgeExpForLevel(100, "medium") } } },
+      { allowUnsignedGen7Copy: true },
+    );
+    expect(us100.reparsed.party[0].level).toBe(100);
+    expect(us100.reparsed.party[0].exp).toBe(expForLevel(100, "medium"));
   });
 });
 

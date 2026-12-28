@@ -107,9 +107,16 @@ describe("whatsNew storage helpers", () => {
     expect(() => markWhatsNewSeen("0.9.1", brokenStorage)).not.toThrow();
   });
 
-  it("exports a valid latest release entry", () => {
+  it("exports a valid latest release entry announcing the opt-in Lab UI Style Beta", () => {
     expect(LATEST_WHATS_NEW.version.length).toBeGreaterThan(0);
     expect(LATEST_WHATS_NEW.highlights.length).toBeGreaterThan(0);
+    const labHighlight = LATEST_WHATS_NEW.highlights.find(
+      (h) => h.id === "lab-ui-style-beta",
+    );
+    expect(labHighlight).toBeDefined();
+    expect(labHighlight?.badge).toBe("beta");
+    expect(labHighlight?.action?.id).toBe("open-settings");
+    expect(labHighlight?.summary).toContain("Original");
   });
 });
 

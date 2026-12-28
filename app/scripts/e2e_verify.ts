@@ -355,6 +355,17 @@ async function main() {
   const consoleErrors: string[] = [];
   const pageExceptions: string[] = [];
   const localHttpErrors: string[] = [];
+  const requestedFonts: string[] = [];
+  const uiStyleArg = process.argv.find((arg) => arg.startsWith("--ui-style="));
+  const forcedUiStyle: "original" | "lab" | null = uiStyleArg
+    ? (() => {
+        const val = uiStyleArg.slice("--ui-style=".length);
+        if (val !== "original" && val !== "lab") {
+          throw new Error(`Unsupported --ui-style value "${val}" (expected "original" or "lab")`);
+        }
+        return val;
+      })()
+    : null;
 
   try {
     const { targetInfos } = await cdp.send("Target.getTargets");
@@ -371,6 +382,33 @@ async function main() {
     await cdp.send("Page.enable", {}, sessionId);
     await cdp.send("Runtime.enable", {}, sessionId);
     await cdp.send("Network.enable", {}, sessionId);
+
+    if (forcedUiStyle) {
+      await cdp.send(
+        "Page.addScriptToEvaluateOnNewDocument",
+        {
+          source: `(() => {
+            try {
+              const key = "lockelab:settings:v1";
+              const raw = localStorage.getItem(key);
+              const parsed = raw ? JSON.parse(raw) : { version: 1 };
+              if (!parsed.uiStyle) {
+                parsed.uiStyle = ${JSON.stringify(forcedUiStyle)};
+                localStorage.setItem(key, JSON.stringify(parsed));
+              }
+            } catch {}
+          })();`,
+        },
+        sessionId,
+      );
+    }
+
+    cdp.on("Network.requestWillBeSent", (params) => {
+      const url: string = params.request?.url ?? "";
+      if (url.startsWith(baseUrl) && /\.woff2(\?|$)/i.test(url)) {
+        requestedFonts.push(new URL(url).pathname);
+      }
+    });
 
     cdp.on("Runtime.consoleAPICalled", (params) => {
       if (params.type === "error" || params.type === "assert") {
@@ -855,6 +893,83 @@ async function main() {
         "Theme switched to emerald",
       );
       assert(beforeTheme !== "emerald", "Theme should change from initial theme");
+
+      // Opposite-style live toggle smoke check (Original <-> Lab)
+      const startingStyle = await evalPage<string>(`document.documentElement.dataset.uiStyle || ""`);
+      assert(
+        startingStyle === "original" || startingStyle === "lab",
+        `Expected explicit data-ui-style on <html>, saw "${startingStyle}"`,
+      );
+      if (forcedUiStyle) {
+        assert(
+          startingStyle === forcedUiStyle,
+          `Expected forced --ui-style=${forcedUiStyle}, saw "${startingStyle}"`,
+        );
+      }
+      if (startingStyle === "original") {
+        assert(
+          requestedFonts.length === 0,
+          `Original UI Style must fetch zero custom WOFF2 fonts, saw: ${requestedFonts.join(", ")}`,
+        );
+      } else {
+        await waitFor(
+          `document.fonts.check('14px "Plus Jakarta Sans Variable"')`,
+          "Plus Jakarta Sans Variable loaded in Lab UI Style",
+        );
+        assert(
+          requestedFonts.some((p) => p.includes("plus-jakarta-sans-latin-wght-normal")),
+          `Expected Plus Jakarta Sans Variable WOFF2 request in Lab, saw: ${requestedFonts.join(", ")}`,
+        );
+      }
+
+      const oppositeStyle = startingStyle === "lab" ? "original" : "lab";
+      const oppositeLabel = oppositeStyle === "lab" ? "Lab" : "Original";
+      const restoreLabel = startingStyle === "lab" ? "Lab" : "Original";
+      const expectedEmeraldMeta: Record<string, string> = {
+        original: "#0f3d2e",
+        lab: "#f3f8f4",
+      };
+
+      const beforeMeta = await evalPage<string>(
+        `document.querySelector('meta[name="theme-color"]')?.getAttribute("content") || ""`,
+      );
+      assert(
+        beforeMeta.toLowerCase() === expectedEmeraldMeta[startingStyle],
+        `Expected emerald theme-color ${expectedEmeraldMeta[startingStyle]} in ${startingStyle}, saw ${beforeMeta}`,
+      );
+
+      await clickButtonByText(oppositeLabel, "[role='group'][aria-label='UI Style']");
+      await waitFor(
+        `document.documentElement.dataset.uiStyle === ${JSON.stringify(oppositeStyle)} && (document.querySelector('meta[name="theme-color"]')?.getAttribute("content") || "").toLowerCase() === ${JSON.stringify(expectedEmeraldMeta[oppositeStyle])}`,
+        `Switched live in place to ${oppositeStyle} with updated theme-color`,
+      );
+      if (oppositeStyle === "lab") {
+        await waitFor(
+          `document.fonts.check('14px "Plus Jakarta Sans Variable"') && getComputedStyle(document.body).fontFamily.includes("Plus Jakarta Sans Variable")`,
+          "Plus Jakarta Sans Variable loaded and active on body after toggling into Lab",
+        );
+        const kbdUsesJakarta = await evalPage<boolean>(`(() => {
+          const kbd = document.querySelector("kbd");
+          return !kbd || getComputedStyle(kbd).fontFamily.includes("Plus Jakarta Sans Variable");
+        })()`);
+        assert(kbdUsesJakarta, "Expected <kbd> badges to use Plus Jakarta Sans Variable in Lab");
+        assert(
+          requestedFonts.some((p) => p.includes("plus-jakarta-sans-latin-wght-normal")),
+          `Expected Plus Jakarta Sans Variable WOFF2 request after toggling into Lab, saw: ${requestedFonts.join(", ")}`,
+        );
+        assert(
+          requestedFonts.every((p) => p.includes("plus-jakarta-sans-latin-wght-normal")),
+          `Only the Latin-only Plus Jakarta Sans WOFF2 may be fetched, saw: ${requestedFonts.join(", ")}`,
+        );
+      }
+
+      // Toggle back to starting UI Style and verify clean restoration
+      await clickButtonByText(restoreLabel, "[role='group'][aria-label='UI Style']");
+      await waitFor(
+        `document.documentElement.dataset.uiStyle === ${JSON.stringify(startingStyle)} && (document.querySelector('meta[name="theme-color"]')?.getAttribute("content") || "").toLowerCase() === ${JSON.stringify(expectedEmeraldMeta[startingStyle])}`,
+        `Restored ${startingStyle} UI Style and theme-color cleanly`,
+      );
+
       await clickButtonByText("Done", "[role='dialog']");
       await waitFor(
         `!(document.body?.innerText || "").includes("Appearance & Settings")`,
@@ -936,9 +1051,10 @@ async function main() {
         await waitFor(`Array.from(document.querySelectorAll('[role="dialog"] button')).some(b=>!b.disabled && /Apply Sync|Accept Save/.test(b.textContent))`, "Review ready");
         await evalPage(`Array.from(document.querySelectorAll('[role="dialog"] button')).find(b=>!b.disabled && /Apply Sync|Accept Save/.test(b.textContent)).click()`);
         await waitFor(`!document.getElementById("save-import-modal-title")`, "Import accepted");
+        const trainerSubTabLabel = forcedUiStyle === "lab" ? "Trainer" : "Trainer & Badges";
         await clickButtonByText("Editor", "[role='group'][aria-label='Workspace mode']");
-        await waitFor(bodyHas("Trainer & Badges"), "Editor loaded");
-        await clickButtonByText("Trainer & Badges");
+        await waitFor(bodyHas(trainerSubTabLabel), "Editor loaded");
+        await clickButtonByText(trainerSubTabLabel);
         await waitFor(`Array.from(document.querySelectorAll("label")).some(l=>l.textContent.includes("Money") && l.querySelector("input")?.value === "${money*100}")`, "Money refreshed");
         await clickButtonByText("Tracker", "[role='group'][aria-label='Workspace mode']");
       }
@@ -962,7 +1078,7 @@ async function main() {
       })()`);
       await clickButtonByText("Choose Save File");
       await waitFor(bodyHas("Gen 7 edits are copy-only"), "Gen 7 warning");
-      await clickButtonByText("Trainer & Badges");
+      await clickButtonByText(forcedUiStyle === "lab" ? "Trainer" : "Trainer & Badges");
       await waitFor("Array.from(document.querySelectorAll('label')).some(l=>l.textContent.includes('Money'))", "Trainer editor");
       await evalPage("Array.from(document.querySelectorAll('label')).find(l=>l.textContent.includes('Money')).querySelector('button').click()");
       await waitFor("Array.from(document.querySelectorAll('button')).some(b=>b.textContent.trim()==='Revert' && !b.disabled)", "Edited money");

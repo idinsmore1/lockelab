@@ -41,8 +41,16 @@ const fmtConds = (c: EvolutionConditionBadge[]) => c.map((x) => (x.sublabel ? `$
 function EvoPreviewCard({ meta, pokemon, highlight = false }: { meta: GameBundle["meta"]; pokemon: PokemonEntry; highlight?: boolean }): ReactElement {
   return (
     <div className="flex min-w-0 flex-1 flex-col items-center text-center">
-      <div className={`flex h-16 w-16 items-center justify-center rounded-xl border bg-white ${highlight ? "border-indigo-200 shadow-2xs" : "border-slate-200"}`}><PokemonSprite meta={meta} pokemon={pokemon} size={56} /></div>
-      <p className={`mt-2 truncate text-xs font-bold ${highlight ? "text-indigo-700" : "text-slate-800"}`}>{pokemon.display_name}</p>
+      <div
+        className={`flex h-16 w-16 items-center justify-center rounded-xl lab:rounded-[var(--ce-radius-sheet)] ${
+          highlight
+            ? "ce-sheet border-indigo-200 lab:border-[var(--ce-accent-border)] lab:bg-[var(--ce-accent-soft)]"
+            : "ce-well"
+        }`}
+      >
+        <PokemonSprite meta={meta} pokemon={pokemon} size={56} />
+      </div>
+      <p className={`mt-2 truncate text-xs font-bold ${highlight ? "text-indigo-700 lab:text-[var(--ce-accent-text)]" : "text-slate-800 lab:text-[var(--ce-text)]"}`}>{pokemon.display_name}</p>
       <div className="mt-1 flex flex-wrap justify-center gap-1">{pokemon.types.map((t) => <TypeBadge key={t} type={t} size="xs" />)}</div>
     </div>
   );
@@ -61,33 +69,33 @@ export function EvolutionModal({ bundle, sourcePokemon, sourceName, options, onS
   return (
     <ModalShell
       isOpen onClose={onClose} escapeOptions={{ exclusive: true }} maxWidthClass="max-w-md"
-      backdropClassName="fixed inset-0 z-[60] flex items-end justify-center bg-slate-900/50 p-0 backdrop-blur-[1px] sm:items-center sm:p-4"
-      panelClassName="ce-sheet-enter flex max-h-[90dvh] w-full max-w-md flex-col overflow-hidden rounded-t-2xl border border-slate-200 bg-white shadow-2xl sm:rounded-2xl"
+      backdropClassName="ce-scrim fixed inset-0 z-[60] flex items-end justify-center p-0 backdrop-blur-[1px] sm:items-center sm:p-4"
+      panelClassName="max-h-[90dvh]"
       titleId="evolution-picker-title" closeLabel="Close evolution dialog"
       headerContent={
         <div className="min-w-0">
-          <h2 id="evolution-picker-title" className="flex items-center gap-1.5 text-sm font-bold text-slate-900">
-            <Dna className="h-4 w-4 text-indigo-600" />{single ? `Evolve ${sourceName}?` : `Evolve ${sourceName}`}
+          <h2 id="evolution-picker-title" className="flex items-center gap-1.5 text-sm font-bold text-slate-900 lab:text-[var(--ce-text)]">
+            <Dna className="h-4 w-4 text-indigo-600 lab:text-[var(--ce-accent-text)]" />{single ? `Evolve ${sourceName}?` : `Evolve ${sourceName}`}
           </h2>
-          {!single && <p className="mt-0.5 text-xs text-slate-500">Choose which evolution stage to update to:</p>}
+          {!single && <p className="mt-0.5 text-xs text-slate-500 lab:text-[var(--ce-text-muted)]">Choose which evolution stage to update to:</p>}
         </div>
       }
       bodyClassName={single ? "space-y-4 p-5" : "grid max-h-[65dvh] grid-cols-1 gap-2.5 overflow-y-auto p-4 sm:grid-cols-2"}
       footer={single ? (
         <>
-          <button type="button" onClick={onClose} className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 cursor-pointer">Cancel</button>
-          <button type="button" onClick={() => onSelect(single.slug)} className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white shadow-2xs transition hover:bg-indigo-700 cursor-pointer">
+          <button type="button" onClick={onClose} className={`ce-btn-secondary cursor-pointer px-4 py-2 font-semibold ${FOCUS_RING}`}>Cancel</button>
+          <button type="button" onClick={() => onSelect(single.slug)} className={`ce-btn-primary cursor-pointer px-4 py-2 font-bold ${FOCUS_RING}`}>
             <Dna className="h-3.5 w-3.5" />Evolve into {single.pokemon.display_name}
           </button>
         </>
       ) : undefined}
     >
       {single ? (
-        <div className="flex items-center justify-center gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+        <div className="ce-well flex items-center justify-center gap-3 rounded-xl p-4 lab:rounded-[var(--ce-radius-sheet)]">
           <EvoPreviewCard meta={bundle.meta} pokemon={sourcePokemon} />
-          <div className="flex shrink-0 flex-col items-center gap-1 px-1 text-indigo-600">
+          <div className="flex shrink-0 flex-col items-center gap-1 px-1 text-indigo-600 lab:text-[var(--ce-accent-text)]">
             <ArrowRight className="h-5 w-5" />
-            {singleCond && <span className="max-w-[120px] truncate text-center text-sm font-semibold text-slate-600" title={singleCond}>{singleCond}</span>}
+            {singleCond && <span className="max-w-[120px] truncate text-center text-sm font-semibold text-slate-600 lab:text-[var(--ce-text-muted)]" title={singleCond}>{singleCond}</span>}
           </div>
           <EvoPreviewCard meta={bundle.meta} pokemon={single.pokemon} highlight />
         </div>
@@ -95,12 +103,12 @@ export function EvolutionModal({ bundle, sourcePokemon, sourceName, options, onS
         options.map((option) => {
           const cond = fmtConds(option.conditions);
           return (
-            <button key={option.slug} type="button" onClick={() => onSelect(option.slug)} className="group flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 text-left transition hover:border-indigo-400 hover:bg-indigo-50/40 hover:shadow-xs cursor-pointer">
-              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 group-hover:border-indigo-200 group-hover:bg-white"><PokemonSprite meta={bundle.meta} pokemon={option.pokemon} size={52} /></div>
+            <button key={option.slug} type="button" onClick={() => onSelect(option.slug)} className={`ce-sheet group flex cursor-pointer items-center gap-3 p-3 text-left transition hover:border-indigo-400 hover:bg-indigo-50/40 lab:rounded-[var(--ce-radius-control)] lab:hover:border-[var(--ce-accent)] lab:hover:bg-[var(--ce-accent-soft)] ${FOCUS_RING}`}>
+              <div className="ce-well flex h-14 w-14 shrink-0 items-center justify-center rounded-xl lab:rounded-[var(--ce-radius-control)]"><PokemonSprite meta={bundle.meta} pokemon={option.pokemon} size={52} /></div>
               <div className="min-w-0 flex-1 space-y-1">
-                <p className="truncate text-sm font-bold text-slate-900 group-hover:text-indigo-700">{option.pokemon.display_name}</p>
+                <p className="truncate text-sm font-bold text-slate-900 group-hover:text-indigo-700 lab:text-[var(--ce-text)] lab:group-hover:text-[var(--ce-accent-text)]">{option.pokemon.display_name}</p>
                 <div className="flex flex-wrap items-center gap-1">{option.pokemon.types.map((t) => <TypeBadge key={t} type={t} size="xs" />)}</div>
-                {cond && <p className="truncate text-[11px] text-slate-500" title={cond}>{cond}</p>}
+                {cond && <p className="truncate text-[11px] text-slate-500 lab:text-[var(--ce-text-muted)]" title={cond}>{cond}</p>}
               </div>
             </button>
           );
@@ -121,12 +129,17 @@ export interface RosterInspectorCardProps {
   onOpenCalc: (locationId: string) => void; onAfterAction?: () => void; embedded?: boolean;
 }
 
-const STATUS_BADGE: Record<PokemonStatus, string> = { party: "bg-indigo-100 text-indigo-700", dead: "bg-rose-100 text-rose-700", box: "bg-slate-100 text-slate-600", released: "bg-amber-100 text-amber-800" };
-const STATUS_TABS: Array<{ status: PokemonStatus; label: string; activeText: string }> = [
-  { status: "party", label: "Party", activeText: "text-indigo-600" },
-  { status: "box", label: "Box", activeText: "text-indigo-600" },
-  { status: "dead", label: "Graveyard", activeText: "text-rose-600" },
-  { status: "released", label: "Released", activeText: "text-amber-700" },
+const STATUS_BADGE: Record<PokemonStatus, string> = {
+  party: "bg-indigo-100 text-indigo-700 lab:border lab:border-[var(--ce-accent-border)] lab:bg-[var(--ce-accent-soft)] lab:text-[var(--ce-accent-text)]",
+  dead: "bg-rose-100 text-rose-700 lab:border lab:border-rose-300/80 lab:bg-rose-50 lab:text-rose-700 lab:dark:border-rose-500/35 lab:dark:bg-rose-500/15 lab:dark:text-rose-300",
+  box: "bg-slate-100 text-slate-600 lab:border lab:border-emerald-300/80 lab:bg-emerald-50 lab:text-emerald-700 lab:dark:border-emerald-500/35 lab:dark:bg-emerald-500/15 lab:dark:text-emerald-300",
+  released: "bg-amber-100 text-amber-800 lab:border lab:border-amber-300/80 lab:bg-amber-50 lab:text-amber-800 lab:dark:border-amber-500/35 lab:dark:bg-amber-500/15 lab:dark:text-amber-300",
+};
+const STATUS_TABS: Array<{ status: PokemonStatus; label: string; activeText: string; labActiveText: string }> = [
+  { status: "party", label: "Party", activeText: "text-indigo-600", labActiveText: "lab:text-[var(--ce-accent-text)]" },
+  { status: "box", label: "Box", activeText: "text-indigo-600", labActiveText: "lab:text-[var(--ce-accent-text)]" },
+  { status: "dead", label: "Graveyard", activeText: "text-rose-600", labActiveText: "lab:text-rose-600 lab:dark:text-rose-400" },
+  { status: "released", label: "Released", activeText: "text-amber-700", labActiveText: "lab:text-amber-700 lab:dark:text-amber-300" },
 ];
 
 export function RosterInspectorCard({
@@ -167,7 +180,9 @@ export function RosterInspectorCard({
   const abilitySlug = activeRecord.ability ?? null;
   const abilityDisplay = lbl(abilitySlug, bundle.abilities, "—");
   const abilityEffect = abilitySlug ? bundle.abilities[abilitySlug]?.short_effect : undefined;
-  const heldItemDisplay = lbl(activeRecord.heldItem, bundle.items, "None");
+  const heldItemSlug = activeRecord.heldItem ?? null;
+  const heldItemDisplay = lbl(heldItemSlug, bundle.items, "None");
+  const heldItemEffect = heldItemSlug ? bundle.items[heldItemSlug]?.short_effect : undefined;
   const hasIvs = activeRecord.ivs !== undefined;
   const hasEvs = activeRecord.evs !== undefined;
   const hasTrackedIvEv = hasIvs || hasEvs;
@@ -210,37 +225,44 @@ export function RosterInspectorCard({
     <div className="space-y-3.5">
       {/* Identity Hero */}
       <div className="flex items-center gap-3">
-        <div className="flex h-15 w-15 sm:h-16 sm:w-16 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 shadow-2xs">
+        <div className="ce-well flex h-15 w-15 shrink-0 items-center justify-center rounded-xl lab:rounded-[var(--ce-radius-sheet)] sm:h-16 sm:w-16">
           <PokemonSprite meta={bundle.meta} pokemon={activePokemon} size={56} />
         </div>
         <div className="min-w-0 flex-1 space-y-1.5">
           <div className="flex items-center justify-between gap-2">
             <div className="flex min-w-0 items-baseline gap-1.5">
-              <h3 className="truncate text-base leading-tight font-bold text-slate-900">{displayName}</h3>
-              {showSpeciesSubtitle && <span className="truncate text-xs text-slate-500">{activePokemon.display_name}</span>}
+              <button
+                type="button"
+                onClick={() => runAct(() => onOpenTab("pokemon", activeMon.pokemonSlug, activePokemon.display_name))}
+                title={`Open ${activePokemon.display_name} Pokédex entry`}
+                className={`min-w-0 cursor-pointer truncate text-left ${FOCUS_RING} rounded-sm`}
+              >
+                <h3 className="truncate text-base leading-tight font-bold text-slate-900 hover:text-indigo-600 lab:text-[var(--ce-text)] lab:hover:text-[var(--ce-accent-text)]">{displayName}</h3>
+              </button>
+              {showSpeciesSubtitle && <span className="truncate text-xs text-slate-500 lab:text-[var(--ce-text-muted)]">{activePokemon.display_name}</span>}
             </div>
             <div className="flex shrink-0 items-center gap-1">
-              <span className="rounded-md bg-indigo-50 px-1.5 py-0.5 text-[11px] font-bold text-indigo-700 tabular-nums">Lv. {activeRecord.level ?? "?"}</span>
-              <span className={`rounded-md px-1.5 py-0.5 text-[10px] font-bold uppercase ${STATUS_BADGE[activeRecord.status]}`}>{statusLabel}</span>
+              <span className="rounded-md bg-indigo-50 px-1.5 py-0.5 text-[11px] font-bold text-indigo-700 tabular-nums lab:border lab:border-[var(--ce-accent-border)] lab:bg-[var(--ce-accent-soft)] lab:text-[var(--ce-accent-text)]">Lv. {activeRecord.level ?? "?"}</span>
+              <span className={`rounded-md px-1.5 py-0.5 text-[10px] font-bold uppercase tabular-nums ${STATUS_BADGE[activeRecord.status]}`}>{statusLabel}</span>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
             <div className="flex min-w-0 flex-wrap items-center gap-1.5">
               <div className="flex items-center gap-1">{activePokemon.types.map((t) => <TypeBadge key={t} type={t} size="xs" />)}</div>
-              <span className="text-slate-300" aria-hidden="true">·</span>
+              <span className="text-slate-300 lab:text-[var(--ce-border)]" aria-hidden="true">·</span>
               {bundle.locations[activeMon.locationId] ? (
                 <button
                   type="button"
                   onClick={() => runAct(() => onOpenTab("location", activeMon.locationId, activeMon.locationName))}
-                  className={`inline-flex min-w-0 max-w-full cursor-pointer items-center gap-1 text-xs font-medium text-indigo-600 transition hover:text-indigo-800 ${FOCUS_RING}`}
+                  className={`inline-flex min-w-0 max-w-full cursor-pointer items-center gap-1 text-xs font-medium text-indigo-600 transition hover:text-indigo-800 lab:text-[var(--ce-accent-text)] lab:hover:underline ${FOCUS_RING}`}
                 >
-                  <MapPin className="h-3 w-3 shrink-0 text-slate-400" aria-hidden="true" />
+                  <MapPin className="h-3 w-3 shrink-0 text-slate-400 lab:text-[var(--ce-text-muted)]" aria-hidden="true" />
                   <span className="truncate">{activeMon.locationName}</span>
                 </button>
               ) : (
-                <span className="inline-flex min-w-0 items-center gap-1 text-xs font-medium text-slate-500">
-                  <MapPin className="h-3 w-3 shrink-0 text-slate-400" aria-hidden="true" />
+                <span className="inline-flex min-w-0 items-center gap-1 text-xs font-medium text-slate-500 lab:text-[var(--ce-text-muted)]">
+                  <MapPin className="h-3 w-3 shrink-0 text-slate-400 lab:text-[var(--ce-text-muted)]" aria-hidden="true" />
                   <span className="truncate">{activeMon.locationName}</span>
                 </span>
               )}
@@ -250,7 +272,7 @@ export function RosterInspectorCard({
                 type="button"
                 onClick={() => setIsEvoOpen(true)}
                 title={evolveTitle}
-                className={`inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-md border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-700 transition hover:border-indigo-300 hover:bg-indigo-100 ${FOCUS_RING}`}
+                className={`inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-md border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-700 transition hover:border-indigo-300 hover:bg-indigo-100 lab:border-[var(--ce-accent-border)] lab:bg-[var(--ce-accent-soft)] lab:text-[var(--ce-accent-text)] ${FOCUS_RING}`}
               >
                 <Dna className="h-3 w-3" aria-hidden="true" />
                 <span>Evolve</span>
@@ -260,16 +282,19 @@ export function RosterInspectorCard({
         </div>
       </div>
 
-      {/* Status Switcher */}
-      <div className="space-y-2">
-        <div className="grid grid-cols-4 gap-1 rounded-lg border border-slate-200/80 bg-slate-100 p-1">
-          {STATUS_TABS.map(({ status, label, activeText }) => (
+      {/* Status Switcher (strictly mobile-only in Lab via lab:md:hidden) */}
+      <div className="space-y-2 lab:md:hidden">
+        <div role="group" aria-label="Pokémon status" className="ce-well ce-segmented-track grid grid-cols-4 gap-1 p-1 lab:rounded-[var(--ce-radius-control)]">
+          {STATUS_TABS.map(({ status, label, activeText, labActiveText }) => (
             <button
               key={status}
               type="button"
+              aria-pressed={activeRecord.status === status}
               onClick={() => handleStatusClick(status)}
-              className={`rounded-md py-1.5 text-[11px] font-bold transition-colors cursor-pointer ${FOCUS_RING} ${
-                activeRecord.status === status ? `bg-white ${activeText} shadow-2xs` : "text-slate-600 hover:text-slate-900"
+              className={`rounded-md py-1.5 text-[11px] font-bold transition-colors cursor-pointer lab:min-h-[40px] ${FOCUS_RING} ${
+                activeRecord.status === status
+                  ? `ce-segmented-active ${activeText} ${labActiveText}`
+                  : "border border-transparent text-slate-600 hover:text-slate-900 lab:text-[var(--ce-text-muted)] lab:hover:text-[var(--ce-text)]"
               }`}
             >
               {label}
@@ -278,21 +303,21 @@ export function RosterInspectorCard({
         </div>
 
         {isPickingSwap && (
-          <div className="space-y-2 rounded-xl border border-indigo-200 bg-indigo-50/60 p-3">
+          <div className="ce-well space-y-2 rounded-xl border-indigo-200 p-3 lab:border-[var(--ce-accent-border)] lab:bg-[var(--ce-accent-soft)]">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-bold text-indigo-900">Party is full (6/6) — pick who to swap to Box:</span>
-              <button type="button" onClick={() => setIsPickingSwap(false)} aria-label="Cancel swap" className="text-indigo-500 hover:text-indigo-700 cursor-pointer"><X className="h-3.5 w-3.5" /></button>
+              <span className="text-xs font-bold text-indigo-900 lab:text-[var(--ce-text)]">Party is full (6/6) — pick who to swap to Box:</span>
+              <button type="button" onClick={() => setIsPickingSwap(false)} aria-label="Cancel swap" className="text-indigo-500 hover:text-indigo-700 lab:text-[var(--ce-text-muted)] lab:hover:text-[var(--ce-text)] cursor-pointer"><X className="h-3.5 w-3.5" /></button>
             </div>
             <div className="max-h-48 space-y-1.5 overflow-y-auto pr-1">
               {partyMons.map((p) => {
                 const pMon = bundle.pokemon[p.pokemonSlug];
                 return (
-                  <button key={p.locationId} type="button" onClick={() => { onSwapPartyMember(activeMon.locationId, p.locationId); setIsPickingSwap(false); }} className="flex w-full items-center justify-between rounded-lg border border-indigo-100 bg-white p-2 text-left shadow-2xs transition-colors hover:border-indigo-300 hover:bg-indigo-50/80 cursor-pointer">
+                  <button key={p.locationId} type="button" onClick={() => { onSwapPartyMember(activeMon.locationId, p.locationId); setIsPickingSwap(false); }} className="ce-sheet flex w-full cursor-pointer items-center justify-between rounded-lg p-2 text-left transition-colors hover:border-indigo-300 hover:bg-indigo-50/80 lab:rounded-[var(--ce-radius-control)] lab:hover:border-[var(--ce-accent)]">
                     <div className="flex items-center gap-2 overflow-hidden">
                       {pMon && <PokemonBoxIcon pokemon={pMon} />}
-                      <div className="overflow-hidden"><p className="truncate text-xs font-bold text-slate-900">{p.record.nickname || pMon?.display_name || "Pokémon"}</p><p className="text-[10px] text-slate-500">Lv. {p.record.level ?? "?"}</p></div>
+                      <div className="overflow-hidden"><p className="truncate text-xs font-bold text-slate-900 lab:text-[var(--ce-text)]">{p.record.nickname || pMon?.display_name || "Pokémon"}</p><p className="text-[10px] text-slate-500 lab:text-[var(--ce-text-muted)] tabular-nums">Lv. {p.record.level ?? "?"}</p></div>
                     </div>
-                    <span className="rounded-md bg-indigo-50 px-2 py-1 text-[11px] font-bold text-indigo-600">Swap</span>
+                    <span className="rounded-md bg-indigo-50 px-2 py-1 text-[11px] font-bold text-indigo-600 lab:border lab:border-[var(--ce-accent-border)] lab:bg-[var(--ce-accent-soft)] lab:text-[var(--ce-accent-text)]">Swap</span>
                   </button>
                 );
               })}
@@ -303,31 +328,31 @@ export function RosterInspectorCard({
 
       {/* Build Metadata Tiles */}
       <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-3 sm:gap-2 text-xs">
-        <div className="flex items-center justify-between gap-2 rounded-lg border border-slate-200/90 bg-slate-50/60 px-2.5 py-2 sm:block min-w-0">
-          <div className="flex items-center gap-1.5 text-[11px] font-medium text-slate-500">
+        <div className="ce-well flex min-w-0 items-center justify-between gap-2 px-2.5 py-2 sm:block lab:rounded-[var(--ce-radius-control)]">
+          <div className="flex items-center gap-1.5 text-[11px] font-medium text-slate-500 lab:text-[var(--ce-text-muted)]">
             <span>Nature</span>
             {activeRecord.lockedFields?.nature && (
               <FieldLockButton field="nature" locked compact onToggle={handleUnlockField ? () => handleUnlockField("nature") : undefined} />
             )}
           </div>
-          <div className="truncate font-semibold text-slate-900 sm:mt-0.5">
+          <div className="truncate font-semibold text-slate-900 lab:text-[var(--ce-text)] sm:mt-0.5">
             {natureName ? (
               <>
                 <span>{natureName}</span>
                 {naturePlusLabel && natureMinusLabel && (
                   <span className="ml-1 text-[11px] font-medium">
-                    (<span className="text-emerald-700">+{naturePlusLabel}</span>
-                    <span className="text-slate-400"> / </span>
-                    <span className="text-sky-700">-{natureMinusLabel}</span>)
+                    (<span className="text-emerald-700 lab:text-emerald-600 lab:dark:text-emerald-400">+{naturePlusLabel}</span>
+                    <span className="text-slate-400 lab:text-[var(--ce-text-muted)]"> / </span>
+                    <span className="text-sky-700 lab:text-rose-600 lab:dark:text-rose-400">−{natureMinusLabel}</span>)
                   </span>
                 )}
               </>
-            ) : <span className="font-normal text-slate-400">Not set</span>}
+            ) : <span className="font-normal text-slate-400 lab:text-[var(--ce-text-muted)]">Not set</span>}
           </div>
         </div>
 
-        <div className="flex items-center justify-between gap-2 rounded-lg border border-slate-200/90 bg-slate-50/60 px-2.5 py-2 sm:block min-w-0">
-          <div className="flex items-center gap-1.5 text-[11px] font-medium text-slate-500">
+        <div className="ce-well flex min-w-0 items-center justify-between gap-2 px-2.5 py-2 sm:block lab:rounded-[var(--ce-radius-control)]">
+          <div className="flex items-center gap-1.5 text-[11px] font-medium text-slate-500 lab:text-[var(--ce-text-muted)]">
             <span>Ability</span>
             {activeRecord.lockedFields?.ability && (
               <FieldLockButton field="ability" locked compact onToggle={handleUnlockField ? () => handleUnlockField("ability") : undefined} />
@@ -339,37 +364,43 @@ export function RosterInspectorCard({
                 <button
                   type="button"
                   onClick={() => runAct(() => onOpenTab("ability", abilitySlug, abilityDisplay))}
-                  className={`inline-flex min-w-0 max-w-full cursor-pointer items-center gap-1 truncate font-semibold text-indigo-600 transition hover:text-indigo-800 ${FOCUS_RING}`}
+                  className={`inline-flex min-w-0 max-w-full cursor-pointer items-center gap-1 truncate font-semibold text-indigo-600 transition hover:text-indigo-800 lab:text-[var(--ce-accent-text)] lab:hover:underline ${FOCUS_RING}`}
                 >
                   <span className="truncate">{abilityDisplay}</span>
                   <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
                 </button>
               </HoverTooltip>
             ) : (
-              <span className="font-normal text-slate-400">—</span>
+              <span className="font-normal text-slate-400 lab:text-[var(--ce-text-muted)]">—</span>
             )}
           </div>
         </div>
 
-        <div className="flex items-center justify-between gap-2 rounded-lg border border-slate-200/90 bg-slate-50/60 px-2.5 py-2 sm:block min-w-0">
-          <div className="flex items-center gap-1.5 text-[11px] font-medium text-slate-500">
+        <div className="ce-well flex min-w-0 items-center justify-between gap-2 px-2.5 py-2 sm:block lab:rounded-[var(--ce-radius-control)]">
+          <div className="flex items-center gap-1.5 text-[11px] font-medium text-slate-500 lab:text-[var(--ce-text-muted)]">
             <span>Held Item</span>
             {activeRecord.lockedFields?.heldItem && (
               <FieldLockButton field="heldItem" locked compact onToggle={handleUnlockField ? () => handleUnlockField("heldItem") : undefined} />
             )}
           </div>
-          <div className={`truncate sm:mt-0.5 ${activeRecord.heldItem ? "font-semibold text-slate-900" : "font-normal text-slate-400"}`}>
-            {heldItemDisplay}
+          <div className={`min-w-0 truncate sm:mt-0.5 ${heldItemSlug ? "font-semibold text-slate-900 lab:text-[var(--ce-text)]" : "font-normal text-slate-400 lab:text-[var(--ce-text-muted)]"}`}>
+            {heldItemSlug && heldItemEffect ? (
+              <HoverTooltip heading={heldItemDisplay} text={heldItemEffect} className="min-w-0 max-w-full">
+                <span className="inline-block max-w-full truncate">{heldItemDisplay}</span>
+              </HoverTooltip>
+            ) : (
+              heldItemDisplay
+            )}
           </div>
         </div>
       </div>
 
-      {/* Unified Stat Matrix (Base + IV + EV + Actual) */}
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 bg-slate-50/70 px-3 py-2 text-xs">
+      {/* Unified Stat Matrix (Base Stats + IV + EV + Actual) */}
+      <div className="ce-sheet overflow-hidden lab:overflow-visible lab:rounded-none lab:border-x-0 lab:border-b-0 lab:border-t lab:border-[var(--ce-border)] lab:bg-transparent lab:shadow-none">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 bg-slate-50/70 px-3 py-2 text-xs lab:border-b-0 lab:bg-transparent lab:px-0 lab:pt-3 lab:pb-1.5">
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-[11px] font-bold tracking-wide text-slate-700 uppercase">Stats</span>
-            <span className="rounded-md border border-slate-200 bg-white px-1.5 py-0.5 font-mono text-[11px] font-semibold text-slate-600 tabular-nums">
+            <span className="text-[11px] font-bold tracking-wide text-slate-700 uppercase lab:font-semibold lab:tracking-[0.05em] lab:text-[var(--ce-text-muted)]">Base Stats</span>
+            <span className="ce-well rounded-md px-1.5 py-0.5 font-mono text-[11px] font-semibold text-slate-600 tabular-nums lab:rounded-[var(--ce-radius-badge)] lab:font-sans lab:text-[var(--ce-text-muted)]">
               BST {activePokemon.base_stats.bst}
             </span>
             {activeRecord.lockedFields?.ivs && (
@@ -381,22 +412,24 @@ export function RosterInspectorCard({
           </div>
           {hasEvs ? (
             <div className="flex items-center gap-2">
-              <div className="hidden h-1.5 w-14 overflow-hidden rounded-full bg-slate-200/80 sm:block" aria-hidden="true">
-                <div className={`h-full rounded-full ${totalEvs > 510 ? "bg-amber-500" : "bg-indigo-600"}`} style={{ width: `${evPct}%` }} />
+              <div className="hidden h-1.5 w-14 overflow-hidden rounded-full bg-slate-200/80 lab:rounded-sm lab:bg-[var(--ce-well)] sm:block" aria-hidden="true">
+                <div className={`h-full rounded-full lab:rounded-sm ${totalEvs > 510 ? "bg-amber-500" : "bg-indigo-600 lab:bg-[var(--ce-accent)]"}`} style={{ width: `${evPct}%` }} />
               </div>
-              <span className={`rounded-md border px-1.5 py-0.5 font-mono text-[11px] font-semibold tabular-nums ${
-                totalEvs > 510 ? "border-amber-300 bg-amber-50 text-amber-800" : "border-slate-200 bg-white text-slate-700"
+              <span className={`rounded-md border px-1.5 py-0.5 font-mono text-[11px] font-semibold tabular-nums lab:rounded-[var(--ce-radius-badge)] lab:font-sans ${
+                totalEvs > 510
+                  ? "border-amber-300 bg-amber-50 text-amber-800 lab:border-amber-500/40 lab:bg-amber-500/15 lab:text-amber-700 lab:dark:text-amber-300"
+                  : "border-slate-200 bg-[var(--ce-surface)] text-slate-700 lab:border-[var(--ce-border)] lab:bg-[var(--ce-well)] lab:text-[var(--ce-text)]"
               }`}>
-                {totalEvs} / 510 EVs
+                EVs {totalEvs}/510
               </span>
             </div>
           ) : !hasTrackedIvEv ? (
-            <span className="text-[11px] text-slate-400">IVs / EVs not set</span>
+            <span className="text-[11px] text-slate-400 lab:text-[var(--ce-text-muted)]">IVs / EVs not set</span>
           ) : null}
         </div>
 
-        <div className="space-y-1.5 px-3 py-2.5 text-xs">
-          <div className="grid grid-cols-[2.5rem_1.75rem_1fr_1.75rem_2.25rem_2.25rem] sm:grid-cols-[2.75rem_2rem_1fr_2.25rem_2.5rem_2.75rem] items-center gap-1.5 sm:gap-2 border-b border-slate-100 pb-1 text-[10px] font-semibold tracking-wide text-slate-400 uppercase">
+        <div className="space-y-1.5 px-3 py-2.5 text-xs lab:px-0 lab:pt-1 lab:pb-0">
+          <div className="grid grid-cols-[2.5rem_1.75rem_1fr_1.75rem_2.25rem_2.25rem] sm:grid-cols-[2.75rem_2rem_1fr_2.25rem_2.5rem_2.75rem] items-center gap-1.5 sm:gap-2 border-b border-slate-100 pb-1 text-[10px] font-semibold tracking-wide text-slate-400 uppercase lab:border-[var(--ce-border)]/70 lab:text-[var(--ce-text-muted)]">
             <span>Stat</span>
             <span className="text-right">Base</span>
             <span aria-hidden="true" />
@@ -416,40 +449,40 @@ export function RosterInspectorCard({
             const actVal = actualStats ? actualStats[key] : null;
 
             const ivClass = ivVal === null
-              ? "text-slate-300"
+              ? "text-slate-300 lab:text-[var(--ce-text-muted)] lab:opacity-50"
               : ivVal === 31
-                ? "font-bold text-emerald-700"
+                ? "font-bold text-emerald-700 lab:text-emerald-600 lab:dark:text-emerald-400"
                 : ivVal === 0
-                  ? "font-bold text-rose-600"
-                  : "font-medium text-slate-700";
+                  ? "font-bold text-rose-600 lab:dark:text-rose-400"
+                  : "font-medium text-slate-700 lab:text-[var(--ce-text)]";
             const evClass = evVal === null
-              ? "text-slate-300"
+              ? "text-slate-300 lab:text-[var(--ce-text-muted)] lab:opacity-50"
               : evVal > 0
-                ? "font-bold text-indigo-700"
-                : "text-slate-400";
+                ? "font-bold text-indigo-700 lab:text-[var(--ce-accent-text)]"
+                : "text-slate-400 lab:text-[var(--ce-text-muted)] lab:opacity-60";
             const actClass = actVal === null
-              ? "text-slate-300"
+              ? "text-slate-300 lab:text-[var(--ce-text-muted)] lab:opacity-50"
               : isBoosted
-                ? "font-bold text-emerald-700"
+                ? "font-bold text-emerald-700 lab:text-emerald-600 lab:dark:text-emerald-400"
                 : isLowered
-                  ? "font-bold text-sky-700"
-                  : "font-bold text-slate-900";
+                  ? "font-bold text-sky-700 lab:text-rose-600 lab:dark:text-rose-400"
+                  : "font-bold text-slate-900 lab:text-[var(--ce-text)]";
 
             return (
               <div
                 key={key}
                 className="grid grid-cols-[2.5rem_1.75rem_1fr_1.75rem_2.25rem_2.25rem] sm:grid-cols-[2.75rem_2rem_1fr_2.25rem_2.5rem_2.75rem] items-center gap-1.5 sm:gap-2 leading-none tabular-nums"
               >
-                <span className={`text-[11px] ${isBoosted ? "font-bold text-emerald-700" : isLowered ? "font-bold text-sky-700" : "font-medium text-slate-500"}`}>
-                  {STAT_SHORT_LABELS[key]}{isBoosted ? "+" : isLowered ? "-" : ""}
+                <span className={`text-[11px] ${isBoosted ? "font-bold text-emerald-700 lab:text-emerald-600 lab:dark:text-emerald-400" : isLowered ? "font-bold text-sky-700 lab:text-rose-600 lab:dark:text-rose-400" : "font-medium text-slate-500 lab:text-[var(--ce-text-muted)]"}`}>
+                  {STAT_SHORT_LABELS[key]}{isBoosted ? "+" : isLowered ? "−" : ""}
                 </span>
-                <span className="text-right font-mono text-[11px] font-medium text-slate-500">{baseVal}</span>
-                <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200/70">
-                  <div className={`h-full rounded-full ${getStatBarColor(baseVal)}`} style={{ width: `${barPct}%` }} />
+                <span className="text-right font-mono text-[11px] font-medium text-slate-500 lab:font-sans lab:font-bold lab:text-[var(--ce-text)]">{baseVal}</span>
+                <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200/70 lab:rounded-sm lab:bg-[var(--ce-well)]">
+                  <div className={`h-full rounded-full lab:rounded-sm ${getStatBarColor(baseVal)}`} style={{ width: `${barPct}%` }} />
                 </div>
-                <span className={`text-right font-mono text-[11px] ${ivClass}`}>{ivVal ?? "—"}</span>
-                <span className={`text-right font-mono text-[11px] ${evClass}`}>{evVal ?? "—"}</span>
-                <span className={`text-right font-mono text-xs ${actClass}`}>{actVal ?? "—"}</span>
+                <span className={`text-right font-mono text-[11px] lab:font-sans ${ivClass}`}>{ivVal ?? "—"}</span>
+                <span className={`text-right font-mono text-[11px] lab:font-sans ${evClass}`}>{evVal ?? "—"}</span>
+                <span className={`text-right font-mono text-xs lab:font-sans ${actClass}`}>{actVal ?? "—"}</span>
               </div>
             );
           })}
@@ -457,9 +490,9 @@ export function RosterInspectorCard({
       </div>
 
       {lockedFields.length > 0 && (
-        <div className="rounded-xl border border-amber-200 bg-amber-50/70 px-3 py-2 text-[11px] text-amber-900">
+        <div className="rounded-xl border border-amber-200 bg-amber-50/70 px-3 py-2 text-[11px] text-amber-900 lab:rounded-[var(--ce-radius-control)] lab:border-amber-500/35 lab:bg-amber-500/10 lab:text-amber-800 lab:dark:text-amber-300">
           <div className="flex items-center gap-1.5 font-semibold">
-            <Lock className="h-3 w-3 shrink-0 text-amber-700" aria-hidden="true" />
+            <Lock className="h-3 w-3 shrink-0 text-amber-700 lab:dark:text-amber-400" aria-hidden="true" />
             <span>Protected from save sync</span>
           </div>
           <div className="mt-1.5 flex flex-wrap gap-1">
@@ -470,7 +503,7 @@ export function RosterInspectorCard({
                 disabled={!handleUnlockField}
                 onClick={() => handleUnlockField?.(field)}
                 title={handleUnlockField ? `Click to unlock ${LOCKABLE_FIELD_LABELS[field]}` : undefined}
-                className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-amber-300 bg-white px-2 py-0.5 text-[10px] font-semibold text-amber-800 transition hover:bg-amber-100 disabled:cursor-default"
+                className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-amber-300 bg-[var(--ce-surface)] px-2 py-0.5 text-[10px] font-semibold text-amber-800 transition hover:bg-amber-100 disabled:cursor-default lab:border-amber-500/40 lab:bg-[var(--ce-surface)] lab:text-amber-800 lab:dark:text-amber-300"
               >
                 <span>{LOCKABLE_FIELD_LABELS[field]}</span>
                 {handleUnlockField && <X className="h-2.5 w-2.5" aria-hidden="true" />}
@@ -481,17 +514,27 @@ export function RosterInspectorCard({
       )}
 
       {/* Moves 2x2 Grid */}
-      <div className="space-y-1.5">
+      <div className="space-y-1.5 lab:border-t lab:border-[var(--ce-border)] lab:pt-3">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[11px] font-bold tracking-wide text-slate-600 uppercase">Moves</span>
-          {activeRecord.lockedFields?.moves && (
-            <FieldLockButton
-              field="moves"
-              locked
-              compact
-              onToggle={handleUnlockField ? () => handleUnlockField("moves") : undefined}
-            />
-          )}
+          <div className="flex items-center gap-1.5">
+            <span className="text-[11px] font-bold tracking-wide text-slate-600 uppercase lab:font-semibold lab:tracking-[0.05em] lab:text-[var(--ce-text-muted)]">Moves</span>
+            {activeRecord.lockedFields?.moves && (
+              <FieldLockButton
+                field="moves"
+                locked
+                compact
+                onToggle={handleUnlockField ? () => handleUnlockField("moves") : undefined}
+              />
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={() => runAct(() => onEditPokemonSet(activeMon.locationId))}
+            className={`ce-btn-ghost hidden cursor-pointer px-1.5 py-0.5 text-[11px] font-semibold text-[var(--ce-accent-text)] lab:inline-flex ${FOCUS_RING}`}
+          >
+            <Pencil className="h-3 w-3" aria-hidden="true" />
+            <span>Edit Set</span>
+          </button>
         </div>
         <div className="grid grid-cols-2 gap-1.5">
           {[0, 1, 2, 3].map((i) => {
@@ -499,26 +542,26 @@ export function RosterInspectorCard({
             const entry = slug ? bundle.moves[slug] : null;
             if (!slug && !entry) {
               return (
-                <div key={i} className="flex min-h-[54px] items-center rounded-lg border border-dashed border-slate-200 bg-slate-50/40 px-2.5 py-2">
-                  <span className="text-[11px] text-slate-400">— Empty slot</span>
+                <div key={i} className="flex min-h-[54px] items-center rounded-lg border border-dashed border-slate-200 bg-slate-50/40 px-2.5 py-2 lab:rounded-[var(--ce-radius-control)] lab:border-[var(--ce-border)] lab:bg-transparent">
+                  <span className="text-[11px] text-slate-400 lab:text-[var(--ce-text-muted)]">— Empty slot</span>
                 </div>
               );
             }
             const moveName = entry?.name ?? titleCaseSlug(slug!);
             const moveTip = entry ? formatMoveTooltip(moveName, entry) : null;
             const card = (
-              <div className="flex w-full flex-col justify-between rounded-lg border border-slate-200 bg-white px-2.5 py-2">
+              <div className="ce-well flex w-full flex-col justify-between rounded-lg px-2.5 py-2 lab:rounded-[var(--ce-radius-control)]">
                 <div className="flex items-center justify-between gap-1.5">
-                  <span className="truncate text-xs font-bold text-slate-900">{moveName}</span>
-                  {entry && <span className="shrink-0 font-mono text-[11px] text-slate-400 tabular-nums">{entry.power ?? "—"}</span>}
+                  <span className="truncate text-xs font-bold text-slate-900 lab:text-[var(--ce-text)]">{moveName}</span>
+                  {entry && <span className="shrink-0 font-mono text-[11px] text-slate-400 tabular-nums lab:font-sans lab:text-[var(--ce-text-muted)]">{entry.power ?? "—"}</span>}
                 </div>
                 {entry ? (
-                  <div className="mt-1.5 flex items-center justify-between border-t border-slate-100 pt-1">
+                  <div className="mt-1.5 flex items-center justify-between border-t border-slate-100 pt-1 lab:border-[var(--ce-border)]/70">
                     <TypeBadge type={entry.type} size="xs" />
                     <CategoryBadge category={entry.category} />
                   </div>
                 ) : (
-                  <span className="mt-1 text-[10px] text-slate-400">Unknown move</span>
+                  <span className="mt-1 text-[10px] text-slate-400 lab:text-[var(--ce-text-muted)]">Unknown move</span>
                 )}
               </div>
             );
@@ -534,28 +577,28 @@ export function RosterInspectorCard({
       </div>
 
       {activeRecord.status === "dead" && (
-        <div className="space-y-2 rounded-xl border border-rose-200 bg-rose-50/50 p-3">
+        <div className="space-y-2 rounded-xl border border-rose-200 bg-rose-50/50 p-3 lab:rounded-[var(--ce-radius-control)] lab:border-rose-500/35 lab:bg-rose-500/10">
           <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-rose-700"><Skull className="h-3.5 w-3.5" />Loss Note / Memorial</div>
-            {deathNoteSaved && <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700"><Check className="h-3 w-3" aria-hidden="true" />Saved</span>}
+            <div className="flex items-center gap-1.5 text-xs font-bold text-rose-700 lab:dark:text-rose-300"><Skull className="h-3.5 w-3.5" />Loss Note / Memorial</div>
+            {deathNoteSaved && <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 lab:text-emerald-600 lab:dark:text-emerald-400"><Check className="h-3 w-3" aria-hidden="true" />Saved</span>}
           </div>
           <textarea
             value={deathNoteDraft} onChange={(e) => { setDeathNoteDraft(e.target.value); if (deathNoteSaved) setDeathNoteSaved(false); }}
             onBlur={() => { if (deathNoteDraft !== activeDeathNote) { onSetPokemonStatus(activeMon.locationId, "dead", deathNoteDraft); setDeathNoteSaved(true); } }}
             placeholder="Add memorial note (e.g. Crit by Whitney's Miltank Rollout)..." rows={2}
-            className="w-full rounded-lg border border-rose-200 bg-white p-2 text-base text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-500 sm:text-xs"
+            className="ce-input border-rose-200 p-2 text-base placeholder:text-slate-400 focus:ring-2 focus:ring-rose-500 lab:border-rose-500/35 sm:text-xs"
           />
-          <div className="flex justify-end"><button type="button" onClick={() => { onSetPokemonStatus(activeMon.locationId, "dead", deathNoteDraft); setDeathNoteSaved(true); }} className="rounded-md bg-rose-600 px-3 py-1 text-xs font-semibold text-white shadow-2xs transition-colors hover:bg-rose-700 cursor-pointer">Save Note</button></div>
+          <div className="flex justify-end"><button type="button" onClick={() => { onSetPokemonStatus(activeMon.locationId, "dead", deathNoteDraft); setDeathNoteSaved(true); }} className="cursor-pointer rounded-md bg-rose-600 px-3 py-1 text-xs font-semibold text-white transition-colors hover:bg-rose-700">Save Note</button></div>
         </div>
       )}
 
       {/* Unified Action Footer */}
-      <div className="border-t border-slate-100 pt-3">
+      <div className="border-t border-slate-100 pt-3 lab:border-[var(--ce-border)]">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
           <button
             type="button"
             onClick={() => runAct(() => onEditPokemonSet(activeMon.locationId))}
-            className={`flex min-h-[38px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-md bg-indigo-600 px-3 py-2 text-xs font-bold text-white shadow-2xs transition-colors hover:bg-indigo-700 sm:min-h-[34px] ${FOCUS_RING}`}
+            className={`ce-btn-primary flex min-h-[38px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-md px-3 py-2 font-bold sm:min-h-[34px] ${FOCUS_RING}`}
           >
             <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Edit Set &amp; Moves</span>
@@ -564,21 +607,21 @@ export function RosterInspectorCard({
             <button
               type="button"
               onClick={() => runAct(() => onOpenCalc(activeMon.locationId))}
-              className={`flex min-h-[38px] cursor-pointer items-center justify-center rounded-md border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100 sm:min-h-[34px] ${FOCUS_RING}`}
+              className={`ce-btn-secondary flex min-h-[38px] cursor-pointer items-center justify-center rounded-md px-2.5 py-2 font-semibold sm:min-h-[34px] ${FOCUS_RING}`}
             >
               Calc
             </button>
             <button
               type="button"
               onClick={() => runAct(() => onOpenEncounterModal(activeMon.locationId))}
-              className={`flex min-h-[38px] cursor-pointer items-center justify-center rounded-md border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100 sm:min-h-[34px] ${FOCUS_RING}`}
+              className={`ce-btn-secondary flex min-h-[38px] cursor-pointer items-center justify-center rounded-md px-2.5 py-2 font-semibold sm:min-h-[34px] ${FOCUS_RING}`}
             >
               Encounter
             </button>
             <button
               type="button"
               onClick={() => runAct(() => onOpenTab("pokemon", activeMon.pokemonSlug, activePokemon.display_name))}
-              className={`flex min-h-[38px] cursor-pointer items-center justify-center gap-0.5 rounded-md border border-slate-200 bg-white px-2.5 py-2 text-xs font-semibold text-indigo-600 transition-colors hover:bg-slate-50 sm:min-h-[34px] ${FOCUS_RING}`}
+              className={`ce-btn-secondary flex min-h-[38px] cursor-pointer items-center justify-center gap-0.5 rounded-md px-2.5 py-2 font-semibold text-indigo-600 lab:text-[var(--ce-accent-text)] sm:min-h-[34px] ${FOCUS_RING}`}
             >
               <span>Pokédex</span>
               <ChevronRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -593,5 +636,5 @@ export function RosterInspectorCard({
     </div>
   );
 
-  return embedded ? content : <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">{content}</section>;
+  return embedded ? content : <section className="ce-sheet p-4">{content}</section>;
 }

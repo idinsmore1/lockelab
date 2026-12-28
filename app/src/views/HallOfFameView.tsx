@@ -73,9 +73,8 @@ interface NormalizedSummaryMember {
   moves?: string[];
 }
 
-const BTN = `inline-flex cursor-pointer items-center gap-1.5 rounded-lg text-xs font-semibold transition ${FOCUS_RING}`;
-const BTN_OUTLINE = `${BTN} border border-slate-200 bg-white px-3 py-2 text-slate-700 hover:bg-slate-50`;
-const BTN_PRIMARY = `${BTN} bg-indigo-600 px-3.5 py-2 text-white shadow-xs hover:bg-indigo-700`;
+const BTN_OUTLINE = `ce-btn-secondary cursor-pointer px-3 py-2 font-semibold ${FOCUS_RING}`;
+const BTN_PRIMARY = `ce-btn-primary cursor-pointer px-3.5 py-2 ${FOCUS_RING}`;
 const nameOf = (rec: Record<string, { name: string }>, slug: string | null | undefined): string | null =>
   slug ? (rec[slug]?.name ?? titleCaseSlug(slug)) : null;
 
@@ -137,22 +136,22 @@ const RunSummaryExportCard = memo(function RunSummaryExportCard({
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">
-            <Code2 className="h-4 w-4 text-indigo-600" aria-hidden="true" />
-            <h2 className="text-sm font-bold text-slate-900">Export Run Backup &amp; Archive (.json)</h2>
-            <span className="rounded bg-indigo-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-indigo-700">
+            <Code2 className="h-4 w-4 text-indigo-600 lab:text-[var(--ce-accent-text)]" aria-hidden="true" />
+            <h2 className="text-sm font-bold text-slate-900 lab:text-[var(--ce-text)]">Export Run Backup &amp; Archive (.json)</h2>
+            <span className="rounded bg-indigo-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-indigo-700 lab:border lab:border-[var(--ce-accent-border)] lab:bg-[var(--ce-accent-soft)] lab:text-[var(--ce-accent-text)]">
               lockelab-runs-v1
             </span>
           </div>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-slate-500 lab:text-[var(--ce-text-muted)]">
             Exports your complete run—encounters, builds, bosses, deaths, and Hall of Fame / end-of-run details—in LockeLab&apos;s standard restorable JSON format.
           </p>
-          <div className="flex flex-wrap gap-x-4 gap-y-2 pt-2 text-xs text-slate-700">
+          <div className="flex flex-wrap gap-x-4 gap-y-2 pt-2 text-xs text-slate-700 lab:text-[var(--ce-text)]">
             <label className="flex cursor-pointer items-center gap-1.5">
               <input
                 type="checkbox"
                 checked={exportOptions.stripNicknames}
                 onChange={(e) => onChangeExportOptions((prev) => ({ ...prev, stripNicknames: e.target.checked }))}
-                className="h-3.5 w-3.5 rounded accent-indigo-600"
+                className="h-3.5 w-3.5 rounded accent-indigo-600 lab:accent-[var(--ce-accent)]"
               />
               <span>Strip nicknames</span>
             </label>
@@ -185,7 +184,7 @@ const RunSummaryExportCard = memo(function RunSummaryExportCard({
         </div>
       </div>
       {showJsonPreview && (
-        <pre className="mt-4 max-h-96 overflow-auto rounded-xl border border-slate-200 bg-slate-50 p-3.5 font-mono text-[11px] leading-relaxed text-slate-700">
+        <pre className="ce-well mt-4 max-h-96 overflow-auto rounded-xl p-3.5 font-mono text-[11px] leading-relaxed text-slate-700 lab:text-[var(--ce-text)]">
           {serializedJson}
         </pre>
       )}
@@ -220,8 +219,8 @@ function SummaryMemberCard({
 
   return (
     <article
-      className={`flex flex-col justify-between gap-3 rounded-xl border bg-white p-4 shadow-xs ${
-        member.survivedFinalBattle ? "border-slate-200" : "border-rose-200 bg-rose-50/20"
+      className={`ce-sheet flex flex-col justify-between gap-3 p-4 ${
+        member.survivedFinalBattle ? "" : "border-rose-200 bg-rose-50/20 lab:border-rose-400/40 lab:bg-[var(--ce-surface)]"
       }`}
     >
       <div className="space-y-3">
@@ -231,12 +230,12 @@ function SummaryMemberCard({
               type="button"
               onClick={() => onOpenTab("pokemon", member.pokemonSlug, speciesName)}
               aria-label={`Open ${speciesName}`}
-              className={`shrink-0 cursor-pointer rounded-lg border border-slate-200/80 bg-slate-50 p-1 transition hover:border-indigo-300 hover:bg-indigo-50/40 ${FOCUS_RING}`}
+              className={`ce-well shrink-0 cursor-pointer p-1 transition hover:border-indigo-300 hover:bg-indigo-50/40 lab:hover:border-[var(--ce-accent-border)] lab:hover:bg-[var(--ce-accent-soft)] ${FOCUS_RING}`}
             >
               <PokemonSprite meta={bundle.meta} pokemon={pokemon} size={52} />
             </button>
           ) : (
-            <div className="flex h-[60px] w-[60px] shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-100 text-xs font-bold text-slate-500">
+            <div className="ce-well flex h-[60px] w-[60px] shrink-0 items-center justify-center text-xs font-bold text-slate-500 lab:text-[var(--ce-text-muted)]">
               {speciesName.slice(0, 2).toUpperCase()}
             </div>
           )}
@@ -245,7 +244,7 @@ function SummaryMemberCard({
               <button
                 type="button"
                 onClick={() => onOpenTab("pokemon", member.pokemonSlug, speciesName)}
-                className={`cursor-pointer truncate text-left text-sm font-bold text-slate-900 transition hover:text-indigo-600 ${FOCUS_RING}`}
+                className={`cursor-pointer truncate text-left text-sm font-bold text-slate-900 transition hover:text-indigo-600 lab:text-[var(--ce-text)] lab:hover:text-[var(--ce-accent-text)] ${FOCUS_RING}`}
               >
                 {nickname || speciesName}
               </button>
@@ -255,7 +254,7 @@ function SummaryMemberCard({
                 </StatusPill>
               )}
             </div>
-            {nickname && <div className="truncate text-xs text-slate-500">{speciesName}</div>}
+            {nickname && <div className="truncate text-xs text-slate-500 lab:text-[var(--ce-text-muted)]">{speciesName}</div>}
             {pokemon && pokemon.types.length > 0 && (
               <div className="mt-1.5 flex flex-wrap gap-1">
                 {pokemon.types.map((t) => (
@@ -278,15 +277,15 @@ function SummaryMemberCard({
                 <button
                   type="button"
                   onClick={() => onOpenTab("ability", abilitySlug, abilityName)}
-                  className={`inline-flex cursor-pointer items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-slate-700 transition hover:border-indigo-300 hover:text-indigo-700 ${FOCUS_RING}`}
+                  className={`ce-well inline-flex cursor-pointer items-center gap-1 rounded-md px-2 py-0.5 text-slate-700 transition hover:border-indigo-300 hover:text-indigo-700 lab:text-[var(--ce-text)] lab:hover:border-[var(--ce-accent-border)] lab:hover:text-[var(--ce-accent-text)] ${FOCUS_RING}`}
                 >
-                  <Sparkles className="h-3 w-3 text-slate-400" />
+                  <Sparkles className="h-3 w-3 text-slate-400 lab:text-[var(--ce-text-muted)]" />
                   <span>{abilityName}</span>
                 </button>
               </HoverTooltip>
             )}
             {natureName && (
-              <span className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-slate-600">
+              <span className="ce-well inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-slate-600 lab:text-[var(--ce-text)]">
                 <NatureIcon className="h-3 w-3 shrink-0 text-emerald-600" />
                 <span>{natureName}</span>
               </span>
@@ -306,7 +305,7 @@ function SummaryMemberCard({
 
         {moves.length > 0 && (
           <div className="space-y-1">
-            <div className="flex items-center gap-1 text-[10px] font-semibold tracking-wider text-slate-400 uppercase">
+            <div className="flex items-center gap-1 text-[10px] font-semibold tracking-wider text-slate-400 uppercase lab:text-[var(--ce-text-muted)]">
               <Swords className="h-3 w-3" />
               <span>Moves</span>
             </div>
@@ -320,7 +319,7 @@ function SummaryMemberCard({
                     <button
                       type="button"
                       onClick={() => onOpenTab("move", moveSlug, moveName)}
-                      className={`w-full cursor-pointer truncate rounded-md border border-slate-200 bg-slate-50/70 px-2 py-1 text-left text-xs font-medium text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50/50 hover:text-indigo-700 ${FOCUS_RING}`}
+                      className={`ce-well w-full cursor-pointer truncate rounded-md px-2 py-1 text-left text-xs font-medium text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50/50 hover:text-indigo-700 lab:text-[var(--ce-text)] lab:hover:border-[var(--ce-accent-border)] lab:hover:bg-[var(--ce-accent-soft)] lab:hover:text-[var(--ce-accent-text)] ${FOCUS_RING}`}
                     >
                       {moveName}
                     </button>
@@ -332,11 +331,11 @@ function SummaryMemberCard({
         )}
       </div>
 
-      <div className="flex items-center justify-between gap-2 border-t border-slate-100 pt-2.5 text-[11px]">
-        <span className="truncate text-slate-500">Met: {getLocationDisplayName(bundle, run, member.locationId)}</span>
+      <div className="flex items-center justify-between gap-2 border-t border-slate-100 pt-2.5 text-[11px] lab:border-[var(--ce-border)]">
+        <span className="truncate text-slate-500 lab:text-[var(--ce-text-muted)]">Met: {getLocationDisplayName(bundle, run, member.locationId)}</span>
         <span
           className={`inline-flex shrink-0 items-center gap-1 font-semibold ${
-            member.survivedFinalBattle ? "text-emerald-700" : "text-rose-600"
+            member.survivedFinalBattle ? "text-emerald-700 lab:dark:text-emerald-300" : "text-rose-600 lab:dark:text-rose-300"
           }`}
         >
           {!member.survivedFinalBattle && <Skull className="h-3 w-3" aria-hidden="true" />}
@@ -555,32 +554,21 @@ function HallOfFameViewImpl({
     return parts.join(" · ");
   }, [ended]);
 
-  const heroBorderCls = isChampion
-    ? "border-amber-200/90"
+  const heroToneCls = isChampion
+    ? "ce-hof-hero-gold"
     : isWhiteout
-      ? "border-rose-200/90"
-      : "border-slate-300/90";
-  const heroBgCls = isChampion
-    ? "bg-gradient-to-r from-amber-50 via-indigo-50/40 to-emerald-50/40"
-    : isWhiteout
-      ? "bg-gradient-to-r from-rose-50 via-slate-50/60 to-amber-50/30"
-      : "bg-gradient-to-r from-slate-100/80 via-indigo-50/30 to-slate-50";
-  const heroIconBoxCls = isChampion
-    ? "border-amber-300/80 bg-amber-100 text-amber-600"
-    : isWhiteout
-      ? "border-rose-300/80 bg-rose-100 text-rose-700"
-      : "border-slate-300 bg-slate-200/80 text-slate-700";
-  const kickerColorCls = isChampion ? "text-amber-700" : isWhiteout ? "text-rose-700" : "text-slate-600";
+      ? "ce-hof-hero-rose"
+      : "ce-hof-hero-slate";
   const kickerLabel = isChampion ? "Champion Record" : isWhiteout ? "Whiteout Record" : "Abandoned Record";
   const editHandler = isEnded ? (onEditEndedRun ?? onEditHallOfFame) : onEditHallOfFame;
 
   return (
     <div className={`mx-auto w-full max-w-6xl ${isCompact ? "space-y-4" : "space-y-6"}`}>
-      <section className={`overflow-hidden rounded-2xl border bg-white shadow-xs ${heroBorderCls}`}>
-        <div className={`${heroBgCls} px-5 py-5 sm:px-6`}>
+      <section className={`ce-sheet overflow-hidden rounded-2xl lab:rounded-[var(--ce-radius-sheet)] ${heroToneCls}`}>
+        <div className="ce-hof-hero-body px-5 py-5 sm:px-6">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex items-start gap-3.5">
-              <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border shadow-2xs ${heroIconBoxCls}`}>
+              <div className="ce-hof-hero-icon flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border">
                 {isChampion ? (
                   <Trophy className="h-6 w-6" aria-hidden="true" />
                 ) : isWhiteout ? (
@@ -590,22 +578,22 @@ function HallOfFameViewImpl({
                 )}
               </div>
               <div className="min-w-0">
-                <div className={`flex flex-wrap items-center gap-1.5 text-xs font-bold tracking-wider uppercase ${kickerColorCls}`}>
+                <div className="ce-hof-hero-kicker flex flex-wrap items-center gap-1.5 text-xs font-bold tracking-wider uppercase">
                   <span>{kickerLabel}</span>
-                  <span className="rounded bg-white/90 px-1.5 py-0.5 text-[11px] font-bold text-slate-700 normal-case ring-1 ring-slate-200/90 tabular-nums">
+                  <span className="ce-well rounded px-1.5 py-0.5 text-[11px] font-bold text-slate-700 normal-case tabular-nums lab:text-[var(--ce-text)]">
                     Attempt #{attemptNumber}
                   </span>
                   {completedAt && (
                     <>
-                      <span className="text-slate-400">·</span>
-                      <span className="font-semibold text-slate-600 normal-case">{formatShortDate(completedAt)}</span>
+                      <span className="text-slate-400 lab:text-[var(--ce-text-muted)]">·</span>
+                      <span className="font-semibold text-slate-600 normal-case lab:text-[var(--ce-text-muted)]">{formatShortDate(completedAt)}</span>
                     </>
                   )}
                 </div>
-                <h1 className="mt-0.5 text-xl font-extrabold tracking-tight text-slate-900">
+                <h1 className="mt-0.5 text-xl font-extrabold tracking-tight text-slate-900 lab:text-[var(--ce-text)]">
                   {run.name} — {bundle.meta.name}
                 </h1>
-                <p className="mt-1 text-xs text-slate-600">
+                <p className="mt-1 text-xs text-slate-600 tabular-nums lab:text-[var(--ce-text-muted)]">
                   {[
                     durationText,
                     playtimeText,
@@ -623,7 +611,7 @@ function HallOfFameViewImpl({
                     {run.rules.map((slug) => (
                       <span
                         key={slug}
-                        className="rounded-md border border-slate-200 bg-white/85 px-2 py-0.5 text-[11px] font-medium text-slate-600"
+                        className="ce-well rounded-md px-2 py-0.5 text-[11px] font-medium text-slate-600 lab:text-[var(--ce-text-muted)]"
                       >
                         {formatRuleToken(slug)?.label ?? titleCaseSlug(slug)}
                       </span>
@@ -634,7 +622,7 @@ function HallOfFameViewImpl({
             </div>
             <div className="flex flex-wrap items-center gap-2">
               {onStartNextAttempt && (
-                <button type="button" onClick={onStartNextAttempt} className={`${BTN_PRIMARY} px-3.5`}>
+                <button type="button" onClick={onStartNextAttempt} className={BTN_PRIMARY}>
                   <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Start Attempt #{attemptNumber + 1}</span>
                 </button>
@@ -642,7 +630,7 @@ function HallOfFameViewImpl({
               <button
                 type="button"
                 onClick={() => onExportWinningRun(exportOptions)}
-                className={onStartNextAttempt ? `${BTN} border border-slate-300 bg-white px-3.5 py-2 text-slate-800 hover:bg-slate-50` : `${BTN_PRIMARY} px-4`}
+                className={onStartNextAttempt ? `${BTN_OUTLINE} px-3.5` : `${BTN_PRIMARY} px-4`}
               >
                 <Download className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Export Run (.json)</span>
@@ -650,7 +638,7 @@ function HallOfFameViewImpl({
               <button
                 type="button"
                 onClick={editHandler}
-                className={`${BTN} border border-slate-300 bg-white px-3 py-2 text-slate-800 hover:bg-slate-50`}
+                className={BTN_OUTLINE}
               >
                 <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{isChampion ? "Edit Hall of Fame" : "Edit Record"}</span>
@@ -659,18 +647,18 @@ function HallOfFameViewImpl({
           </div>
 
           {isEnded && (
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200/80 bg-white/90 px-3.5 py-2.5 text-xs">
+            <div className="ce-well mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-xs">
               <div className="min-w-0">
-                <span className={`font-bold ${isWhiteout ? "text-rose-700" : "text-slate-700"}`}>
+                <span className={`font-bold ${isWhiteout ? "text-rose-700 lab:dark:text-rose-300" : "text-slate-700 lab:text-[var(--ce-text-muted)]"}`}>
                   {isWhiteout ? "Ended by: " : "Reason: "}
                 </span>
-                <span className="font-semibold text-slate-900">{endedCauseLine}</span>
+                <span className="font-semibold text-slate-900 lab:text-[var(--ce-text)]">{endedCauseLine}</span>
               </div>
               {onResumeRun && (
                 <button
                   type="button"
                   onClick={onResumeRun}
-                  className={`inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 ${FOCUS_RING}`}
+                  className={`ce-btn-ghost shrink-0 cursor-pointer gap-1 rounded-md px-2 py-1 text-xs font-semibold ${FOCUS_RING}`}
                 >
                   <RotateCcw className="h-3 w-3" aria-hidden="true" />
                   <span>Resume run</span>
@@ -680,7 +668,7 @@ function HallOfFameViewImpl({
           )}
 
           {notesText && (
-            <p className="mt-3 rounded-xl border border-slate-200/70 bg-white/80 px-3.5 py-2.5 text-xs text-slate-700 italic">
+            <p className="ce-well mt-3 rounded-xl px-3.5 py-2.5 text-xs text-slate-700 italic lab:text-[var(--ce-text-muted)]">
               &ldquo;{notesText}&rdquo;
             </p>
           )}
@@ -732,8 +720,8 @@ function HallOfFameViewImpl({
           <span className="text-xs text-slate-500">Click any Pokémon, move, ability, or item to inspect</span>
         </div>
         {team.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-slate-200 bg-white px-6 py-8 text-center">
-            <p className="text-sm font-medium text-slate-700">
+          <div className="ce-sheet border-dashed px-6 py-8 text-center">
+            <p className="text-sm font-medium text-slate-700 lab:text-[var(--ce-text)]">
               {isChampion ? "No Champion squad recorded yet." : "No final party recorded yet."}
             </p>
             <button type="button" onClick={editHandler} className={`mt-3 ${BTN_PRIMARY}`}>
@@ -759,18 +747,18 @@ function HallOfFameViewImpl({
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
         <Card compact className="lg:col-span-2 sm:!p-4">
-          <div className="border-b border-slate-100 pb-3">
-            <h2 className="text-xs font-bold tracking-wider text-slate-700 uppercase">
+          <div className="border-b border-slate-100 pb-3 lab:border-[var(--ce-border)]">
+            <h2 className="text-xs font-bold tracking-wider text-slate-700 uppercase lab:text-[var(--ce-text)]">
               Boss Progression &amp; Teams Used ({bossProgression.length})
             </h2>
-            <p className="text-[11px] text-slate-500">
+            <p className="text-[11px] text-slate-500 lab:text-[var(--ce-text-muted)]">
               Teams logged via the Boss Victory Popup — click Edit on any boss to update.
             </p>
           </div>
           {bossProgression.length === 0 && !(isWhiteout && ended?.causeType === "trainer") ? (
-            <p className="py-6 text-center text-xs text-slate-400">No defeated bosses recorded yet.</p>
+            <p className="py-6 text-center text-xs text-slate-400 lab:text-[var(--ce-text-muted)]">No defeated bosses recorded yet.</p>
           ) : (
-            <div className="divide-y divide-slate-100">
+            <div className="divide-y divide-slate-100 lab:divide-[var(--ce-border)]">
               {bossProgression.map(({ id, trainer, progress, title }) => {
                 const capLevel =
                   trainer.level_cap ?? (trainer.party.length > 0 ? Math.max(...trainer.party.map((m) => m.level)) : null);
@@ -781,13 +769,13 @@ function HallOfFameViewImpl({
                         <button
                           type="button"
                           onClick={() => onOpenTab("trainer", id, title)}
-                          className={`cursor-pointer truncate text-xs font-bold text-slate-900 hover:text-indigo-600 ${FOCUS_RING}`}
+                          className={`cursor-pointer truncate text-xs font-bold text-slate-900 hover:text-indigo-600 lab:text-[var(--ce-text)] lab:hover:text-[var(--ce-accent-text)] ${FOCUS_RING}`}
                         >
                           {title}
                         </button>
-                        {capLevel !== null && <span className="shrink-0 text-[11px] text-slate-400 tabular-nums">Lv.{capLevel}</span>}
+                        {capLevel !== null && <span className="shrink-0 text-[11px] text-slate-400 tabular-nums lab:text-[var(--ce-text-muted)]">Lv.{capLevel}</span>}
                       </div>
-                      {progress.notes?.trim() && <p className="mt-0.5 text-[11px] text-slate-500">{progress.notes.trim()}</p>}
+                      {progress.notes?.trim() && <p className="mt-0.5 text-[11px] text-slate-500 lab:text-[var(--ce-text-muted)]">{progress.notes.trim()}</p>}
                     </div>
                     <WinningTeamStrip
                       bundle={bundle}
@@ -834,15 +822,15 @@ function HallOfFameViewImpl({
         </Card>
 
         <Card compact className="sm:!p-4">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-            <h2 className="flex items-center gap-1.5 text-xs font-bold tracking-wider text-rose-700 uppercase">
+          <div className="flex items-center justify-between border-b border-slate-100 pb-3 lab:border-[var(--ce-border)]">
+            <h2 className="flex items-center gap-1.5 text-xs font-bold tracking-wider text-rose-700 uppercase lab:dark:text-rose-300">
               <Skull className="h-3.5 w-3.5" aria-hidden="true" />
               <span>In Memoriam ({fallenList.length})</span>
             </h2>
-            <span className="text-[11px] text-slate-400">Graveyard</span>
+            <span className="text-[11px] text-slate-400 lab:text-[var(--ce-text-muted)]">Graveyard</span>
           </div>
           {fallenList.length === 0 ? (
-            <p className="py-6 text-center text-xs font-medium text-emerald-700">
+            <p className="py-6 text-center text-xs font-medium text-emerald-700 lab:dark:text-emerald-300">
               Deathless run! Every caught Pokémon survived.
             </p>
           ) : (
@@ -855,28 +843,28 @@ function HallOfFameViewImpl({
                 return (
                   <div
                     key={entry.locationId}
-                    className={`rounded-lg border p-2.5 text-xs ${
-                      entry.fellInFinal ? "border-rose-200 bg-rose-50/40" : "border-slate-200 bg-slate-50/60"
+                    className={`ce-well p-2.5 text-xs ${
+                      entry.fellInFinal ? "border-rose-200 bg-rose-50/40 lab:border-rose-400/35 lab:bg-rose-500/12" : ""
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <div className="flex min-w-0 items-center gap-1.5 font-semibold text-slate-900">
+                      <div className="flex min-w-0 items-center gap-1.5 font-semibold text-slate-900 lab:text-[var(--ce-text)]">
                         {mon && <PokemonBoxIcon pokemon={mon} />}
                         <span className="truncate">
                           {entry.nickname ? `${entry.nickname} (${speciesName})` : speciesName}
                         </span>
                       </div>
                       {fallenBoss ? (
-                        <span className="shrink-0 text-[10px] font-bold text-rose-700 uppercase">
+                        <span className="shrink-0 text-[10px] font-bold text-rose-700 uppercase lab:dark:text-rose-300">
                           Fell vs. {fallenBoss}
                         </span>
                       ) : entry.fellInFinal && isChampion ? (
-                        <span className="shrink-0 text-[10px] font-bold text-amber-700 uppercase">Fell in E4</span>
+                        <span className="shrink-0 text-[10px] font-bold text-amber-700 uppercase lab:dark:text-amber-300">Fell in E4</span>
                       ) : entry.level !== null ? (
-                        <span className="shrink-0 text-[11px] text-slate-500 tabular-nums">Lv.{entry.level}</span>
+                        <span className="shrink-0 text-[11px] text-slate-500 tabular-nums lab:text-[var(--ce-text-muted)]">Lv.{entry.level}</span>
                       ) : null}
                     </div>
-                    <div className="mt-1 text-[11px] text-slate-500">{entry.note || `Met at ${entry.locationName}`}</div>
+                    <div className="mt-1 text-[11px] text-slate-500 lab:text-[var(--ce-text-muted)]">{entry.note || `Met at ${entry.locationName}`}</div>
                   </div>
                 );
               })}

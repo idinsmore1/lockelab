@@ -12,6 +12,7 @@ const ATTRIBUTIONS = [
   { name: "Kingler Calc (VanillaNuzlockeCalc)", url: "https://www.kinglercalc.com/", role: "Trainer dataset format and bidirectional damage calculator workflow inspiration." },
   { name: "Bulbagarden Archives", url: "https://archives.bulbagarden.net/", role: "Core series game logos and Gen 4 trainer overworld sprites." },
   { name: "ROM Hack Creators", url: GITHUB_REPO_URL, role: "Community ROM hack developers whose work is supported by game patches (such as Drayano for Pokémon Renegade Platinum)." },
+  { name: "Plus Jakarta Sans (Tokotype)", url: "https://github.com/tokotype/PlusJakartaSans", role: "Variable UI typeface used in the Lab UI Style (SIL Open Font License 1.1)." },
 ] as const;
 
 const SECTION_META: Record<LegalSection, { tabLabel: string; title: string; subtitle: string; standaloneHref?: string }> = {

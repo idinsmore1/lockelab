@@ -29,17 +29,17 @@ import { FOCUS_RING, LOCKABLE_FIELD_LABELS } from "./ui";
 export { createInitialSaveSyncDecisions, needsRollbackChoice, validateSaveSyncDecisions };
 
 const DIFF_BADGE_CLS: Record<string, string> = {
-  added: "bg-emerald-100 text-emerald-800",
-  updated: "bg-indigo-100 text-indigo-800",
-  unchanged: "bg-slate-100 text-slate-500",
+  added: "bg-emerald-100 text-emerald-800 lab:border lab:border-emerald-300/70 lab:bg-emerald-50 lab:text-emerald-800 lab:dark:border-emerald-400/35 lab:dark:bg-emerald-500/15 lab:dark:text-emerald-200",
+  updated: "bg-indigo-100 text-indigo-800 lab:border lab:border-[var(--ce-accent-border)] lab:bg-[var(--ce-accent-soft)] lab:text-[var(--ce-accent-text)]",
+  unchanged: "bg-slate-100 text-slate-500 lab:border lab:border-[var(--ce-border)] lab:bg-[var(--ce-well)] lab:text-[var(--ce-text-muted)]",
 };
 
 const SIGNAL_STATUS_BADGE: Record<SaveProgressComparison["status"], { label: string; cls: string }> = {
-  newer: { label: "Newer", cls: "bg-emerald-100 text-emerald-800" },
-  same: { label: "Same", cls: "bg-slate-100 text-slate-600" },
-  older: { label: "Older", cls: "bg-rose-100 text-rose-800" },
-  mismatch: { label: "Mismatch", cls: "bg-amber-100 text-amber-900" },
-  unavailable: { label: "—", cls: "bg-slate-100 text-slate-400" },
+  newer: { label: "Newer", cls: "bg-emerald-100 text-emerald-800 lab:border lab:border-emerald-300/70 lab:bg-emerald-50 lab:text-emerald-800 lab:dark:border-emerald-400/35 lab:dark:bg-emerald-500/15 lab:dark:text-emerald-200" },
+  same: { label: "Same", cls: "bg-slate-100 text-slate-600 lab:border lab:border-[var(--ce-border)] lab:bg-[var(--ce-well)] lab:text-[var(--ce-text-muted)]" },
+  older: { label: "Older", cls: "bg-rose-100 text-rose-800 lab:border lab:border-rose-300/70 lab:bg-rose-50 lab:text-rose-800 lab:dark:border-rose-400/35 lab:dark:bg-rose-500/15 lab:dark:text-rose-200" },
+  mismatch: { label: "Mismatch", cls: "bg-amber-100 text-amber-900 lab:border lab:border-amber-300/80 lab:bg-amber-50 lab:text-amber-950 lab:dark:border-amber-400/35 lab:dark:bg-amber-500/15 lab:dark:text-amber-200" },
+  unavailable: { label: "—", cls: "bg-slate-100 text-slate-400 lab:bg-[var(--ce-well)] lab:text-[var(--ce-text-muted)]" },
 };
 
 const plural = (n: number, unit: string) => `${n} ${unit}${n === 1 ? "" : "s"}`;
@@ -140,8 +140,8 @@ export function SaveSyncReviewPanel({
     <div className="space-y-4">
       {/* Duplicate file info notice */}
       {plan.assessment.isDuplicateFile && (
-        <div role="status" className="flex items-start gap-2.5 rounded-xl border border-sky-200 bg-sky-50 px-3.5 py-2.5 text-xs text-sky-900">
-          <Info className="mt-0.5 h-4 w-4 shrink-0 text-sky-600" aria-hidden="true" />
+        <div role="status" className="flex items-start gap-2.5 rounded-xl border border-sky-200 bg-sky-50 px-3.5 py-2.5 text-xs text-sky-900 lab:rounded-lg lab:border-sky-300/80 lab:bg-sky-50 lab:text-sky-950 lab:dark:border-sky-400/35 lab:dark:bg-sky-500/15 lab:dark:text-sky-200">
+          <Info className="mt-0.5 h-4 w-4 shrink-0 text-sky-600 lab:dark:text-sky-300" aria-hidden="true" />
           <span>This save file is byte-for-byte identical to the last accepted save for this run.</span>
         </div>
       )}
@@ -150,16 +150,16 @@ export function SaveSyncReviewPanel({
       {rollbackRequired && (
         <section
           aria-label="Save progress review"
-          className="space-y-3 rounded-xl border border-amber-300 bg-amber-50/80 p-3.5 text-xs text-amber-950"
+          className="ce-sheet space-y-3 border-amber-300 bg-amber-50/80 p-3.5 text-xs text-amber-950 lab:border-amber-300 lab:bg-amber-50 lab:text-amber-950 lab:dark:border-amber-400/35 lab:dark:bg-amber-500/12 lab:dark:text-amber-100"
         >
           <div className="flex items-start gap-2.5">
             {plan.assessment.isTrainerMismatch ? (
-              <UserX className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" aria-hidden="true" />
+              <UserX className="mt-0.5 h-4 w-4 shrink-0 text-amber-700 lab:dark:text-amber-300" aria-hidden="true" />
             ) : (
-              <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" aria-hidden="true" />
+              <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-700 lab:dark:text-amber-300" aria-hidden="true" />
             )}
             <div className="min-w-0 space-y-1">
-              <h3 className="text-xs font-bold text-amber-950">
+              <h3 className="text-xs font-bold text-amber-950 lab:dark:text-amber-100">
                 {plan.assessment.isTrainerMismatch
                   ? "Different trainer detected"
                   : plan.assessment.isGameMismatch
@@ -168,7 +168,7 @@ export function SaveSyncReviewPanel({
                       ? "Conflicting save progress detected"
                       : "Potentially older save detected"}
               </h3>
-              <ul className="list-disc space-y-0.5 pl-4 text-amber-900">
+              <ul className="list-disc space-y-0.5 pl-4 text-amber-900 lab:dark:text-amber-200">
                 {plan.assessment.reasons.map((reason) => (
                   <li key={reason}>{reason}</li>
                 ))}
@@ -177,24 +177,24 @@ export function SaveSyncReviewPanel({
           </div>
 
           {visibleComparisons.length > 0 && (
-            <div className="overflow-x-auto rounded-lg border border-amber-200 bg-white">
-              <table className="w-full border-collapse text-left text-[11px]">
+            <div className="ce-well overflow-x-auto">
+              <table className="w-full border-collapse text-left text-[11px] tabular-nums">
                 <thead>
-                  <tr className="border-b border-amber-100 bg-amber-50/60 text-amber-900">
+                  <tr className="border-b border-amber-100 bg-amber-50/60 text-amber-900 lab:border-[var(--ce-border)] lab:bg-[var(--ce-well)] lab:text-[var(--ce-text-muted)]">
                     <th className="px-2.5 py-1.5 font-semibold">Signal</th>
                     <th className="px-2.5 py-1.5 font-semibold">Current run</th>
                     <th className="px-2.5 py-1.5 font-semibold">Incoming save</th>
                     <th className="px-2.5 py-1.5 text-right font-semibold">Status</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-slate-100 bg-[var(--ce-surface)] lab:divide-[var(--ce-border)] lab:bg-transparent">
                   {visibleComparisons.map((row) => {
                     const badge = SIGNAL_STATUS_BADGE[row.status];
                     return (
                       <tr key={row.signal}>
-                        <td className="px-2.5 py-1.5 font-medium text-slate-700">{row.label}</td>
-                        <td className="px-2.5 py-1.5 font-mono text-slate-600">{row.previous ?? "—"}</td>
-                        <td className="px-2.5 py-1.5 font-mono font-semibold text-slate-900">{row.incoming ?? "—"}</td>
+                        <td className="px-2.5 py-1.5 font-medium text-slate-700 lab:text-[var(--ce-text)]">{row.label}</td>
+                        <td className="px-2.5 py-1.5 font-mono text-slate-600 lab:text-[var(--ce-text-muted)]">{row.previous ?? "—"}</td>
+                        <td className="px-2.5 py-1.5 font-mono font-semibold text-slate-900 lab:text-[var(--ce-text)]">{row.incoming ?? "—"}</td>
                         <td className="px-2.5 py-1.5 text-right">
                           <span className={`inline-block rounded-md px-2 py-0.5 text-[10px] font-semibold ${badge.cls}`}>
                             {badge.label}
@@ -209,7 +209,7 @@ export function SaveSyncReviewPanel({
           )}
 
           <div className="space-y-1.5">
-            <span className="block text-[11px] font-semibold text-amber-950">How would you like to proceed?</span>
+            <span className="block text-[11px] font-semibold text-amber-950 lab:dark:text-amber-100">How would you like to proceed?</span>
             <div role="radiogroup" aria-label="Choose how to handle this save" className="grid grid-cols-1 gap-1.5 sm:grid-cols-3">
               {[
                 {
@@ -239,12 +239,12 @@ export function SaveSyncReviewPanel({
                     onClick={() => setRollbackAction(opt.value)}
                     className={`cursor-pointer rounded-lg border px-2.5 py-2 text-left transition disabled:cursor-not-allowed disabled:opacity-60 ${FOCUS_RING} ${
                       active
-                        ? "border-amber-600 bg-white ring-2 ring-amber-500/30"
-                        : "border-amber-200 bg-white/70 hover:border-amber-400 hover:bg-white"
+                        ? "border-amber-600 bg-[var(--ce-surface)] ring-2 ring-amber-500/30 lab:border-[var(--ce-accent)] lab:bg-[var(--ce-accent-soft)] lab:ring-1 lab:ring-[var(--ce-accent)]"
+                        : "border-amber-200 bg-[var(--ce-surface)]/70 hover:border-amber-400 hover:bg-[var(--ce-surface)] lab:border-[var(--ce-border)] lab:bg-[var(--ce-surface)] lab:hover:bg-[var(--ce-well)]"
                     }`}
                   >
-                    <div className="text-xs font-bold text-slate-900">{opt.title}</div>
-                    <div className="mt-0.5 text-[11px] text-slate-500">{opt.desc}</div>
+                    <div className="text-xs font-bold text-slate-900 lab:text-[var(--ce-text)]">{opt.title}</div>
+                    <div className="mt-0.5 text-[11px] text-slate-500 lab:text-[var(--ce-text-muted)]">{opt.desc}</div>
                   </button>
                 );
               })}
@@ -252,8 +252,8 @@ export function SaveSyncReviewPanel({
           </div>
 
           {rollbackAction === "create-separate-run" && (
-            <div className="rounded-lg border border-amber-200 bg-white p-2.5">
-              <label htmlFor="separate-run-name-input" className="block text-[11px] font-semibold text-slate-700">
+            <div className="ce-well p-2.5 lab:bg-[var(--ce-surface)]">
+              <label htmlFor="separate-run-name-input" className="block text-[11px] font-semibold text-slate-700 lab:text-[var(--ce-text)]">
                 New run name
               </label>
               <input
@@ -265,7 +265,7 @@ export function SaveSyncReviewPanel({
                   if (!disabled) onChangeDecisions({ ...decisions, separateRunName: e.target.value });
                 }}
                 placeholder={`${run.name} (Copy)`}
-                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-base sm:text-xs text-slate-900 focus:border-indigo-500 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
+                className="ce-input mt-1 px-2.5 py-1.5 text-base sm:text-xs disabled:cursor-not-allowed disabled:opacity-60"
               />
             </div>
           )}
@@ -276,15 +276,15 @@ export function SaveSyncReviewPanel({
         <>
           {/* Ambiguous matches section */}
           {plan.ambiguousMatches.length > 0 && (
-            <section aria-label="Confirm Pokémon matches" className="space-y-2.5 rounded-xl border border-indigo-200 bg-indigo-50/60 p-3.5">
+            <section aria-label="Confirm Pokémon matches" className="ce-sheet space-y-2.5 p-3.5 lab:border-[var(--ce-accent-border)]">
               <div className="flex items-start justify-between gap-2">
                 <div className="flex items-start gap-2">
-                  <GitCompareArrows className="mt-0.5 h-4 w-4 shrink-0 text-indigo-600" aria-hidden="true" />
+                  <GitCompareArrows className="mt-0.5 h-4 w-4 shrink-0 text-indigo-600 lab:text-[var(--ce-accent-text)]" aria-hidden="true" />
                   <div>
-                    <h3 className="text-xs font-bold text-indigo-950">
+                    <h3 className="text-xs font-bold text-indigo-950 lab:text-[var(--ce-text)]">
                       Confirm {plural(plan.ambiguousMatches.length, "Pokémon match")}
                     </h3>
-                    <p className="text-[11px] text-indigo-800/80">
+                    <p className="text-[11px] text-indigo-800/80 lab:text-[var(--ce-text-muted)]">
                       Choose an existing tracker entry or create a new one. Confirmed matches are remembered across future imports.
                     </p>
                   </div>
@@ -296,26 +296,26 @@ export function SaveSyncReviewPanel({
                   const monEntry = bundle.pokemon[amb.pokemonSlug];
                   const selectedTarget = decisions.matchChoices?.[amb.saveItemId] ?? "";
                   return (
-                    <div key={amb.saveItemId} className="rounded-xl border border-indigo-200/80 bg-white p-2.5">
+                    <div key={amb.saveItemId} className="ce-well p-2.5">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex min-w-0 items-center gap-2">
                           {monEntry && <PokemonSprite meta={bundle.meta} pokemon={monEntry} size={36} />}
                           <div className="min-w-0">
                             <div className="flex flex-wrap items-center gap-1.5 text-xs">
-                              <span className="truncate font-bold text-slate-900">
+                              <span className="truncate font-bold text-slate-900 lab:text-[var(--ce-text)]">
                                 {amb.nickname || amb.displayName}
                               </span>
-                              {amb.nickname && <span className="text-[11px] text-slate-400">({amb.displayName})</span>}
-                              <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600">
+                              {amb.nickname && <span className="text-[11px] text-slate-400 lab:text-[var(--ce-text-muted)]">({amb.displayName})</span>}
+                              <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600 tabular-nums lab:bg-[var(--ce-well)] lab:text-[var(--ce-text-muted)]">
                                 Lv. {amb.level ?? "?"}
                               </span>
                               {amb.isIdentityCollision && (
-                                <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800">
+                                <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800 lab:bg-amber-50 lab:text-amber-950 lab:dark:bg-amber-500/15 lab:dark:text-amber-200">
                                   Identity collision
                                 </span>
                               )}
                             </div>
-                            <p className="mt-0.5 text-[11px] text-slate-500">{amb.reason}</p>
+                            <p className="mt-0.5 text-[11px] text-slate-500 lab:text-[var(--ce-text-muted)]">{amb.reason}</p>
                           </div>
                         </div>
 
@@ -324,7 +324,7 @@ export function SaveSyncReviewPanel({
                           disabled={disabled}
                           value={selectedTarget}
                           onChange={(e) => setMatchChoice(amb.saveItemId, e.target.value)}
-                          className={`max-w-full rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-base sm:text-xs font-medium text-slate-800 disabled:cursor-not-allowed disabled:opacity-60 sm:max-w-[260px] ${FOCUS_RING}`}
+                          className={`ce-input max-w-full px-2.5 py-1.5 text-base font-medium sm:max-w-[260px] sm:text-xs disabled:cursor-not-allowed disabled:opacity-60 ${FOCUS_RING}`}
                         >
                           <option disabled value="">Choose a match</option>
                           <option value="new">Create as new encounter</option>
@@ -355,14 +355,14 @@ export function SaveSyncReviewPanel({
 
           {/* Missing Pokémon section (only for complete PC box reads) */}
           {effectiveMissing.length > 0 && (
-            <section aria-label="Missing Pokémon review" className="space-y-2.5 rounded-xl border border-rose-200 bg-rose-50/60 p-3.5">
+            <section aria-label="Missing Pokémon review" className="ce-sheet space-y-2.5 border-rose-200 bg-rose-50/60 p-3.5 lab:border-rose-300/80 lab:bg-rose-50 lab:dark:border-rose-400/35 lab:dark:bg-rose-500/12">
               <div className="flex items-start gap-2">
-                <Skull className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" aria-hidden="true" />
+                <Skull className="mt-0.5 h-4 w-4 shrink-0 text-rose-600 lab:dark:text-rose-300" aria-hidden="true" />
                 <div>
-                  <h3 className="text-xs font-bold text-rose-950">
+                  <h3 className="text-xs font-bold text-rose-950 lab:dark:text-rose-100">
                     {plural(effectiveMissing.length, "previously matched Pokémon")} missing from this save
                   </h3>
-                  <p className="text-[11px] text-rose-800/80">
+                  <p className="text-[11px] text-rose-800/80 lab:dark:text-rose-200">
                     Choose what happened to each Pokémon. Encounter history and notes are preserved in every case.
                   </p>
                 </div>
@@ -377,29 +377,29 @@ export function SaveSyncReviewPanel({
                   return (
                     <div
                       key={missing.locationId}
-                      className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-rose-200/70 bg-white p-2.5"
+                      className="ce-well flex flex-wrap items-center justify-between gap-2 p-2.5"
                     >
                       <div className="flex min-w-0 items-center gap-2">
                         {monEntry && <PokemonSprite meta={bundle.meta} pokemon={monEntry} size={36} />}
                         <div className="min-w-0">
-                          <div className="truncate text-xs font-bold text-slate-900">
+                          <div className="truncate text-xs font-bold text-slate-900 lab:text-[var(--ce-text)]">
                             {displayName}
                             {rec.nickname.trim() && monEntry ? (
-                              <span className="ml-1 font-normal text-slate-400">({monEntry.display_name})</span>
+                              <span className="ml-1 font-normal text-slate-400 lab:text-[var(--ce-text-muted)]">({monEntry.display_name})</span>
                             ) : null}
                           </div>
-                          <div className="truncate text-[11px] text-slate-500">
+                          <div className="truncate text-[11px] text-slate-500 lab:text-[var(--ce-text-muted)]">
                             {formatLocName(missing.locationId)} · Lv. {rec.level ?? "?"} · was {rec.status}
                           </div>
                         </div>
                       </div>
 
-                      <div role="group" aria-label={`Status for missing ${displayName}`} className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5">
+                      <div role="group" aria-label={`Status for missing ${displayName}`} className="ce-well inline-flex rounded-lg p-0.5">
                         {(
                           [
-                            { value: "dead", label: "Mark Dead", activeCls: "bg-rose-600 text-white shadow-2xs" },
-                            { value: "released", label: "Released", activeCls: "bg-amber-600 text-white shadow-2xs" },
-                            { value: "keep", label: "Keep", activeCls: "bg-white text-slate-900 shadow-2xs" },
+                            { value: "dead", label: "Mark Dead", activeCls: "bg-rose-600 text-white" },
+                            { value: "released", label: "Released", activeCls: "bg-amber-600 text-white" },
+                            { value: "keep", label: "Keep", activeCls: "ce-btn-secondary px-2.5 py-1 text-[11px] font-semibold" },
                           ] as const
                         ).map((opt) => {
                           const active = currentChoice === opt.value;
@@ -411,7 +411,7 @@ export function SaveSyncReviewPanel({
                               disabled={disabled}
                               onClick={() => setMissingChoice(missing.locationId, opt.value)}
                               className={`cursor-pointer rounded-md px-2.5 py-1 text-[11px] font-semibold transition disabled:cursor-not-allowed disabled:opacity-60 ${
-                                active ? opt.activeCls : "text-slate-600 hover:text-slate-900"
+                                active ? opt.activeCls : "text-slate-600 hover:text-slate-900 lab:text-[var(--ce-text-muted)] lab:hover:text-[var(--ce-text)]"
                               }`}
                             >
                               {opt.label}
@@ -427,37 +427,37 @@ export function SaveSyncReviewPanel({
           )}
 
           {!plan.pcBoxesComplete && (
-            <div className="flex items-start gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-[11px] text-slate-600">
-              <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
+            <div className="ce-well flex items-start gap-2 rounded-xl px-3 py-2 text-[11px] text-slate-600 lab:text-[var(--ce-text-muted)]">
+              <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400 lab:text-[var(--ce-text-muted)]" aria-hidden="true" />
               <span>Partial / party-only read — boxed Pokémon are left untouched and will not trigger missing-Pokémon prompts.</span>
             </div>
           )}
 
           {/* Summary pills */}
-          <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
-            <span className="rounded-md bg-emerald-100 px-2.5 py-0.5 text-emerald-800">+{plan.addedCount} new</span>
-            <span className="rounded-md bg-indigo-100 px-2.5 py-0.5 text-indigo-800">~{plan.updatedCount} updated</span>
-            <span className="rounded-md bg-slate-100 px-2.5 py-0.5 text-slate-600">{plan.unchangedCount} unchanged</span>
+          <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold tabular-nums">
+            <span className="rounded-md bg-emerald-100 px-2.5 py-0.5 text-emerald-800 lab:border lab:border-emerald-300/70 lab:bg-emerald-50 lab:dark:border-emerald-400/35 lab:dark:bg-emerald-500/15 lab:dark:text-emerald-200">+{plan.addedCount} new</span>
+            <span className="rounded-md bg-indigo-100 px-2.5 py-0.5 text-indigo-800 lab:border lab:border-[var(--ce-accent-border)] lab:bg-[var(--ce-accent-soft)] lab:text-[var(--ce-accent-text)]">~{plan.updatedCount} updated</span>
+            <span className="rounded-md bg-slate-100 px-2.5 py-0.5 text-slate-600 lab:border lab:border-[var(--ce-border)] lab:bg-[var(--ce-well)] lab:text-[var(--ce-text-muted)]">{plan.unchangedCount} unchanged</span>
             {plan.lockedFieldsPreservedCount > 0 && (
-              <span className="inline-flex items-center gap-1 rounded-md border border-amber-300 bg-amber-50 px-2.5 py-0.5 text-amber-900">
+              <span className="inline-flex items-center gap-1 rounded-md border border-amber-300 bg-amber-50 px-2.5 py-0.5 text-amber-900 lab:dark:border-amber-400/35 lab:dark:bg-amber-500/15 lab:dark:text-amber-200">
                 <Lock className="h-3 w-3" aria-hidden="true" />
                 <span>{plural(plan.lockedFieldsPreservedCount, "locked field")} preserved</span>
               </span>
             )}
             {plan.badgesToMark.length > 0 && (
-              <span className="inline-flex items-center gap-1 rounded-md bg-amber-100 px-2.5 py-0.5 text-amber-900">
+              <span className="inline-flex items-center gap-1 rounded-md bg-amber-100 px-2.5 py-0.5 text-amber-900 lab:border lab:border-amber-300/80 lab:bg-amber-50 lab:dark:border-amber-400/35 lab:dark:bg-amber-500/15 lab:dark:text-amber-200">
                 <Award className="h-3 w-3" aria-hidden="true" />
                 <span>+{plural(plan.badgesToMark.length, "badge")}</span>
               </span>
             )}
             {plan.badgesToUnmark.length > 0 && decisions.rollbackAction === "accept-save" && (
-              <span className="inline-flex items-center gap-1 rounded-md bg-rose-100 px-2.5 py-0.5 text-rose-800">
+              <span className="inline-flex items-center gap-1 rounded-md bg-rose-100 px-2.5 py-0.5 text-rose-800 lab:border lab:border-rose-300/80 lab:bg-rose-50 lab:dark:border-rose-400/35 lab:dark:bg-rose-500/15 lab:dark:text-rose-200">
                 <Award className="h-3 w-3" aria-hidden="true" />
                 <span>−{plural(plan.badgesToUnmark.length, "badge")}</span>
               </span>
             )}
             {plan.storyBossesToMark.length > 0 && (
-              <span className="inline-flex items-center gap-1 rounded-md bg-amber-100/80 px-2.5 py-0.5 text-amber-900">
+              <span className="inline-flex items-center gap-1 rounded-md bg-amber-100/80 px-2.5 py-0.5 text-amber-900 lab:border lab:border-amber-300/80 lab:bg-amber-50 lab:dark:border-amber-400/35 lab:dark:bg-amber-500/15 lab:dark:text-amber-200">
                 <span>+{plural(plan.storyBossesToMark.length, "prior boss")}</span>
               </span>
             )}
@@ -466,11 +466,11 @@ export function SaveSyncReviewPanel({
           {/* Diff list */}
           {showDiffList && (
             plan.items.length === 0 ? (
-              <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-6 text-center text-xs text-slate-500">
+              <div className="ce-well rounded-xl px-4 py-6 text-center text-xs text-slate-500 lab:text-[var(--ce-text-muted)]">
                 No matching Pokémon found in this save file.
               </div>
             ) : (
-              <div className="max-h-72 divide-y divide-slate-100 overflow-y-auto rounded-xl border border-slate-200 bg-white">
+              <div className="ce-sheet max-h-72 space-y-1.5 overflow-y-auto p-2">
                 {plan.items.map((item) => {
                   const pokemon = item.record.pokemonSlug ? bundle.pokemon[item.record.pokemonSlug] : null;
                   if (!pokemon) return null;
@@ -486,33 +486,33 @@ export function SaveSyncReviewPanel({
                     <div
                       key={item.id}
                       style={{ contentVisibility: "auto", containIntrinsicSize: "auto 52px" }}
-                      className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-xs"
+                      className="ce-well flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-xs"
                     >
                       <div className="flex min-w-0 items-center gap-2.5">
                         <PokemonSprite meta={bundle.meta} pokemon={pokemon} size={36} />
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="truncate font-semibold text-slate-900">
+                            <span className="truncate font-semibold text-slate-900 lab:text-[var(--ce-text)]">
                               {item.record.nickname || pokemon.display_name}
                             </span>
-                            {item.record.nickname && <span className="text-[11px] text-slate-400">({pokemon.display_name})</span>}
+                            {item.record.nickname && <span className="text-[11px] text-slate-400 lab:text-[var(--ce-text-muted)]">({pokemon.display_name})</span>}
                             <span className={`rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase ${DIFF_BADGE_CLS[isMatchedViaReview ? "updated" : item.kind] ?? DIFF_BADGE_CLS.unchanged}`}>
                               {isMatchedViaReview ? "matched" : item.kind}
                             </span>
                             {item.record.status === "dead" && (
-                              <span className="rounded bg-red-100 px-1.5 py-0.5 text-[10px] font-semibold text-red-700 uppercase">Dead</span>
+                              <span className="rounded bg-red-100 px-1.5 py-0.5 text-[10px] font-semibold text-red-700 uppercase lab:bg-rose-50 lab:text-rose-800 lab:dark:bg-rose-500/15 lab:dark:text-rose-200">Dead</span>
                             )}
                             {item.lockedFieldsPreserved.length > 0 && (
                               <span
                                 title={`Preserved locked fields: ${item.lockedFieldsPreserved.map((f) => LOCKABLE_FIELD_LABELS[f]).join(", ")}`}
-                                className="inline-flex items-center gap-0.5 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800"
+                                className="inline-flex items-center gap-0.5 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800 lab:bg-amber-50 lab:text-amber-950 lab:dark:bg-amber-500/15 lab:dark:text-amber-200"
                               >
                                 <Lock className="h-2.5 w-2.5" aria-hidden="true" />
                                 <span>{item.lockedFieldsPreserved.map((f) => LOCKABLE_FIELD_LABELS[f]).join(", ")}</span>
                               </span>
                             )}
                           </div>
-                          <div className="truncate text-[11px] text-slate-500">
+                          <div className="truncate text-[11px] text-slate-500 lab:text-[var(--ce-text-muted)]">
                             Lv. {item.record.level ?? "?"}
                             {item.record.nature ? ` · ${titleCaseSlug(item.record.nature)}` : ""}
                             {item.record.ability ? ` · ${titleCaseSlug(item.record.ability)}` : ""}
@@ -526,7 +526,7 @@ export function SaveSyncReviewPanel({
                           disabled={disabled}
                           value={currentLocId}
                           onChange={(e) => setLocationOverride(item.id, e.target.value)}
-                          className="max-w-[170px] truncate rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] text-slate-700 focus:border-indigo-500 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
+                          className="ce-input max-w-[170px] truncate px-2 py-1 text-[11px] disabled:cursor-not-allowed disabled:opacity-60"
                         >
                           {item.needsCustomLocation && (
                             <option value={item.record.locationId}>{item.customLocationName ?? "Custom location"}</option>
@@ -537,7 +537,7 @@ export function SaveSyncReviewPanel({
                           ))}
                         </select>
                       ) : (
-                        <span className="shrink-0 text-[11px] text-slate-400">{locLabel}</span>
+                        <span className="shrink-0 text-[11px] text-slate-400 lab:text-[var(--ce-text-muted)]">{locLabel}</span>
                       )}
                     </div>
                   );
@@ -549,8 +549,8 @@ export function SaveSyncReviewPanel({
       )}
 
       {validationError && (
-        <div role="alert" className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-800">
-          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" aria-hidden="true" />
+        <div role="alert" className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-800 lab:rounded-lg lab:border-rose-300/80 lab:dark:border-rose-400/35 lab:dark:bg-rose-500/15 lab:dark:text-rose-200">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600 lab:dark:text-rose-300" aria-hidden="true" />
           <span>{validationError}</span>
         </div>
       )}

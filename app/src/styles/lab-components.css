@@ -1,0 +1,731 @@
+/* ============================================================================
+ * LockeLab Canonical `@layer components` Primitive Set (`.ce-*`)
+ *
+ * Cascade & Coexistence Rule (ADR 0001, #45, #47, #53):
+ * - All 9 primitives provide an `Original` baseline matching LockeLab's
+ *   pre-overhaul appearance pixel-for-pixel, and `[data-ui-style="lab"]`
+ *   overrides that apply the 4-plane hierarchy, tactile radius ladder
+ *   (`16px / 14px / 8px / 6–4px`), top-rim bevels, and motion grammar.
+ * - Whenever an element adopts a `.ce-*` primitive, strip raw `bg-white`,
+ *   `bg-slate-50`, `bg-slate-900`, `border-slate-200`, and `shadow-*` utilities
+ *   so `Original`'s unlayered dark/warm overrides never collide with
+ *   `@layer components`.
+ * ============================================================================ */
+
+@layer components {
+  /* 1. Plane 3: Primary Sheet / Card */
+  .ce-sheet {
+    background-color: var(--ce-surface);
+    border: 1px solid var(--ce-border);
+    border-radius: 0.75rem;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    color: var(--ce-text);
+  }
+
+  [data-ui-style="lab"] .ce-sheet {
+    border-radius: var(--ce-radius-sheet);
+    box-shadow: var(--ce-rim-sheet), var(--ce-shadow-sheet);
+  }
+
+  /* 2. Lab-only Plane 3 Sheet (transparent & borderless in Original) */
+  .ce-sheet-lab {
+    background-color: transparent;
+    border: 0 solid transparent;
+    box-shadow: none;
+  }
+
+  [data-ui-style="lab"] .ce-sheet-lab {
+    background-color: var(--ce-surface);
+    border: 1px solid var(--ce-border);
+    border-radius: var(--ce-radius-sheet);
+    box-shadow: var(--ce-rim-sheet), var(--ce-shadow-sheet);
+    color: var(--ce-text);
+  }
+
+  /* 3. Plane 2: Recessed Well (tonal inset fill + hairline border, zero shadow) */
+  .ce-well {
+    background-color: var(--ce-surface-muted);
+    border: 1px solid var(--ce-border);
+    border-radius: 0.5rem;
+    box-shadow: none;
+  }
+
+  [data-ui-style="lab"] .ce-well {
+    background-color: var(--ce-well);
+    border: 1px solid var(--ce-border);
+    border-radius: var(--ce-radius-control);
+    box-shadow: none;
+  }
+
+  /* 4. Plane 4: Floating Overlay (modals, drawers, popovers, tooltips) */
+  .ce-floating {
+    background-color: var(--ce-surface);
+    border: 1px solid var(--ce-border);
+    border-radius: 1rem;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+    color: var(--ce-text);
+  }
+
+  [data-ui-style="lab"] .ce-floating {
+    background-color: var(--ce-floating);
+    border: 1px solid var(--ce-border);
+    border-radius: var(--ce-radius-floating);
+    box-shadow: var(--ce-rim-sheet), var(--ce-shadow-floating);
+    color: var(--ce-text);
+  }
+
+  /* 5. Overlay Backdrop Scrim */
+  .ce-scrim {
+    background-color: rgba(15, 23, 42, 0.5);
+  }
+
+  [data-theme-mode="dark"] .ce-scrim {
+    background-color: rgba(0, 0, 0, 0.58);
+  }
+
+  [data-ui-style="lab"] .ce-scrim {
+    background-color: var(--ce-scrim-bg);
+  }
+
+  /* 6. Inputs, Selects, and Textareas */
+  .ce-input {
+    width: 100%;
+    border-radius: 0.5rem;
+    border: 1px solid var(--color-slate-300, var(--ce-border));
+    background-color: var(--ce-surface);
+    padding: 0.5rem 0.75rem;
+    font-size: 1rem;
+    line-height: 1.5rem;
+    color: var(--ce-text);
+  }
+
+  .ce-input::placeholder {
+    color: var(--color-slate-400, #94a3b8);
+  }
+
+  .ce-input:focus {
+    outline: none;
+    border-color: var(--ce-accent);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--ce-accent) 22%, transparent);
+  }
+
+  @media (min-width: 640px) {
+    .ce-input {
+      font-size: 0.875rem;
+      line-height: 1.25rem;
+    }
+  }
+
+  [data-ui-style="lab"] .ce-input {
+    min-height: var(--ce-control-height-mobile);
+    border-radius: var(--ce-radius-control);
+    border: 1px solid var(--ce-border);
+    background-color: var(--ce-surface);
+    font-size: 1rem; /* 16px on mobile to prevent iOS Safari auto-zoom */
+    color: var(--ce-text);
+    transition:
+      border-color var(--ce-dur-micro) var(--ce-ease-micro),
+      box-shadow var(--ce-dur-micro) var(--ce-ease-micro),
+      background-color var(--ce-dur-micro) var(--ce-ease-micro);
+  }
+
+  [data-ui-style="lab"] .ce-input::placeholder {
+    color: var(--ce-text-muted);
+    opacity: 0.75;
+  }
+
+  [data-ui-style="lab"] .ce-input:focus {
+    border-color: var(--ce-accent);
+    box-shadow: 0 0 0 2.5px color-mix(in srgb, var(--ce-accent) 24%, transparent);
+  }
+
+  @media (min-width: 640px) {
+    [data-ui-style="lab"] .ce-input {
+      min-height: var(--ce-control-height-desktop);
+      padding-top: 0.375rem;
+      padding-bottom: 0.375rem;
+      font-size: var(--ce-text-body-size);
+    }
+  }
+
+  /* 7. Primary CTA Button */
+  .ce-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    border-radius: 0.5rem;
+    border: 1px solid transparent;
+    background-color: var(--ce-accent);
+    padding: 0.375rem 0.875rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #ffffff;
+    transition: background-color 150ms ease;
+  }
+
+  .ce-btn-primary:hover:not(:disabled) {
+    background-color: var(--ce-accent-hover);
+  }
+
+  [data-ui-style="lab"] .ce-btn-primary {
+    min-height: var(--ce-control-height-mobile);
+    border-radius: var(--ce-radius-control);
+    border-color: color-mix(in srgb, var(--ce-accent-hover) 65%, transparent);
+    background-color: var(--ce-accent);
+    color: var(--ce-accent-fg);
+    box-shadow: var(--ce-rim-control), var(--ce-shadow-control);
+    transition:
+      background-color var(--ce-dur-micro) var(--ce-ease-micro),
+      box-shadow var(--ce-dur-micro) var(--ce-ease-micro),
+      transform var(--ce-dur-micro) var(--ce-ease-micro);
+  }
+
+  [data-ui-style="lab"] .ce-btn-primary:hover:not(:disabled) {
+    background-color: var(--ce-accent-hover);
+  }
+
+  [data-ui-style="lab"] .ce-btn-primary:active:not(:disabled) {
+    transform: translateY(0.5px);
+  }
+
+  @media (min-width: 640px) {
+    [data-ui-style="lab"] .ce-btn-primary {
+      min-height: var(--ce-control-height-desktop);
+    }
+  }
+
+  /* 8. Secondary Button / Action Chip */
+  .ce-btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    border-radius: 0.5rem;
+    border: 1px solid var(--ce-border);
+    background-color: var(--ce-surface);
+    padding: 0.375rem 0.75rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--ce-text);
+    transition: background-color 150ms ease, border-color 150ms ease;
+  }
+
+  .ce-btn-secondary:hover:not(:disabled) {
+    background-color: var(--ce-surface-muted);
+  }
+
+  [data-ui-style="lab"] .ce-btn-secondary {
+    min-height: var(--ce-control-height-mobile);
+    border-radius: var(--ce-radius-control);
+    border: 1px solid var(--ce-border);
+    background-color: var(--ce-surface);
+    color: var(--ce-text);
+    box-shadow: var(--ce-rim-sheet), 0 1px 2px rgba(15, 23, 42, 0.04);
+    transition:
+      background-color var(--ce-dur-micro) var(--ce-ease-micro),
+      border-color var(--ce-dur-micro) var(--ce-ease-micro),
+      transform var(--ce-dur-micro) var(--ce-ease-micro);
+  }
+
+  [data-ui-style="lab"] .ce-btn-secondary:hover:not(:disabled) {
+    background-color: var(--ce-well);
+  }
+
+  [data-ui-style="lab"] .ce-btn-secondary:active:not(:disabled) {
+    transform: translateY(0.5px);
+  }
+
+  @media (min-width: 640px) {
+    [data-ui-style="lab"] .ce-btn-secondary {
+      min-height: var(--ce-control-height-desktop);
+    }
+  }
+
+  /* 9. Quiet / Ghost Row Action Button (zero layout shift) */
+  .ce-btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    border-radius: 0.5rem;
+    border: 1px solid transparent;
+    background-color: transparent;
+    padding: 0.25rem 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--ce-text-muted, var(--ce-search-text));
+    transition: background-color 150ms ease, color 150ms ease;
+  }
+
+  .ce-btn-ghost:hover:not(:disabled),
+  .ce-btn-ghost:focus-visible:not(:disabled) {
+    background-color: var(--ce-surface-muted);
+    color: var(--ce-text);
+  }
+
+  [data-ui-style="lab"] .ce-btn-ghost {
+    border-radius: var(--ce-radius-control);
+    color: var(--ce-text-muted);
+    transition:
+      background-color var(--ce-dur-micro) var(--ce-ease-micro),
+      border-color var(--ce-dur-micro) var(--ce-ease-micro),
+      color var(--ce-dur-micro) var(--ce-ease-micro);
+  }
+
+  [data-ui-style="lab"] .ce-btn-ghost:hover:not(:disabled),
+  [data-ui-style="lab"] .ce-btn-ghost:focus-visible:not(:disabled) {
+    background-color: var(--ce-well);
+    border-color: var(--ce-border);
+    color: var(--ce-text);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-ui-style="lab"] .ce-input,
+    [data-ui-style="lab"] .ce-btn-primary,
+    [data-ui-style="lab"] .ce-btn-secondary,
+    [data-ui-style="lab"] .ce-btn-ghost {
+      transition: none;
+    }
+    [data-ui-style="lab"] .ce-btn-primary:active:not(:disabled),
+    [data-ui-style="lab"] .ce-btn-secondary:active:not(:disabled) {
+      transform: none;
+    }
+  }
+
+  /* --------------------------------------------------------------------------
+   * 10. Shared UI Primitive Helpers (SegmentedControl, PokemonChip)
+   * -------------------------------------------------------------------------- */
+  :root:not([data-ui-style="lab"]) .ce-segmented-track {
+    background-color: var(--color-slate-100, var(--ce-bg));
+  }
+
+  .ce-segmented-active {
+    border: 1px solid transparent;
+    background-color: var(--ce-surface);
+    font-weight: 600;
+    color: var(--color-indigo-700, var(--ce-accent));
+    box-shadow: 0 1px 1px 0 rgba(0, 0, 0, 0.05);
+  }
+
+  [data-ui-style="lab"] .ce-segmented-active {
+    border: 1px solid var(--ce-border);
+    background-color: var(--ce-surface);
+    font-weight: 600;
+    color: var(--ce-accent-text);
+    box-shadow: var(--ce-rim-sheet), 0 1px 2px rgba(15, 23, 42, 0.06);
+  }
+
+  :root:not([data-ui-style="lab"]) .ce-chip-idle:hover:not(:disabled) {
+    border-color: var(--color-slate-300, var(--ce-border));
+    background-color: var(--ce-surface-muted);
+  }
+
+  :root:not([data-ui-style="lab"]) .ce-chip-active {
+    border-color: var(--color-indigo-600, var(--ce-accent));
+    background-color: var(--color-indigo-50, var(--ce-accent-soft));
+    color: var(--color-indigo-900, var(--ce-text));
+  }
+
+  [data-ui-style="lab"] .ce-chip-active {
+    border-color: var(--ce-accent);
+    background-color: var(--ce-accent-soft);
+    color: var(--ce-accent-text);
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ce-accent) 18%, transparent);
+  }
+
+  /* --------------------------------------------------------------------------
+   * 11. ModalShell Unified Chrome, Structural Easing & CSS-Only tone="dark"
+   * -------------------------------------------------------------------------- */
+  [data-ui-style="lab"] .ce-floating.ce-sheet-enter {
+    animation-duration: var(--ce-dur-structural);
+    animation-timing-function: var(--ce-ease-structural);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-ui-style="lab"] .ce-floating.ce-sheet-enter {
+      animation: none;
+    }
+  }
+
+  /* Original: preserve dark-slate chrome on tone="dark" across all 12 themes */
+  :root:not([data-ui-style="lab"]) .ce-floating[data-modal-tone="dark"] {
+    background-color: #161e2e;
+    border-color: rgba(51, 65, 85, 0.8);
+    color: #f1f5f9;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+  }
+
+  :root:not([data-ui-style="lab"]) [data-modal-tone="dark"] .ce-modal-header {
+    border-bottom-color: #1e293b;
+  }
+
+  :root:not([data-ui-style="lab"]) [data-modal-tone="dark"] .ce-modal-footer {
+    border-top-color: #1e293b;
+    background-color: rgba(15, 23, 42, 0.4);
+  }
+
+  :root:not([data-ui-style="lab"]) [data-modal-tone="dark"] .ce-modal-handle {
+    background-color: #475569;
+  }
+
+  :root:not([data-ui-style="lab"]) [data-modal-tone="dark"] .ce-modal-title {
+    color: #ffffff;
+  }
+
+  :root:not([data-ui-style="lab"]) [data-modal-tone="dark"] .ce-modal-subtitle {
+    color: #94a3b8;
+  }
+
+  :root:not([data-ui-style="lab"]) [data-modal-tone="dark"] .ce-modal-close {
+    color: #94a3b8;
+    border-color: transparent;
+    background-color: transparent;
+  }
+
+  :root:not([data-ui-style="lab"]) [data-modal-tone="dark"] .ce-modal-close:hover {
+    background-color: #1e293b;
+    color: #ffffff;
+  }
+
+  :root:not([data-ui-style="lab"]) [data-modal-variant="drawer"] .ce-modal-close {
+    border-color: var(--ce-border);
+    background-color: var(--ce-surface);
+    color: var(--color-slate-600, var(--ce-text));
+  }
+
+  :root:not([data-ui-style="lab"]) [data-modal-variant="drawer"] .ce-modal-close:hover {
+    background-color: var(--ce-surface-muted);
+    color: var(--ce-text);
+  }
+
+  :root:not([data-ui-style="lab"]) [data-modal-variant="modal"]:not([data-modal-tone="dark"]) .ce-modal-close {
+    border-color: transparent;
+    background-color: transparent;
+    color: var(--color-slate-400, #94a3b8);
+  }
+
+  :root:not([data-ui-style="lab"]) [data-modal-variant="modal"]:not([data-modal-tone="dark"]) .ce-modal-close:hover {
+    background-color: var(--ce-surface-muted);
+    color: var(--color-slate-600, #475569);
+  }
+
+  /* Unified Lab tactile close button across modal, drawer, and tone="dark" */
+  [data-ui-style="lab"] .ce-modal-close {
+    border: 1px solid transparent;
+    background-color: transparent;
+    color: var(--ce-text-muted);
+    transition:
+      background-color var(--ce-dur-micro) var(--ce-ease-micro),
+      border-color var(--ce-dur-micro) var(--ce-ease-micro),
+      color var(--ce-dur-micro) var(--ce-ease-micro);
+  }
+
+  [data-ui-style="lab"] .ce-modal-close:hover {
+    border-color: var(--ce-border);
+    background-color: var(--ce-well);
+    color: var(--ce-text);
+  }
+
+  [data-ui-style="lab"] .ce-modal-close:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--ce-accent) 45%, transparent);
+  }
+
+  /* --------------------------------------------------------------------------
+   * 12. KeyboardShortcutsModal Theme-Following Interior (Dark in Original, Theme in Lab)
+   * -------------------------------------------------------------------------- */
+  :root:not([data-ui-style="lab"]) .ce-shortcut-icon {
+    border: 1px solid rgba(99, 102, 241, 0.2);
+    background-color: rgba(99, 102, 241, 0.1);
+    color: #818cf8;
+  }
+
+  [data-ui-style="lab"] .ce-shortcut-icon {
+    border: 1px solid var(--ce-accent-border);
+    background-color: var(--ce-accent-soft);
+    color: var(--ce-accent-text);
+  }
+
+  :root:not([data-ui-style="lab"]) .ce-shortcut-heading {
+    color: #818cf8;
+  }
+
+  [data-ui-style="lab"] .ce-shortcut-heading {
+    color: var(--ce-accent-text);
+  }
+
+  :root:not([data-ui-style="lab"]) .ce-shortcut-row {
+    border-color: rgba(51, 65, 85, 0.4);
+    border-radius: 0.75rem;
+    background-color: rgba(30, 41, 59, 0.5);
+    color: #e2e8f0;
+  }
+
+  [data-ui-style="lab"] .ce-shortcut-row {
+    color: var(--ce-text);
+  }
+
+  :root:not([data-ui-style="lab"]) .ce-shortcut-muted {
+    color: #94a3b8;
+  }
+
+  [data-ui-style="lab"] .ce-shortcut-muted {
+    color: var(--ce-text-muted);
+  }
+
+  :root:not([data-ui-style="lab"]) .ce-shortcut-kbd {
+    border: 1px solid #334155;
+    border-radius: 0.25rem;
+    background-color: #0f172a;
+    color: #e2e8f0;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.25);
+  }
+
+  [data-ui-style="lab"] .ce-shortcut-kbd {
+    border: 1px solid var(--ce-border);
+    border-radius: var(--ce-radius-tag);
+    background-color: var(--ce-surface);
+    color: var(--ce-text);
+    box-shadow: var(--ce-rim-sheet), inset 0 -1px 0 var(--ce-border);
+  }
+
+  :root:not([data-ui-style="lab"]) .ce-shortcut-cta {
+    border-color: transparent;
+    border-radius: 0.75rem;
+    background-color: #4f46e5;
+    padding: 0.5rem 1rem;
+    color: #ffffff;
+    box-shadow: 0 10px 15px -3px rgba(79, 70, 229, 0.2);
+  }
+
+  :root:not([data-ui-style="lab"]) .ce-shortcut-cta:hover:not(:disabled) {
+    background-color: #6366f1;
+  }
+
+  /* --------------------------------------------------------------------------
+   * 13. BattlePrepStickyNote Warm Amber Tokens (Light Amber Paper / Dark Amber Ledger)
+   * -------------------------------------------------------------------------- */
+  :root:not([data-ui-style="lab"]) .ce-sticky-amber {
+    --ce-sticky-bg: var(--ce-surface);
+    --ce-sticky-header: rgba(255, 251, 235, 0.9);
+    --ce-sticky-border: rgba(252, 211, 77, 0.8);
+    --ce-sticky-header-border: rgba(253, 230, 138, 0.8);
+    --ce-sticky-well: color-mix(in srgb, var(--ce-surface-muted) 70%, transparent);
+    --ce-sticky-text: var(--ce-text);
+    --ce-sticky-muted: var(--color-slate-500, #64748b);
+    --ce-sticky-icon: #d97706;
+    --ce-sticky-badge-bg: rgba(255, 255, 255, 0.8);
+    --ce-sticky-badge-text: #78350f;
+    --ce-sticky-btn-bg: rgba(255, 255, 255, 0.8);
+    --ce-sticky-btn-hover: #ffffff;
+    border-color: var(--ce-sticky-border);
+    background-color: var(--ce-sticky-bg);
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(251, 191, 36, 0.3);
+  }
+
+  :root:not([data-ui-style="lab"])[data-theme-mode="dark"] .ce-sticky-amber {
+    --ce-sticky-header: rgba(245, 158, 11, 0.14);
+    --ce-sticky-border: rgba(251, 191, 36, 0.35);
+    --ce-sticky-header-border: rgba(251, 191, 36, 0.28);
+    --ce-sticky-badge-bg: color-mix(in srgb, var(--ce-surface) 80%, transparent);
+    --ce-sticky-badge-text: #fef3c7;
+    --ce-sticky-btn-bg: color-mix(in srgb, var(--ce-surface) 80%, transparent);
+    --ce-sticky-btn-hover: var(--ce-surface);
+  }
+
+  [data-ui-style="lab"] .ce-sticky-amber {
+    --ce-sticky-bg: #fffdf4;
+    --ce-sticky-header: #fef3c7;
+    --ce-sticky-border: #e5c675;
+    --ce-sticky-header-border: #ebd18d;
+    --ce-sticky-well: #faf4df;
+    --ce-sticky-text: #2a2112;
+    --ce-sticky-muted: #6b5630;
+    --ce-sticky-icon: #b45309;
+    --ce-sticky-badge-bg: #fffdf4;
+    --ce-sticky-badge-text: #78350f;
+    --ce-sticky-btn-bg: rgba(255, 253, 244, 0.85);
+    --ce-sticky-btn-hover: #fffdf4;
+    border: 1px solid var(--ce-sticky-border);
+    background-color: var(--ce-sticky-bg);
+    color: var(--ce-sticky-text);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72), var(--ce-shadow-floating);
+  }
+
+  [data-ui-style="lab"][data-theme-mode="dark"] .ce-sticky-amber {
+    --ce-sticky-bg: #231b0e;
+    --ce-sticky-header: #312410;
+    --ce-sticky-border: #63491d;
+    --ce-sticky-header-border: #4d3917;
+    --ce-sticky-well: #1a140a;
+    --ce-sticky-text: #fef3c7;
+    --ce-sticky-muted: #d9be8a;
+    --ce-sticky-icon: #fbbf24;
+    --ce-sticky-badge-bg: #3e2e14;
+    --ce-sticky-badge-text: #fde68a;
+    --ce-sticky-btn-bg: rgba(26, 20, 10, 0.65);
+    --ce-sticky-btn-hover: #3e2e14;
+    box-shadow: inset 0 1px 0 rgba(253, 230, 138, 0.08), var(--ce-shadow-floating);
+  }
+
+  .ce-sticky-header {
+    border-bottom: 1px solid var(--ce-sticky-header-border);
+    background-color: var(--ce-sticky-header);
+    color: var(--ce-sticky-text);
+  }
+
+  .ce-sticky-btn {
+    border: 1px solid var(--ce-sticky-border);
+    background-color: var(--ce-sticky-btn-bg);
+    color: var(--ce-sticky-muted);
+  }
+
+  .ce-sticky-btn:hover {
+    background-color: var(--ce-sticky-btn-hover);
+    color: var(--ce-sticky-text);
+  }
+
+  .ce-sticky-textarea {
+    border-color: var(--ce-sticky-header-border);
+    background-color: var(--ce-sticky-well);
+    color: var(--ce-sticky-text);
+  }
+
+  .ce-sticky-textarea::placeholder {
+    color: var(--ce-sticky-muted);
+    opacity: 0.8;
+  }
+
+  .ce-sticky-textarea:focus {
+    border-color: var(--ce-sticky-icon);
+    background-color: var(--ce-sticky-bg);
+  }
+
+  .ce-sticky-select {
+    border-color: var(--ce-sticky-header-border);
+    background-color: var(--ce-sticky-bg);
+    color: var(--ce-sticky-text);
+  }
+
+  /* --------------------------------------------------------------------------
+   * 14. HallOfFameView Semantic Hero Tints (Gold / Rose / Slate)
+   *     Preserves Original gradients; provides dark-mode-safe WCAG AA tonal
+   *     surfaces across all 12 Color Themes in Lab.
+   * -------------------------------------------------------------------------- */
+  :root:not([data-ui-style="lab"]) .ce-hof-hero-gold {
+    border-color: color-mix(in srgb, var(--color-amber-200) 90%, transparent);
+    --ce-hof-icon-bg: var(--color-amber-100);
+    --ce-hof-icon-border: color-mix(in srgb, var(--color-amber-300, var(--color-amber-200)) 80%, transparent);
+    --ce-hof-icon-fg: var(--color-amber-600, #d97706);
+    --ce-hof-kicker: var(--color-amber-700);
+  }
+
+  :root:not([data-ui-style="lab"]) .ce-hof-hero-gold .ce-hof-hero-body {
+    background-image: linear-gradient(
+      to right,
+      var(--color-amber-50),
+      color-mix(in srgb, var(--color-indigo-50) 40%, transparent),
+      color-mix(in srgb, var(--color-emerald-50) 40%, transparent)
+    );
+  }
+
+  :root:not([data-ui-style="lab"]) .ce-hof-hero-rose {
+    border-color: color-mix(in srgb, var(--color-rose-200) 90%, transparent);
+    --ce-hof-icon-bg: var(--color-rose-100);
+    --ce-hof-icon-border: color-mix(in srgb, var(--color-rose-300, var(--color-rose-200)) 80%, transparent);
+    --ce-hof-icon-fg: var(--color-rose-700);
+    --ce-hof-kicker: var(--color-rose-700);
+  }
+
+  :root:not([data-ui-style="lab"]) .ce-hof-hero-rose .ce-hof-hero-body {
+    background-image: linear-gradient(
+      to right,
+      var(--color-rose-50),
+      color-mix(in srgb, var(--color-slate-50) 60%, transparent),
+      color-mix(in srgb, var(--color-amber-50) 30%, transparent)
+    );
+  }
+
+  :root:not([data-ui-style="lab"]) .ce-hof-hero-slate {
+    border-color: color-mix(in srgb, var(--color-slate-300) 90%, transparent);
+    --ce-hof-icon-bg: color-mix(in srgb, var(--color-slate-200) 80%, transparent);
+    --ce-hof-icon-border: var(--color-slate-300);
+    --ce-hof-icon-fg: var(--color-slate-700);
+    --ce-hof-kicker: var(--color-slate-600);
+  }
+
+  :root:not([data-ui-style="lab"]) .ce-hof-hero-slate .ce-hof-hero-body {
+    background-image: linear-gradient(
+      to right,
+      color-mix(in srgb, var(--color-slate-100) 80%, transparent),
+      color-mix(in srgb, var(--color-indigo-50) 30%, transparent),
+      var(--color-slate-50)
+    );
+  }
+
+  /* Lab Light: warm archival semantic tonal fills (WCAG AA/AAA verified across all 4 light themes) */
+  [data-ui-style="lab"] .ce-hof-hero-gold {
+    --ce-hof-bg: #fef9e7;
+    --ce-hof-border: #e3c778;
+    --ce-hof-icon-bg: #fdefbf;
+    --ce-hof-icon-border: #dbb753;
+    --ce-hof-icon-fg: #92400e;
+    --ce-hof-kicker: #92400e;
+    border-color: var(--ce-hof-border);
+  }
+
+  [data-ui-style="lab"] .ce-hof-hero-rose {
+    --ce-hof-bg: #fdf2f4;
+    --ce-hof-border: #e6b2bc;
+    --ce-hof-icon-bg: #fce0e5;
+    --ce-hof-icon-border: #dc94a3;
+    --ce-hof-icon-fg: #9f1239;
+    --ce-hof-kicker: #9f1239;
+    border-color: var(--ce-hof-border);
+  }
+
+  [data-ui-style="lab"] .ce-hof-hero-slate {
+    --ce-hof-bg: var(--ce-well);
+    --ce-hof-border: var(--ce-border);
+    --ce-hof-icon-bg: var(--ce-surface);
+    --ce-hof-icon-border: var(--ce-border);
+    --ce-hof-icon-fg: var(--ce-text-muted);
+    --ce-hof-kicker: var(--ce-text-muted);
+    border-color: var(--ce-hof-border);
+  }
+
+  /* Lab Dark: deep tonal fills meeting WCAG AA across all 8 dark themes */
+  [data-ui-style="lab"][data-theme-mode="dark"] .ce-hof-hero-gold {
+    --ce-hof-bg: #231d10;
+    --ce-hof-border: #5c481e;
+    --ce-hof-icon-bg: #322813;
+    --ce-hof-icon-border: #735a24;
+    --ce-hof-icon-fg: #fcd34d;
+    --ce-hof-kicker: #fcd34d;
+  }
+
+  [data-ui-style="lab"][data-theme-mode="dark"] .ce-hof-hero-rose {
+    --ce-hof-bg: #251318;
+    --ce-hof-border: #662d3d;
+    --ce-hof-icon-bg: #361922;
+    --ce-hof-icon-border: #7e374b;
+    --ce-hof-icon-fg: #fda4af;
+    --ce-hof-kicker: #fda4af;
+  }
+
+  [data-ui-style="lab"] .ce-hof-hero-body {
+    background-color: var(--ce-hof-bg);
+    background-image: none;
+  }
+
+  .ce-hof-hero-icon {
+    border-color: var(--ce-hof-icon-border);
+    background-color: var(--ce-hof-icon-bg);
+    color: var(--ce-hof-icon-fg);
+  }
+
+  .ce-hof-hero-kicker {
+    color: var(--ce-hof-kicker);
+  }
+}

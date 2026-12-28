@@ -6,11 +6,9 @@ import type { PokemonEntry, StatSpread } from "../types/bundle";
 import type { LockableEncounterField } from "../types/run";
 import { PokemonBoxIcon } from "./PokemonSprite";
 
-export const FOCUS_RING = "focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500";
-export const INPUT_CLASS =
-  "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base sm:text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none";
-export const SELECT_CLASS =
-  "w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-base sm:text-sm text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none";
+export const FOCUS_RING = "focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 lab:focus-visible:ring-[var(--ce-accent)]";
+export const INPUT_CLASS = "ce-input";
+export const SELECT_CLASS = "ce-input px-2.5";
 
 export function ViewLoadingFallback({ label = "Loading…" }: { label?: string }): ReactElement {
   return <div className="py-10 text-center text-sm text-slate-500">{label}</div>;
@@ -34,10 +32,10 @@ export function Card({
   children: ReactNode;
 }): ReactElement {
   return (
-    <Tag onClick={onClick} className={`rounded-xl border border-slate-200 bg-white shadow-xs ${compact ? "p-3 sm:p-4" : "p-4 sm:p-5"} ${className}`}>
+    <Tag onClick={onClick} className={`ce-sheet ${compact ? "p-3 sm:p-4" : "p-4 sm:p-5"} ${className}`}>
       {(title || headerRight) && (
         <div className="mb-3 flex items-center justify-between gap-2">
-          {title && <h2 className="text-sm font-semibold text-slate-900">{title}</h2>}
+          {title && <h2 className="text-sm font-semibold text-slate-900 lab:text-[var(--ce-text)]">{title}</h2>}
           {headerRight}
         </div>
       )}
@@ -48,9 +46,9 @@ export function Card({
 
 export function NotFoundCard({ entityLabel, slug, gameName }: { entityLabel: string; slug: string; gameName: string }): ReactElement {
   return (
-    <div className="mx-auto max-w-4xl rounded-xl border border-slate-200 bg-white p-8 text-center shadow-xs">
-      <h1 className="text-lg font-semibold text-slate-900">{entityLabel} not found</h1>
-      <p className="mt-1 text-sm text-slate-500">Could not find <code className="font-mono">{slug}</code> in {gameName}.</p>
+    <div className="ce-sheet mx-auto max-w-4xl p-8 text-center">
+      <h1 className="text-lg font-semibold text-slate-900 lab:text-[var(--ce-text)]">{entityLabel} not found</h1>
+      <p className="mt-1 text-sm text-slate-500 lab:text-[var(--ce-text-muted)]">Could not find <code className="font-mono">{slug}</code> in {gameName}.</p>
     </div>
   );
 }
@@ -80,8 +78,8 @@ export function StatusPill({
 
 export function PokemonChip({
   pokemon, label, sublabel, active = false,
-  activeClass = "border-indigo-600 bg-indigo-50 text-indigo-900",
-  idleClass = "border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50",
+  activeClass = "ce-chip-active",
+  idleClass = "ce-chip-idle",
   badge, onClick, title, className = "",
 }: {
   pokemon?: Pick<PokemonEntry, "id" | "display_name"> & { species_slug?: string };
@@ -91,12 +89,12 @@ export function PokemonChip({
   return (
     <button
       type="button" onClick={onClick} title={title}
-      className={`inline-flex min-w-0 cursor-pointer items-center gap-1.5 rounded-lg border px-2 py-1.5 text-left text-xs font-medium transition ${FOCUS_RING} ${active ? activeClass : idleClass} ${className}`}
+      className={`ce-btn-secondary min-w-0 cursor-pointer justify-start px-2 py-1.5 text-left ${FOCUS_RING} ${active ? activeClass : idleClass} ${className}`}
     >
       {pokemon && <PokemonBoxIcon pokemon={pokemon} className="h-7 w-8 -my-1 shrink-0" />}
       <span className="min-w-0 flex-1">
         <span className="block truncate">{label}</span>
-        {sublabel && <span className="flex items-center gap-1 text-[11px] font-normal text-slate-400">{sublabel}</span>}
+        {sublabel && <span className="flex items-center gap-1 text-[11px] font-normal text-slate-400 lab:text-[var(--ce-text-muted)]">{sublabel}</span>}
       </span>
       {badge}
     </button>
@@ -113,15 +111,15 @@ export function SearchFilterBar({
 }): ReactElement {
   return (
     <div className={`relative ${className}`}>
-      <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+      <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-slate-400 lab:text-[var(--ce-text-muted)]" aria-hidden="true" />
       <input
         ref={inputRef} id={id} type="text" enterKeyHint="search" value={value} onFocus={onFocus}
         onChange={(e) => onChange(e.target.value)} onKeyDown={onKeyDown}
         placeholder={placeholder} aria-label={ariaLabel ?? placeholder}
-        className={`w-full rounded-lg border border-slate-200 bg-white py-1.5 pr-7 pl-8 text-base sm:text-xs text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none ${inputClassName}`}
+        className={`ce-input py-1.5 pr-10 pl-8 text-base sm:pr-7 sm:text-xs ${inputClassName}`}
       />
       {value && (
-        <button type="button" onClick={() => onChange("")} aria-label={clearLabel} className="absolute top-1/2 right-1.5 -translate-y-1/2 cursor-pointer rounded p-0.5 text-slate-400 hover:text-slate-600">
+        <button type="button" onClick={() => onChange("")} aria-label={clearLabel} className="ce-btn-ghost absolute top-1/2 right-0 min-h-[40px] min-w-[40px] -translate-y-1/2 p-1.5 sm:right-1.5 sm:min-h-0 sm:min-w-0 sm:p-0.5">
           <X className="h-3.5 w-3.5" aria-hidden="true" />
         </button>
       )}
@@ -148,15 +146,15 @@ export function SegmentedControl<T extends string>({
     : "flex w-full items-center";
 
   const control = (
-    <div role="group" aria-label={ariaLabel ?? label} className={`${layout} rounded-lg border border-slate-200 bg-slate-100 p-0.5 ${className}`}>
+    <div role="group" aria-label={ariaLabel ?? label} className={`ce-well ce-segmented-track ${layout} p-0.5 ${className}`}>
       {options.map((opt) => {
         const active = value === opt.value;
         return (
           <button
             key={opt.value || "empty"} type="button" title={opt.title} aria-pressed={active} onClick={() => onChange(opt.value)}
-            className={`${fullWidth && !gridCols ? "flex-1" : ""} cursor-pointer truncate rounded-md font-medium transition ${
-              compact ? "px-1.5 py-1 text-[11px]" : "min-h-[38px] sm:min-h-0 px-3 py-1.5 text-xs"
-            } ${active ? (opt.activeClass ?? "bg-white font-semibold text-indigo-700 shadow-2xs") : "text-slate-600 hover:text-slate-900"}`}
+            className={`${fullWidth && !gridCols ? "flex-1" : ""} cursor-pointer truncate rounded-md font-medium transition lab:duration-[var(--ce-dur-micro)] lab:ease-[var(--ce-ease-micro)] ${
+              compact ? "px-1.5 py-1 text-[11px]" : "min-h-[40px] sm:min-h-0 px-3 py-1.5 text-xs"
+            } ${active ? (opt.activeClass ?? "ce-segmented-active") : "border border-transparent text-slate-600 hover:text-slate-900 lab:text-[var(--ce-text-muted)] lab:hover:text-[var(--ce-text)]"}`}
           >
             {opt.label}
           </button>
@@ -277,16 +275,16 @@ export function StatSpreadEditor({
   const totalEvs = STAT_KEYS.reduce((sum, k) => sum + evs[k], 0);
   const evPct = Math.min(100, Math.round((totalEvs / 510) * 100));
   const evOver = totalEvs > 510;
-  const presetBtnCls = "cursor-pointer rounded border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-medium leading-none text-slate-600 transition hover:border-indigo-300 hover:text-indigo-700";
+  const presetBtnCls = "ce-btn-secondary min-h-[32px] rounded px-2 py-0.5 text-[10px] leading-none sm:min-h-0 sm:px-1.5";
 
   return (
     <div className="space-y-1.5">
-      <div className="space-y-1 rounded-md border border-slate-200/80 bg-white/70 px-2 py-1.5">
+      <div className="ce-well space-y-1 px-2 py-1.5">
         <div className="flex flex-wrap items-center justify-between gap-1.5">
           <div className="flex items-center gap-1.5">
             <span className="inline-flex items-center rounded border border-emerald-300/80 bg-emerald-50 px-1.5 py-0.5 text-[9.5px] font-bold leading-none tracking-wide text-emerald-700 uppercase">EVs</span>
-            <span className="text-[10px] text-slate-500">0–252</span>
-            <div className="h-1 w-14 overflow-hidden rounded-xs bg-slate-200" aria-hidden="true">
+            <span className="text-[10px] text-slate-500 lab:text-[var(--ce-text-muted)]">0–252</span>
+            <div className="h-1 w-14 overflow-hidden rounded-xs bg-slate-200 lab:bg-[var(--ce-border)]" aria-hidden="true">
               <div className={`h-full transition-all ${evOver ? "bg-amber-500" : "bg-emerald-500"}`} style={{ width: `${evPct}%` }} />
             </div>
           </div>
@@ -297,11 +295,11 @@ export function StatSpreadEditor({
             const lbl = shortLabels ? STAT_SHORT_LABELS[stat] : STAT_LABELS[stat];
             return (
               <div key={stat} className="space-y-0.5 text-center">
-                <span className="block text-[9.5px] font-semibold leading-none text-slate-500">{lbl}</span>
+                <span className="block text-[9.5px] font-semibold leading-none text-slate-500 lab:text-[var(--ce-text-muted)]">{lbl}</span>
                 <BufferedNumberInput
                   value={evs[stat]} min={0} max={252} fallback={0} onCommit={(val) => onChangeEv(stat, val)}
                   ariaLabel={`${ariaPrefix ? `${ariaPrefix} ` : ""}${lbl} EV`} placeholder="0"
-                  className="w-full rounded border border-emerald-300/70 bg-white px-1 py-0.5 text-center font-mono text-base sm:text-[11px] font-medium text-slate-800 focus:border-emerald-500 focus:outline-none"
+                  className="ce-input rounded border-emerald-300/70 px-1 py-0.5 text-center font-mono text-base font-medium focus:border-emerald-500 sm:min-h-0 sm:text-[11px]"
                 />
               </div>
             );
@@ -309,11 +307,11 @@ export function StatSpreadEditor({
         </div>
       </div>
 
-      <div className="space-y-1 rounded-md border border-slate-200/80 bg-white/70 px-2 py-1.5">
+      <div className="ce-well space-y-1 px-2 py-1.5">
         <div className="flex flex-wrap items-center justify-between gap-1.5">
           <div className="flex items-center gap-1.5">
             <span className="inline-flex items-center rounded border border-indigo-300/80 bg-indigo-50 px-1.5 py-0.5 text-[9.5px] font-bold leading-none tracking-wide text-indigo-700 uppercase">IVs</span>
-            <span className="text-[10px] text-slate-500">0–31</span>
+            <span className="text-[10px] text-slate-500 lab:text-[var(--ce-text-muted)]">0–31</span>
           </div>
           {onPresetIvs && (
             <div className="flex items-center gap-1">
@@ -327,11 +325,11 @@ export function StatSpreadEditor({
             const lbl = shortLabels ? STAT_SHORT_LABELS[stat] : STAT_LABELS[stat];
             return (
               <div key={stat} className="space-y-0.5 text-center">
-                <span className="block text-[9.5px] font-semibold leading-none text-slate-500">{lbl}</span>
+                <span className="block text-[9.5px] font-semibold leading-none text-slate-500 lab:text-[var(--ce-text-muted)]">{lbl}</span>
                 <BufferedNumberInput
                   value={ivs[stat]} min={0} max={31} fallback={0} onCommit={(val) => onChangeIv(stat, val)}
                   ariaLabel={`${ariaPrefix ? `${ariaPrefix} ` : ""}${lbl} IV`} placeholder="0"
-                  className="w-full rounded border border-indigo-300/70 bg-white px-1 py-0.5 text-center font-mono text-base sm:text-[11px] font-medium text-slate-800 focus:border-indigo-500 focus:outline-none"
+                  className="ce-input rounded border-indigo-300/70 px-1 py-0.5 text-center font-mono text-base font-medium focus:border-indigo-500 sm:min-h-0 sm:text-[11px]"
                 />
               </div>
             );
@@ -563,9 +561,9 @@ export function HoverTooltip({
         <div
           role="tooltip"
           style={{ left: pos.left, top: pos.top }}
-          className={`pointer-events-none fixed z-[70] w-max max-w-[260px] -translate-x-1/2 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-left text-[11px] leading-snug text-slate-700 shadow-lg ${pos.below ? "" : "-translate-y-full"}`}
+          className={`ce-floating pointer-events-none fixed z-[70] w-max max-w-[260px] -translate-x-1/2 rounded-lg px-2.5 py-1.5 text-left text-[11px] leading-snug text-slate-700 lab:text-[var(--ce-text-muted)] ${pos.below ? "" : "-translate-y-full"}`}
         >
-          {heading && <div className="mb-0.5 font-bold text-slate-900">{heading}</div>}
+          {heading && <div className="mb-0.5 font-bold text-slate-900 lab:text-[var(--ce-text)]">{heading}</div>}
           <div>{trimmed}</div>
         </div>,
         document.body,
