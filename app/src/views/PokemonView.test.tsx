@@ -1,11 +1,11 @@
 // @vitest-environment happy-dom
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildDerivedDexIndex } from "../data/dex";
 import { loadTestBundle } from "../data/testBundle";
 import { createNewRun } from "../state/runStore";
-import { SettingsProvider } from "../state/settingsStore";
+import { SETTINGS_STORAGE_KEY, SettingsProvider } from "../state/settingsStore";
 import type { EncounterRecord, RunState } from "../types/run";
 import { PokemonView } from "./PokemonView";
 
@@ -14,6 +14,15 @@ import { PokemonView } from "./PokemonView";
 let root: Root | null = null;
 let container: HTMLDivElement | null = null;
 
+function setStoredUiStyle(uiStyle: "original" | "lab"): void {
+  localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({ version: 1, uiStyle }));
+  document.documentElement.setAttribute("data-ui-style", uiStyle);
+}
+
+beforeEach(() => {
+  vi.stubGlobal("localStorage", new Storage());
+});
+
 afterEach(() => {
   if (root) {
     act(() => root?.unmount());
@@ -21,6 +30,8 @@ afterEach(() => {
   }
   container?.remove();
   container = null;
+  document.documentElement.removeAttribute("data-ui-style");
+  vi.unstubAllGlobals();
 });
 
 function makeCaughtEncounter(overrides: Partial<EncounterRecord> & { locationId: string; pokemonSlug: string }): EncounterRecord {
@@ -45,10 +56,14 @@ function mountPokemon(
   slug: string,
   options?: {
     run?: RunState;
+    uiStyle?: "original" | "lab";
     onOpenInRoster?: (locationId: string) => void;
     onEditPokemonSet?: (locationId: string) => void;
   },
 ) {
+  if (options?.uiStyle) {
+    setStoredUiStyle(options.uiStyle);
+  }
   const onOpenTab = vi.fn();
   const run = options?.run ?? createNewRun(rnbBundle.meta.id, "Run & Bun Test", []);
   container = document.createElement("div");
@@ -233,5 +248,176 @@ describe("PokemonView In your run banner", () => {
       ["granite-cave"],
       ["mirage-tower"],
     ]);
+  });
+});
+
+describe("PokemonView Lab 3-Column Specimen Desk (#63)", () => {
+  it("renders simultaneous 3-column Specimen Desk grid classes on lg and xl", () => {
+    const { container: el } = mountPokemon("aggron", { uiStyle: "lab" });
+    const desk = el.querySelector('[data-testid="pokemon-specimen-desk"]');
+    expect(desk).not.toBeNull();
+    expect(desk?.className).toContain("lg:grid-cols-[244px_minmax(0,1fr)_minmax(0,1.08fr)]");
+    expect(desk?.className).toContain("xl:grid-cols-[288px_minmax(0,1fr)_minmax(0,1.08fr)]");
+
+    // Original parity: no Specimen Desk test id or Lab leaf fan
+    act(() => root?.unmount());
+    root = null;
+    container?.remove();
+    container = null;
+    const { container: origEl } = mountPokemon("aggron", { uiStyle: "original" });
+    expect(origEl.querySelector('[data-testid="pokemon-specimen-desk"]')).toBeNull();
+    expect(origEl.querySelector('[data-evo-leaf-fan="true"]')).toBeNull();
+  });
+
+  it("renders mobile <lg 3-way Overview | Moves (N) | Locations (N) tabs and switches sections", () => {
+    const { container: el } = mountPokemon("aggron", { uiStyle: "lab" });
+    const tabGroup = el.querySelector('[role="group"][aria-label="Pokémon detail sections"]');
+    expect(tabGroup).not.toBeNull();
+    const buttons = Array.from(tabGroup?.querySelectorAll("button") ?? []);
+    expect(buttons).toHaveLength(3);
+    expect(buttons[0].textContent?.trim()).toBe("Overview");
+    expect(buttons[1].textContent?.trim()).toMatch(/^Moves \(\d+\)$/);
+    expect(buttons[2].textContent?.trim()).toMatch(/^Locations \(\d+\)$/);
+    expect(tabGroup?.textContent).not.toContain("Wild Locations");
+    expect(tabGroup?.textContent).not.toContain("Routes");
+
+    const evoCard = el.querySelector('[data-testid="lab-evolution-card"]');
+    const locCard = el.querySelector('[data-testid="lab-locations-card"]');
+    const movesCard = el.querySelector('[data-testid="lab-moves-card"]');
+    expect(evoCard?.className).toContain("block");
+    expect(locCard?.className).toContain("hidden lg:block");
+    expect(movesCard?.className).toContain("hidden lg:flex");
+
+    act(() => buttons[1].click());
+    expect(buttons[1].getAttribute("aria-pressed")).toBe("true");
+    expect(movesCard?.className).toContain("flex");
+    expect(movesCard?.className).not.toContain("hidden lg:flex");
+    expect(evoCard?.className).toContain("hidden lg:block");
+
+    act(() => buttons[2].click());
+    expect(buttons[2].getAttribute("aria-pressed")).toBe("true");
+    expect(locCard?.className).toContain("block");
+    expect(locCard?.className).not.toContain("hidden lg:block");
+  });
+
+  it("places single-line In Your Run bookmark in Evolution Line header and Locations directly below", () => {
+    const onOpenInRoster = vi.fn();
+    const onEditPokemonSet = vi.fn();
+    const run = createNewRun(rnbBundle.meta.id, "Run & Bun Test", []);
+    run.encounters["granite-cave"] = makeCaughtEncounter({
+      locationId: "granite-cave",
+      pokemonSlug: "aron",
+      nickname: "Ironclad",
+      level: 14,
+      status: "party",
+    });
+
+    const { container: el, onOpenTab } = mountPokemon("aggron", {
+      uiStyle: "lab",
+      run,
+      onOpenInRoster,
+      onEditPokemonSet,
+    });
+
+    const evoCard = el.querySelector('[data-testid="lab-evolution-card"]');
+    const locCard = el.querySelector('[data-testid="lab-locations-card"]');
+    expect(evoCard).not.toBeNull();
+    expect(locCard).not.toBeNull();
+    expect(evoCard?.parentElement).toBe(locCard?.parentElement);
+    expect(evoCard?.nextElementSibling).toBe(locCard);
+
+    const locHeading = locCard?.querySelector("h2");
+    expect(locHeading?.textContent?.trim()).toBe("Locations");
+    expect(el.textContent).not.toContain("Where to find it");
+    expect(el.textContent).not.toContain("Wild Locations");
+
+    const bookmark = evoCard?.querySelector('[data-testid="lab-in-your-run"]');
+    expect(bookmark).not.toBeNull();
+    expect(bookmark?.textContent).toContain("In Your Run");
+    expect(bookmark?.textContent).toContain("Ironclad · Lv.14");
+    expect(bookmark?.textContent).toContain("Roster →");
+
+    const rosterBtn = Array.from(bookmark?.querySelectorAll("button") ?? []).find((b) =>
+      b.textContent?.includes("Roster →"),
+    );
+    const editBtn = Array.from(bookmark?.querySelectorAll("button") ?? []).find((b) =>
+      b.textContent?.trim() === "Edit",
+    );
+    act(() => {
+      editBtn?.click();
+      rosterBtn?.click();
+    });
+    expect(onEditPokemonSet).toHaveBeenCalledWith("granite-cave");
+    expect(onOpenInRoster).toHaveBeenCalledWith("granite-cave");
+
+    // Pre-evolution via badge links remain clickable in Locations
+    const viaBtn = Array.from(locCard?.querySelectorAll("button") ?? []).find((b) =>
+      b.textContent?.trim() === "Aron",
+    );
+    expect(viaBtn).toBeDefined();
+    act(() => viaBtn?.click());
+    expect(onOpenTab).toHaveBeenCalledWith("pokemon", "aron", "Aron");
+  });
+
+  it("supports move search, category filtering, and preserves E2E tab labels in Lab", () => {
+    const { container: el } = mountPokemon("aggron", { uiStyle: "lab" });
+    expect(el.textContent).toContain("Base stats");
+    expect(el.textContent).toContain("Level up");
+    expect(el.textContent).toContain("TM and HM");
+
+    const movesCard = el.querySelector('[data-testid="lab-moves-card"]');
+    const searchInput = movesCard?.querySelector('input[aria-label="Filter moves"]') as HTMLInputElement | null;
+    const catSelect = movesCard?.querySelector('select[aria-label="Filter moves by category"]') as HTMLSelectElement | null;
+    expect(searchInput).not.toBeNull();
+    expect(catSelect).not.toBeNull();
+
+    act(() => {
+      const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value")?.set;
+      setter?.call(searchInput, "definitely-not-a-move-xyz");
+      searchInput?.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    expect(movesCard?.textContent).toContain("No moves match the current filter.");
+    const clearBtn = Array.from(movesCard?.querySelectorAll("button") ?? []).find((b) =>
+      b.textContent?.trim() === "Clear filters",
+    );
+    expect(clearBtn).toBeDefined();
+    act(() => clearBtn?.click());
+    expect(movesCard?.textContent).not.toContain("No moves match the current filter.");
+  });
+
+  it("renders Lab EvolutionTree flat without double-nested slate boxes and uses a 2-col grid for wide branching fans (Eevee)", () => {
+    const { container: eeveeEl, onOpenTab } = mountPokemon("eevee", { uiStyle: "lab" });
+    const evoCard = eeveeEl.querySelector('[data-testid="lab-evolution-card"]');
+    expect(evoCard).not.toBeNull();
+
+    const well = evoCard?.querySelector(".ce-well");
+    expect(well).not.toBeNull();
+    expect(evoCard?.querySelector(".border-slate-200")).toBeNull();
+
+    const fanGrid = evoCard?.querySelector('[data-evo-leaf-fan="true"]');
+    expect(fanGrid).not.toBeNull();
+    expect(fanGrid?.className).toContain("grid-cols-2");
+    expect(fanGrid?.children.length).toBeGreaterThanOrEqual(4);
+
+    // No nested <button> elements inside evolution tiles
+    expect(evoCard?.querySelector("button button")).toBeNull();
+
+    // Clicking an Eeveelution tile opens its Pokémon tab
+    const vaporeonBtn = Array.from(fanGrid?.querySelectorAll("button") ?? []).find((b) =>
+      b.textContent?.includes("Vaporeon"),
+    );
+    expect(vaporeonBtn).toBeDefined();
+    act(() => vaporeonBtn?.click());
+    expect(onOpenTab).toHaveBeenCalledWith("pokemon", "vaporeon", "Vaporeon");
+
+    // Linear evolution chain (Surskit -> Masquerain) does NOT use leaf-fan 2-col grid
+    act(() => root?.unmount());
+    root = null;
+    container?.remove();
+    container = null;
+    const { container: surskitEl } = mountPokemon("surskit", { uiStyle: "lab" });
+    expect(surskitEl.querySelector('[data-evo-leaf-fan="true"]')).toBeNull();
+    expect(surskitEl.querySelector('[data-testid="lab-evolution-card"] .ce-well')).not.toBeNull();
+    expect(surskitEl.textContent).toContain("Masquerain");
   });
 });
