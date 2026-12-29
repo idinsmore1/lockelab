@@ -107,16 +107,15 @@ describe("whatsNew storage helpers", () => {
     expect(() => markWhatsNewSeen("0.9.1", brokenStorage)).not.toThrow();
   });
 
-  it("exports a valid latest release entry announcing the opt-in Lab UI Style Beta", () => {
-    expect(LATEST_WHATS_NEW.version.length).toBeGreaterThan(0);
+  it("exports a valid latest release entry for v1.3.0", () => {
+    expect(LATEST_WHATS_NEW.version).toBe("1.3.0");
     expect(LATEST_WHATS_NEW.highlights.length).toBeGreaterThan(0);
-    const labHighlight = LATEST_WHATS_NEW.highlights.find(
-      (h) => h.id === "lab-ui-style-beta",
+    const unifiedHighlight = LATEST_WHATS_NEW.highlights.find(
+      (h) => h.id === "unified-lab-ui",
     );
-    expect(labHighlight).toBeDefined();
-    expect(labHighlight?.badge).toBe("beta");
-    expect(labHighlight?.action?.id).toBe("open-settings");
-    expect(labHighlight?.summary).toContain("Original");
+    expect(unifiedHighlight).toBeDefined();
+    expect(unifiedHighlight?.badge).toBe("improved");
+    expect(unifiedHighlight?.action?.id).toBe("open-settings");
   });
 });
 

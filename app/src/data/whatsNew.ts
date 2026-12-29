@@ -38,6 +38,63 @@ export const WHATS_NEW_SEEN_STORAGE_KEY = "lockelab:whats-new-seen:v1";
  */
 export const WHATS_NEW_RELEASES: readonly WhatsNewRelease[] = [
   {
+    version: "1.3.0",
+    date: "Dec 2026",
+    subtitle:
+      "LockeLab unifies on the Lab interface, splits routes into walkthrough-ordered trainer sections across all 32 games, and streamlines the Damage Calc, Bosses, Roster, and Save Editor.",
+    highlights: [
+      {
+        id: "unified-lab-ui",
+        badge: "improved",
+        title: "Unified Lab Interface",
+        shortTitle: "Unified Lab UI",
+        summary:
+          "Lab is now the single, default interface across LockeLab. Removing the legacy Original style keeps every view faster, cleaner, and consistent—while preserving all of your saved color themes, accents, and preferences.",
+        mobileSummary:
+          "Lab is now the single interface across LockeLab while keeping all your saved themes, accents, and preferences.",
+        action: { id: "open-settings", label: "Open Appearance Settings" },
+      },
+      {
+        id: "ordered-trainer-sections",
+        badge: "new",
+        title: "Ordered Trainer Sections Across All 32 Games",
+        shortTitle: "Trainer Sections",
+        summary:
+          "Multi-part routes and dungeons are now split into walkthrough-ordered sections on Location pages and inside the Damage Calculator, with Bosses filtered by your starter and deduplicated opponent search.",
+        mobileSummary:
+          "Multi-part routes split into walkthrough-ordered trainer sections across Location pages and the Damage Calc.",
+        action: { id: "open-search", label: "Search Routes" },
+      },
+      {
+        id: "calc-ledger-and-multihit",
+        badge: "new",
+        title: "Calc Roll Ledger Layouts & Multi-Hit Selector",
+        shortTitle: "Calc Upgrades",
+        summary:
+          "Choose between Compact Drawer and desktop Split Distribution roll ledger layouts, pick hit counts inline for variable multi-hit moves (including Loaded Dice, Triple Axel/Kick, and Population Bomb), and edit player HP by value or percentage.",
+        mobileSummary:
+          "Inline hit-count selector for variable multi-hit moves, linked HP/% inputs, and streamlined Matchup Ledger controls.",
+        action: { id: "open-calc", label: "Open Calc" },
+      },
+      {
+        id: "bosses-roster-save-editor-polish",
+        badge: "improved",
+        title: "Bosses Split Rail, BST Tiers & Save Editor Edge Level",
+        shortTitle: "Workspace Polish",
+        summary:
+          "Resize the Bosses split-pane rail with stepped density modes and dual-type party pips, scan 6 color-coded Roster BST tiers at a glance, and use the new Edge Level button in the Save Editor to cap your current or edited level.",
+        mobileSummary:
+          "Dual-type Bosses pips, 6-tier color-coded Roster BST badges, and the new Edge Level button in the Save Editor.",
+        action: { id: "open-editor", label: "Open Save Editor" },
+      },
+    ],
+    fixes: [
+      "Fixed Gen 4 Showdown trainer sprite fallbacks for class and variant slugs",
+      "Showed the full linked save filename without truncation and moved Re-sync save into SaveMonitorBar beside Check Now",
+      "Themed the Battle Prep sticky note to match the active theme tokens and simplified the Settings drawer theme cards",
+    ],
+  },
+  {
     version: "1.2.0",
     date: "Dec 2026",
     subtitle:
