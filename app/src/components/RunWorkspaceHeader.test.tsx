@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildDerivedDexIndex, formatTrainerDisplayName, getActiveLevelCapInfo, getBadgesEarned, getNextBoss, getTotalBadges } from "../data/dex";
 import { loadTestBundle } from "../data/testBundle";
 import { createNewRun } from "../state/runStore";
-import { SETTINGS_STORAGE_KEY, SettingsProvider, type UiStyle } from "../state/settingsStore";
+import { SettingsProvider } from "../state/settingsStore";
 import { RunWorkspaceHeader, type RunWorkspaceHeaderProps } from "./RunWorkspaceHeader";
 
 const platinumBundle = loadTestBundle("platinum");
@@ -32,11 +32,9 @@ describe("RunWorkspaceHeader Original vs Lab", () => {
   });
 
   function renderHeader(
-    uiStyle: UiStyle,
     overrides: Partial<RunWorkspaceHeaderProps> = {},
     rules: string[] = ["level-caps", "dupes-clause", "species-clause"],
   ) {
-    localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({ version: 1, uiStyle }));
     const run = createNewRun(platinumBundle.meta.id, "Platinum Test", rules);
     const nextBoss = getNextBoss(platinumIndex, run.beatenTrainers, { bundle: platinumBundle, run });
     const levelCapInfo = getActiveLevelCapInfo(platinumBundle, platinumIndex, run);
@@ -64,21 +62,8 @@ describe("RunWorkspaceHeader Original vs Lab", () => {
     return props;
   }
 
-  it("keeps Original RunWorkspaceHeader with Cap XX badge and Next: label", () => {
-    const props = renderHeader("original");
-    expect(props.levelCapInfo).not.toBeNull();
-    expect(container.querySelector("h1")?.textContent).toBe("Encounters");
-    const nextBtn = container.querySelector<HTMLButtonElement>('button[title*="Jump to"]');
-    expect(nextBtn).not.toBeNull();
-    expect(nextBtn?.className).toContain("bg-white");
-    expect(nextBtn?.className).not.toContain("ce-sheet");
-    expect(nextBtn?.textContent).toContain("Next:");
-    expect(nextBtn?.textContent).toContain(`Cap ${props.levelCapInfo!.cap}`);
-    expect(container.textContent).toContain("encounters open");
-  });
-
   it("renders Lab open-canvas header with bookmark-spine Up Next button and Lv. XX cap when level-caps enabled", () => {
-    const props = renderHeader("lab");
+    const props = renderHeader();
     expect(props.levelCapInfo).not.toBeNull();
     expect(container.querySelector("h1")?.textContent).toBe("Encounters");
 
@@ -103,7 +88,7 @@ describe("RunWorkspaceHeader Original vs Lab", () => {
   });
 
   it("omits level cap text in Lab Up Next button when level-caps is disabled in run rules", () => {
-    const props = renderHeader("lab", {}, ["dupes-clause"]);
+    const props = renderHeader({}, ["dupes-clause"]);
     expect(props.levelCapInfo).toBeNull();
     expect(props.nextBoss).not.toBeNull();
 
@@ -116,11 +101,11 @@ describe("RunWorkspaceHeader Original vs Lab", () => {
   });
 
   it("renders Lab tabular-nums summary counts for Bosses and Roster tabs", () => {
-    renderHeader("lab", { tabKind: "bosses", badgesEarned: 2, totalBadges: 8 });
+    renderHeader({ tabKind: "bosses", badgesEarned: 2, totalBadges: 8 });
     expect(container.querySelector("h1")?.textContent).toBe("Bosses");
     expect(container.textContent).toContain("2/8 badges");
 
-    renderHeader("lab", { tabKind: "roster" });
+    renderHeader({ tabKind: "roster" });
     expect(container.querySelector("h1")?.textContent).toBe("Roster");
     expect(container.textContent).toContain("party");
     expect(container.textContent).toContain("box");

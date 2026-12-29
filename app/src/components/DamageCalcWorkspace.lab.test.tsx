@@ -373,17 +373,4 @@ describe("DamageCalcWorkspace — Lab Classic (#62)", () => {
     );
     expect(pillTextBadges).toEqual([]);
   });
-
-  it("keeps Original UI Style unchanged (dark roll bar, Speed Check inside center aside, sky lowered nature stat)", () => {
-    const el = mountCalcWithStyle("original", makeTestRun());
-    expect(el.querySelector('section[aria-label="Matchup ledger"]')).toBeNull();
-    expect(el.querySelector('[data-testid="damage-bar"]')).toBeNull();
-    const xlAside = el.querySelector('aside[aria-label="Field conditions"]');
-    expect(xlAside).not.toBeNull();
-    expect(xlAside!.textContent).toContain("Speed Check");
-
-    const playerStats = el.querySelector('[aria-label="player calculated stats"]');
-    const statValues = Array.from(playerStats!.querySelectorAll("span.font-mono"));
-    expect(statValues.some((s) => s.className.includes("text-sky-700"))).toBe(true);
-  });
 });

@@ -477,7 +477,9 @@ describe("SaveEditorWorkspace linked write interactions", () => {
         renderWith(props);
       },
       openExportDialog: () => {
-        const btn = findButton(container, "Export .sav");
+        const btn = Array.from(container.querySelectorAll("button")).find((b) =>
+          b.textContent?.includes("Export .sav"),
+        );
         expect(btn).toBeDefined();
         act(() => {
           btn?.click();
@@ -501,9 +503,9 @@ describe("SaveEditorWorkspace linked write interactions", () => {
       linkedFileName: "main",
       draftControllerRef,
     });
-    act(() => findButton(container, "Trainer & Badges")!.click());
+    act(() => findButton(container, "Trainer")!.click());
     act(() => findButton(container, "Max")!.click());
-    expect(container.textContent).toContain("1 pending edit");
+    expect(container.querySelector('aside[aria-label="Live Patch & Safety"]')?.textContent).toContain("Live Patch1");
     return { ...workspace, draftControllerRef };
   }
 
@@ -1084,12 +1086,12 @@ describe("SaveEditorWorkspace linked write interactions", () => {
 
     // Make a real edit so the bytes written to disk differ from rev 1.
     act(() => {
-      findButton(container, "Trainer & Badges")?.click();
+      findButton(container, "Trainer")?.click();
     });
     act(() => {
       findButton(container, "Max")?.click();
     });
-    expect(container.textContent).toContain("1 pending edit");
+    expect(container.querySelector('aside[aria-label="Live Patch & Safety"]')?.textContent).toContain("Live Patch1");
 
     const dialog = openExportDialog();
     act(() => {
@@ -1281,12 +1283,12 @@ describe("SaveEditorWorkspace linked write interactions", () => {
     });
 
     act(() => {
-      findButton(container, "Trainer & Badges")?.click();
+      findButton(container, "Trainer")?.click();
     });
     act(() => {
       findButton(container, "Max")?.click();
     });
-    expect(container.textContent).toContain("1 pending edit");
+    expect(container.querySelector('aside[aria-label="Live Patch & Safety"]')?.textContent).toContain("Live Patch1");
 
     const dialog2 = second.openExportDialog();
     act(() => {

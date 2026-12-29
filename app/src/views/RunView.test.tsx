@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildDerivedDexIndex } from "../data/dex";
 import { loadTestBundle } from "../data/testBundle";
 import { createNewRun, RunProvider } from "../state/runStore";
-import { SETTINGS_STORAGE_KEY, SettingsProvider, type UiStyle } from "../state/settingsStore";
+import { SettingsProvider } from "../state/settingsStore";
 import type { EncounterRecord, RunState } from "../types/run";
 import { RunView, type RunViewProps } from "./RunView";
 
@@ -92,8 +92,7 @@ describe("RunView Original vs Lab archival ledger", () => {
     vi.unstubAllGlobals();
   });
 
-  function renderRunView(uiStyle: UiStyle, overrides: Partial<RunViewProps> = {}) {
-    localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({ version: 1, uiStyle }));
+  function renderRunView(overrides: Partial<RunViewProps> = {}) {
     const run = overrides.run ?? makeSampleRun();
     const props: RunViewProps = {
       bundle: platinumBundle,
@@ -123,17 +122,8 @@ describe("RunView Original vs Lab archival ledger", () => {
     return props;
   }
 
-  it("keeps Original RunView untouched without Lab ledger section", () => {
-    renderRunView("original");
-    expect(container.querySelector('section[aria-label="Encounters ledger"]')).toBeNull();
-    const rows = Array.from(container.querySelectorAll("table tbody tr"));
-    expect(rows.length).toBeGreaterThan(0);
-    const r201 = rows.find((r) => r.textContent?.includes("Route 201"))!;
-    expect(r201.textContent).toContain("In party");
-  });
-
   it("renders Lab single-sheet archival ledger with recessed .ce-well toolbar and rectangular status chips", () => {
-    const props = renderRunView("lab");
+    const props = renderRunView();
     const ledger = container.querySelector('section[aria-label="Encounters ledger"]');
     expect(ledger).not.toBeNull();
     expect(ledger?.className).toContain("ce-sheet");
@@ -176,7 +166,7 @@ describe("RunView Original vs Lab archival ledger", () => {
   });
 
   it("supports filtering Open only, searching, and toggling Add location panel in Lab", () => {
-    const props = renderRunView("lab");
+    const props = renderRunView();
     const ledger = container.querySelector('section[aria-label="Encounters ledger"]')!;
 
     // Click "Open only"

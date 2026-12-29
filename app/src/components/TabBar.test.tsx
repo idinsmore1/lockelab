@@ -2,7 +2,7 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { SETTINGS_STORAGE_KEY, SettingsProvider, type UiStyle } from "../state/settingsStore";
+import { SettingsProvider } from "../state/settingsStore";
 import type { TabDescriptor } from "../types/run";
 import { TabBar, type TabBarProps } from "./TabBar";
 
@@ -46,8 +46,7 @@ describe("TabBar Original vs Lab Top-Accent Bookmarks", () => {
     vi.unstubAllGlobals();
   });
 
-  function renderTabBar(uiStyle: UiStyle, propsOverrides: Partial<TabBarProps> = {}) {
-    localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({ version: 1, uiStyle }));
+  function renderTabBar(propsOverrides: Partial<TabBarProps> = {}) {
     const props = makeProps(propsOverrides);
     act(() => {
       root.render(
@@ -59,14 +58,8 @@ describe("TabBar Original vs Lab Top-Accent Bookmarks", () => {
     return props;
   }
 
-  it("keeps Original TabBar untouched with elevated shadow rule", () => {
-    renderTabBar("original");
-    expect(container.querySelector(".ce-tabbar-elevated")).not.toBeNull();
-    expect(container.querySelector('nav[aria-label="Workspace tabs"] button[title$="(E)"]')).not.toBeNull();
-  });
-
   it("renders Lab Top-Accent Bookmarks with --ce-surface active tab, 2.5px --ce-accent top indicator, and preserved (E)/(B)/(R) shortcut titles", () => {
-    const props = renderTabBar("lab", { activeTabId: "pokemon:garchomp" });
+    const props = renderTabBar({ activeTabId: "pokemon:garchomp" });
     expect(container.querySelector(".ce-tabbar-elevated")).toBeNull();
 
     const nav = container.querySelector('nav[aria-label="Workspace tabs"]')!;

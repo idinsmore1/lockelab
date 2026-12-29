@@ -87,37 +87,36 @@ function mountPokemon(
   return { container, onOpenTab };
 }
 
-function getLocationRows(el: HTMLElement): HTMLTableRowElement[] {
-  const heading = Array.from(el.querySelectorAll("h2")).find((h) => h.textContent === "Where to find it");
-  if (!heading) throw new Error("Where to find it heading not found");
-  const card = heading.closest("section, div");
-  if (!card) throw new Error("Where to find it card not found");
-  return Array.from(card.querySelectorAll("tbody tr"));
+function getLocationRows(el: HTMLElement): HTMLElement[] {
+  const heading = Array.from(el.querySelectorAll("h2")).find((h) => h.textContent?.trim() === "Locations");
+  if (!heading) throw new Error("Locations heading not found");
+  const section = heading.closest("section");
+  if (!section) throw new Error("Locations section not found");
+  return Array.from(section.querySelectorAll<HTMLElement>(".grid > div"));
 }
 
 const rnbBundle = loadTestBundle("run-and-bun");
 const rnbIndex = buildDerivedDexIndex(rnbBundle);
 
-describe("PokemonView Where to find it", () => {
+describe("PokemonView Locations", () => {
   it("shows pre-evolution locations with clickable via badges for masquerain", () => {
     const { container: el, onOpenTab } = mountPokemon("masquerain");
     const rows = getLocationRows(el);
     const byLocation = new Map(
-      rows.map((row) => [row.querySelector("td:first-child")?.textContent?.trim() ?? "", row]),
+      rows.map((row) => [row.querySelector("div > button")?.textContent?.trim() ?? "", row]),
     );
 
     for (const locName of ["Littleroot Town", "Route 102", "Petalburg City"]) {
       const row = byLocation.get(locName);
       expect(row, `Expected row for ${locName}`).toBeDefined();
-      const methodCell = row?.querySelector("td:nth-child(2)");
-      expect(methodCell?.textContent).toContain("via");
-      expect(methodCell?.textContent).toContain("Surskit");
+      expect(row?.textContent).toContain("via");
+      expect(row?.textContent).toContain("Surskit");
     }
 
-    const littlerootBtn = byLocation
-      .get("Littleroot Town")
-      ?.querySelector("td:nth-child(2) button") as HTMLButtonElement | null;
-    expect(littlerootBtn).not.toBeNull();
+    const littlerootBtn = Array.from(byLocation.get("Littleroot Town")?.querySelectorAll("button") ?? []).find(
+      (b) => b.textContent?.trim() === "Surskit",
+    );
+    expect(littlerootBtn).toBeDefined();
     act(() => {
       littlerootBtn?.click();
     });
@@ -128,20 +127,20 @@ describe("PokemonView Where to find it", () => {
     const { container: el } = mountPokemon("aggron");
     const rows = getLocationRows(el);
     const byLocation = new Map(
-      rows.map((row) => [row.querySelector("td:first-child")?.textContent?.trim() ?? "", row]),
+      rows.map((row) => [row.querySelector("div > button")?.textContent?.trim() ?? "", row]),
     );
 
-    const graniteCaveMethod = byLocation.get("Granite Cave")?.querySelector("td:nth-child(2)")?.textContent ?? "";
-    expect(graniteCaveMethod).toContain("via");
-    expect(graniteCaveMethod).toContain("Aron");
+    const graniteCaveText = byLocation.get("Granite Cave")?.textContent ?? "";
+    expect(graniteCaveText).toContain("via");
+    expect(graniteCaveText).toContain("Aron");
 
-    const mirageTowerMethod = byLocation.get("Mirage Tower")?.querySelector("td:nth-child(2)")?.textContent ?? "";
-    expect(mirageTowerMethod).toContain("via");
-    expect(mirageTowerMethod).toContain("Lairon");
+    const mirageTowerText = byLocation.get("Mirage Tower")?.textContent ?? "";
+    expect(mirageTowerText).toContain("via");
+    expect(mirageTowerText).toContain("Lairon");
 
-    const victoryRoadMethod = byLocation.get("Victory Road")?.querySelector("td:nth-child(2)")?.textContent ?? "";
-    expect(victoryRoadMethod).not.toBe("");
-    expect(victoryRoadMethod).not.toContain("via");
+    const victoryRoadText = byLocation.get("Victory Road")?.textContent ?? "";
+    expect(victoryRoadText).not.toBe("");
+    expect(victoryRoadText).not.toContain("via");
   });
 
   it("shows direct locations without via badges for surskit", () => {
@@ -149,21 +148,19 @@ describe("PokemonView Where to find it", () => {
     const rows = getLocationRows(el);
     expect(rows.length).toBeGreaterThan(0);
     for (const row of rows) {
-      const methodText = row.querySelector("td:nth-child(2)")?.textContent ?? "";
-      expect(methodText).not.toContain("via");
+      expect(row.textContent ?? "").not.toContain("via");
     }
   });
 });
 
-describe("PokemonView In your run banner", () => {
-  it("hides the banner when the Pokémon or its family has not been caught", () => {
+describe("PokemonView In Your Run strip", () => {
+  it("hides the strip when the Pokémon or its family has not been caught", () => {
     const { container: el } = mountPokemon("aggron");
-    expect(el.textContent).not.toContain("In your run");
+    expect(el.textContent).not.toContain("In Your Run");
   });
 
-  it("shows the banner on desktop and mobile for a caught family member and jumps to Roster", () => {
+  it("shows the strip for a caught family member and jumps to Roster", () => {
     const onOpenInRoster = vi.fn();
-    const onEditPokemonSet = vi.fn();
     const run = createNewRun(rnbBundle.meta.id, "Run & Bun Test", []);
     run.encounters["granite-cave"] = makeCaughtEncounter({
       locationId: "granite-cave",
@@ -173,35 +170,19 @@ describe("PokemonView In your run banner", () => {
       status: "party",
     });
 
-    const { container: el } = mountPokemon("aggron", { run, onOpenInRoster, onEditPokemonSet });
-    const heading = Array.from(el.querySelectorAll("div")).find((d) => d.textContent?.trim() === "In your run");
-    expect(heading).toBeDefined();
-    const banner = heading?.parentElement;
-    expect(banner).not.toBeNull();
-    expect(banner?.className).not.toContain("lg:hidden");
-    expect(banner?.textContent).toContain("Ironclad");
-    expect(banner?.textContent).toContain("Aron");
-    expect(banner?.textContent).toContain("Lv. 14");
-    expect(banner?.textContent).toContain("Party");
-    expect(banner?.textContent).toContain("Granite Cave");
+    const { container: el } = mountPokemon("aggron", { run, onOpenInRoster });
+    expect(el.textContent).toContain("In Your Run");
+    expect(el.textContent).toContain("Ironclad");
+    expect(el.textContent).toContain("Lv.14");
 
-    const viewBtn = Array.from(banner?.querySelectorAll("button") ?? []).find((b) =>
-      b.textContent?.includes("View in Roster"),
+    const viewBtn = Array.from(el.querySelectorAll("button")).find((b) =>
+      b.textContent?.includes("Roster →"),
     );
     expect(viewBtn).toBeDefined();
     act(() => {
       viewBtn?.click();
     });
     expect(onOpenInRoster).toHaveBeenCalledWith("granite-cave");
-
-    const editBtn = Array.from(banner?.querySelectorAll("button") ?? []).find((b) =>
-      b.textContent?.includes("Edit set"),
-    );
-    expect(editBtn).toBeDefined();
-    act(() => {
-      editBtn?.click();
-    });
-    expect(onEditPokemonSet).toHaveBeenCalledWith("granite-cave");
   });
 
   it("lists all caught Pokémon in the same family sorted by exact match then status priority", () => {
@@ -230,10 +211,8 @@ describe("PokemonView In your run banner", () => {
     });
 
     const { container: el } = mountPokemon("aggron", { run, onOpenInRoster });
-    expect(el.textContent).toContain("In your run (3)");
-
     const viewButtons = Array.from(el.querySelectorAll("button")).filter((b) =>
-      b.textContent?.includes("View in Roster"),
+      b.textContent?.includes("Roster →"),
     );
     expect(viewButtons).toHaveLength(3);
 
@@ -258,15 +237,6 @@ describe("PokemonView Lab 3-Column Specimen Desk (#63)", () => {
     expect(desk).not.toBeNull();
     expect(desk?.className).toContain("lg:grid-cols-[244px_minmax(0,1fr)_minmax(0,1.08fr)]");
     expect(desk?.className).toContain("xl:grid-cols-[288px_minmax(0,1fr)_minmax(0,1.08fr)]");
-
-    // Original parity: no Specimen Desk test id or Lab leaf fan
-    act(() => root?.unmount());
-    root = null;
-    container?.remove();
-    container = null;
-    const { container: origEl } = mountPokemon("aggron", { uiStyle: "original" });
-    expect(origEl.querySelector('[data-testid="pokemon-specimen-desk"]')).toBeNull();
-    expect(origEl.querySelector('[data-evo-leaf-fan="true"]')).toBeNull();
   });
 
   it("renders mobile <lg 3-way Overview | Moves (N) | Locations (N) tabs and switches sections", () => {

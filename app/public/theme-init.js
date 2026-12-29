@@ -1,24 +1,9 @@
-// Applies the saved UI Style and theme before first paint. Kept as a separate same-origin file
+// Applies the saved theme before first paint. Kept as a separate same-origin file
 // (not inline) so the Content-Security-Policy in public/_headers can forbid inline scripts.
-// DEFAULT_UI_STYLE and both styles' headerColors maps must stay strictly synced with settingsStore.tsx.
+// headerColors must stay strictly synced with THEMES swatches in settingsStore.tsx.
 (function () {
   try {
-    var DEFAULT_UI_STYLE = "original";
-    var originalHeaderColors = {
-      classic: "#161e2e",
-      pokedex: "#991b1b",
-      emerald: "#0f3d2e",
-      warm: "#2c2620",
-      midnight: "#080d19",
-      graphite: "#0d0e11",
-      oled: "#000000",
-      gengar: "#0d0a14",
-      rocket: "#0a0a0c",
-      viridian: "#070e0c",
-      nord: "#191e28",
-      espresso: "#100e0b"
-    };
-    var labHeaderColors = {
+    var headerColors = {
       classic: "#f6f8fb",
       pokedex: "#f9f3f2",
       emerald: "#f3f8f4",
@@ -64,10 +49,6 @@
     } catch (storageErr) {}
 
     var has = Object.prototype.hasOwnProperty;
-    var uiStyle =
-      parsed && (parsed.uiStyle === "original" || parsed.uiStyle === "lab")
-        ? parsed.uiStyle
-        : DEFAULT_UI_STYLE;
     var theme =
       parsed &&
       typeof parsed.theme === "string" &&
@@ -81,7 +62,7 @@
     }
     var mode = darkThemes[theme] ? "dark" : "light";
     var root = document.documentElement;
-    root.setAttribute("data-ui-style", uiStyle);
+    root.setAttribute("data-ui-style", "lab");
     root.setAttribute("data-theme", theme);
     root.setAttribute("data-theme-mode", mode);
     root.setAttribute("data-density", parsed && parsed.density === "compact" ? "compact" : "comfortable");
@@ -91,7 +72,6 @@
       root.removeAttribute("data-accent");
     }
     root.style.colorScheme = mode;
-    var headerColors = uiStyle === "lab" ? labHeaderColors : originalHeaderColors;
     var themeMeta = document.querySelector('meta[name="theme-color"]');
     if (themeMeta && headerColors[theme]) {
       themeMeta.setAttribute("content", headerColors[theme]);

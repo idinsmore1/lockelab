@@ -306,11 +306,27 @@ describe("DamageCalcWorkspace Team & Box selector", () => {
       );
     });
 
-    const weatherSelect = () =>
-      container!.querySelector<HTMLSelectElement>('select[aria-label="Weather"]');
+    const weatherTrigger = () =>
+      container!.querySelector<HTMLButtonElement>('button[aria-label="Weather"]');
+    const weatherValue = () => {
+      const text = weatherTrigger()?.textContent?.trim() ?? "";
+      return text === "Weather: None" || text === "None" ? "" : text;
+    };
+    const pickWeather = (label: string) => {
+      act(() => {
+        weatherTrigger()!.click();
+      });
+      const opt = Array.from(
+        container!.querySelectorAll<HTMLButtonElement>('[role="listbox"][aria-label="Weather options"] [role="option"]'),
+      ).find((b) => b.textContent?.trim() === label);
+      expect(opt, `Expected weather option "${label}"`).toBeDefined();
+      act(() => {
+        opt!.click();
+      });
+    };
 
     // Champion Blue's lead transforms into Kyogre-Primal -> auto-sets Heavy Rain
-    expect(weatherSelect()?.value).toBe("Heavy Rain");
+    expect(weatherValue()).toBe("Heavy Rain");
 
     // Switching away from Primal Kyogre via opponent party button to a non-Primal resets weather to ""
     const partyButtons = Array.from(
@@ -321,7 +337,7 @@ describe("DamageCalcWorkspace Team & Box selector", () => {
     act(() => {
       nonPrimalBtn?.click();
     });
-    expect(weatherSelect()?.value).toBe("");
+    expect(weatherValue()).toBe("");
 
     // Clicking Mega / Form on player Kyogre holding Blue Orb transforms to Kyogre-Primal and sets Heavy Rain
     const megaBtn = Array.from(container.querySelectorAll<HTMLButtonElement>("button")).find(
@@ -331,16 +347,11 @@ describe("DamageCalcWorkspace Team & Box selector", () => {
     act(() => {
       megaBtn?.click();
     });
-    expect(weatherSelect()?.value).toBe("Heavy Rain");
+    expect(weatherValue()).toBe("Heavy Rain");
 
     // Manual override to Sun is preserved when switching away to Pikachu
-    act(() => {
-      const sel = weatherSelect()!;
-      const setter = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value")?.set;
-      setter?.call(sel, "Sun");
-      sel.dispatchEvent(new Event("change", { bubbles: true }));
-    });
-    expect(weatherSelect()?.value).toBe("Sun");
+    pickWeather("Sun");
+    expect(weatherValue()).toBe("Sun");
 
     const sparkBtn = Array.from(container.querySelectorAll<HTMLButtonElement>('[data-testid="calc-roster-scroll"] button')).find(
       (b) => b.textContent?.includes("Spark"),
@@ -349,7 +360,7 @@ describe("DamageCalcWorkspace Team & Box selector", () => {
     act(() => {
       sparkBtn?.click();
     });
-    expect(weatherSelect()?.value).toBe("Sun");
+    expect(weatherValue()).toBe("Sun");
 
     // Clicking Base Form after auto-inferred weather resets back to ""
     const tideBtn = Array.from(container.querySelectorAll<HTMLButtonElement>('[data-testid="calc-roster-scroll"] button')).find(
@@ -358,7 +369,7 @@ describe("DamageCalcWorkspace Team & Box selector", () => {
     act(() => {
       tideBtn?.click();
     });
-    expect(weatherSelect()?.value).toBe("Heavy Rain");
+    expect(weatherValue()).toBe("Heavy Rain");
     const baseBtn = Array.from(container.querySelectorAll<HTMLButtonElement>("button")).find(
       (b) => b.textContent?.trim() === "Base Form",
     );
@@ -366,10 +377,10 @@ describe("DamageCalcWorkspace Team & Box selector", () => {
     act(() => {
       baseBtn?.click();
     });
-    expect(weatherSelect()?.value).toBe("");
+    expect(weatherValue()).toBe("");
   });
 
-  it("uses ModalShell with exclusive Escape and text-base sm:text-xs selects in CalcCompactFieldBar on mobile", () => {
+  it("toggles inline CalcCompactFieldBar with 3-tab mobile switcher and Weather/Terrain icon dropdowns", () => {
     const origMatchMedia = window.matchMedia;
     window.matchMedia = vi.fn().mockImplementation((query: string) => ({
       matches: false,
@@ -385,36 +396,35 @@ describe("DamageCalcWorkspace Team & Box selector", () => {
     try {
       const el = mountCalc(makeRunWithRoster());
 
-      const quickWeather = el.querySelector<HTMLSelectElement>('select[aria-label="Quick weather"]');
-      expect(quickWeather?.className).toContain("text-base sm:text-xs");
+      const fieldSection = el.querySelector<HTMLElement>('section[aria-label="Field modifiers"]');
+      expect(fieldSection).not.toBeNull();
+      const expandBtn = fieldSection!.querySelector<HTMLButtonElement>('button[aria-expanded]');
+      expect(expandBtn).not.toBeNull();
+      expect(expandBtn!.getAttribute("aria-expanded")).toBe("false");
 
-      const allFieldBtn = Array.from(el.querySelectorAll<HTMLButtonElement>("button")).find(
-        (b) => b.textContent?.includes("All Field"),
-      );
-      expect(allFieldBtn).toBeDefined();
       act(() => {
-        allFieldBtn?.click();
+        expandBtn!.click();
       });
+      expect(expandBtn!.getAttribute("aria-expanded")).toBe("true");
 
-      const dialog = document.body.querySelector<HTMLElement>('[role="dialog"][aria-modal="true"][aria-label="Field and side modifiers"]');
-      expect(dialog).not.toBeNull();
-      const modalSelects = Array.from(dialog!.querySelectorAll<HTMLSelectElement>("select"));
-      expect(modalSelects.length).toBeGreaterThanOrEqual(2);
-      for (const sel of modalSelects) {
-        expect(sel.className).toContain("text-base sm:text-xs");
-      }
+      // Phone 3-tab segmented switcher (Global | Your Side | Opp Side)
+      const tablist = fieldSection!.querySelector<HTMLElement>('[role="tablist"][aria-label="Field modifier section"]');
+      expect(tablist).not.toBeNull();
+      expect(Array.from(tablist!.querySelectorAll("button")).map((b) => b.textContent?.trim())).toEqual([
+        expect.stringContaining("Global"),
+        expect.stringContaining("Your Side"),
+        expect.stringContaining("Opp Side"),
+      ]);
 
-      // Exclusive Escape closes the modal and stops propagation so KeyboardShortcutsModal doesn't open
-      const bubbleListener = vi.fn();
-      window.addEventListener("keydown", bubbleListener);
+      // Weather & Terrain icon dropdowns are accessible buttons
+      expect(fieldSection!.querySelector('button[aria-label="Weather"]')).not.toBeNull();
+      expect(fieldSection!.querySelector('button[aria-label="Terrain"]')).not.toBeNull();
+
+      // Collapsing hides the drawer again
       act(() => {
-        const esc = new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true });
-        dialog!.dispatchEvent(esc);
+        expandBtn!.click();
       });
-      window.removeEventListener("keydown", bubbleListener);
-
-      expect(bubbleListener).not.toHaveBeenCalled();
-      expect(document.body.querySelector('[role="dialog"][aria-modal="true"][aria-label="Field and side modifiers"]')).toBeNull();
+      expect(expandBtn!.getAttribute("aria-expanded")).toBe("false");
     } finally {
       window.matchMedia = origMatchMedia;
     }

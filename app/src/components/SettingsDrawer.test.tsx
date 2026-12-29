@@ -4,14 +4,13 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   ACCENTS,
-  LAB_THEME_PREVIEWS,
   SETTINGS_STORAGE_KEY,
   SettingsProvider,
   THEME_MAP,
 } from "../state/settingsStore";
 import { SettingsDrawer } from "./SettingsDrawer";
 
-describe("SettingsDrawer dual-style 2-card UI Style picker & previews", () => {
+describe("SettingsDrawer appearance & previews (unified UI style)", () => {
   let container: HTMLDivElement;
   let root: Root;
   let metaThemeColor: HTMLMetaElement;
@@ -36,7 +35,7 @@ describe("SettingsDrawer dual-style 2-card UI Style picker & previews", () => {
     vi.unstubAllGlobals();
   });
 
-  it("renders the 2-card UI Style picker with rectangular Beta badge, switches styles live in place, updates mode-aware previews, and resets cleanly", () => {
+  it("does not show a UI Style picker, renders mode-aware theme/accent previews, and resets cleanly", () => {
     const onClose = vi.fn();
     act(() => {
       root.render(
@@ -49,48 +48,15 @@ describe("SettingsDrawer dual-style 2-card UI Style picker & previews", () => {
     const dialog = document.body.querySelector('[role="dialog"]')!;
     expect(dialog).not.toBeNull();
 
-    const styleGroup = dialog.querySelector('[role="group"][aria-label="UI Style"]');
-    expect(styleGroup).not.toBeNull();
-    const styleButtons = Array.from(styleGroup!.querySelectorAll("button"));
-    expect(styleButtons).toHaveLength(2);
-
-    const labCard = styleButtons.find((b) => b.textContent?.includes("Lab"))!;
-    const origCard = styleButtons.find((b) => b.textContent?.includes("Original"))!;
-    expect(labCard).toBeDefined();
-    expect(origCard).toBeDefined();
-    expect(origCard.getAttribute("aria-pressed")).toBe("true");
-    expect(labCard.getAttribute("aria-pressed")).toBe("false");
-
-    // GLOSSARY.md compliance: Original card copy avoids calling Original "Classic"
-    expect(origCard.textContent).not.toContain("Classic");
-
-    // Lab card carries a rectangular Beta badge (never rounded-full)
-    const betaBadge = Array.from(labCard.querySelectorAll("span")).find(
-      (s) => s.textContent?.trim() === "Beta",
-    );
-    expect(betaBadge).toBeDefined();
-    expect(betaBadge!.className).toContain("rounded-md");
-    expect(betaBadge!.className).not.toContain("rounded-full");
-
-    // Original shows Classic Slate's dark navy header description & swatch
-    expect(dialog.textContent).toContain(THEME_MAP.classic.description);
-    expect(metaThemeColor.getAttribute("content")).toBe("#161e2e");
-
-    // Switch live in place to Lab (drawer stays open, no reload)
-    act(() => {
-      labCard.click();
-    });
-    expect(onClose).not.toHaveBeenCalled();
+    // UI Style picker has been removed
+    expect(dialog.querySelector('[role="group"][aria-label="UI Style"]')).toBeNull();
     expect(document.documentElement.getAttribute("data-ui-style")).toBe("lab");
-    expect(labCard.getAttribute("aria-pressed")).toBe("true");
-    expect(origCard.getAttribute("aria-pressed")).toBe("false");
+
+    // Classic Slate shows unified light chrome description & theme-color
+    expect(dialog.textContent).toContain(THEME_MAP.classic.description);
     expect(metaThemeColor.getAttribute("content")).toBe("#f6f8fb");
 
-    // Light-theme description and swatches reflect Lab unified tonal light chrome
-    expect(dialog.textContent).toContain(LAB_THEME_PREVIEWS.classic.description);
-    expect(dialog.textContent).not.toContain(THEME_MAP.classic.description);
-
-    // Accent swatches reflect mode-aware Lab palette (light solid fill vs dark luminous accent)
+    // Accent swatches reflect mode-aware palette (light solid fill vs dark luminous accent)
     const crimsonAccent = ACCENTS.find((a) => a.id === "crimson")!;
     const getCrimsonDot = () =>
       Array.from(dialog.querySelectorAll("button"))
@@ -128,11 +94,8 @@ describe("SettingsDrawer dual-style 2-card UI Style picker & previews", () => {
       resetBtn.click();
     });
 
-    // Reset clears uiStyle back to unset alongside Color Theme, Accent, and Density
-    expect(document.documentElement.getAttribute("data-ui-style")).toBe("original");
-    expect(origCard.getAttribute("aria-pressed")).toBe("true");
-    expect(labCard.getAttribute("aria-pressed")).toBe("false");
-    expect(metaThemeColor.getAttribute("content")).toBe("#161e2e");
+    expect(document.documentElement.getAttribute("data-ui-style")).toBe("lab");
+    expect(metaThemeColor.getAttribute("content")).toBe("#f6f8fb");
     const persisted = JSON.parse(localStorage.getItem(SETTINGS_STORAGE_KEY)!) as Record<string, unknown>;
     expect("uiStyle" in persisted).toBe(false);
     expect(persisted.theme).toBe("classic");

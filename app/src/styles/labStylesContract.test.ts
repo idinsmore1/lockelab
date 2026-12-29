@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { ACCENTS, LAB_THEME_PREVIEWS, THEMES, type AccentId, type ThemeId } from "../state/settingsStore";
+import { ACCENTS, THEME_MAP, THEMES, type AccentId, type ThemeId } from "../state/settingsStore";
 
 const SRC_DIR = path.resolve(__dirname, "..");
 const INDEX_CSS_PATH = path.join(SRC_DIR, "index.css");
@@ -291,14 +291,14 @@ describe("Lab 12 Color Themes x 6 Accents (72 pairs) WCAG AA contrast & full CSS
         expect(val, `${theme.id} missing ${tokenName}`).toMatch(/^#[0-9a-fA-F]{6}$/);
       }
 
-      // Header preview swatch must match Lab --ce-header-bg so <meta name="theme-color"> is exact
-      expect(LAB_THEME_PREVIEWS[theme.id as ThemeId].swatches[0].toLowerCase()).toBe(
+      // Header preview swatch must match --ce-header-bg so <meta name="theme-color"> is exact
+      expect(THEME_MAP[theme.id as ThemeId].swatches[0].toLowerCase()).toBe(
         themeTokens["--ce-header-bg"].toLowerCase(),
       );
-      expect(LAB_THEME_PREVIEWS[theme.id as ThemeId].swatches[1].toLowerCase()).toBe(
+      expect(THEME_MAP[theme.id as ThemeId].swatches[1].toLowerCase()).toBe(
         themeTokens["--ce-bg"].toLowerCase(),
       );
-      expect(LAB_THEME_PREVIEWS[theme.id as ThemeId].swatches[2].toLowerCase()).toBe(
+      expect(THEME_MAP[theme.id as ThemeId].swatches[2].toLowerCase()).toBe(
         themeTokens["--ce-surface"].toLowerCase(),
       );
 

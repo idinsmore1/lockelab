@@ -1,6 +1,5 @@
 import {
   createContext,
-  useCallback,
   useContext,
   useEffect,
   useMemo,
@@ -28,12 +27,6 @@ export type DarkThemeId =
 export type ThemeId = LightThemeId | DarkThemeId;
 export type AccentId = "default" | "indigo" | "crimson" | "emerald" | "amber" | "violet" | "sky";
 export type UiDensity = "comfortable" | "compact";
-export type UiStyle = "original" | "lab";
-
-// Stage 1 (Opt-in Beta): "original"
-// Stage 2 (Default Graduation): "lab"
-// Must stay strictly synced between Settings store and app/public/theme-init.js.
-export const DEFAULT_UI_STYLE: UiStyle = "original";
 
 export interface ThemeDefinition {
   id: ThemeId;
@@ -41,14 +34,8 @@ export interface ThemeDefinition {
   mode: ThemeMode;
   tag: string;
   description: string;
-  /** [header, canvas, surface, accent] swatches for the theme picker preview */
+  /** [header, canvas, surface, accent] swatches for the theme picker preview & theme-color */
   swatches: readonly [string, string, string, string];
-}
-
-export interface LabThemePreview {
-  /** [header, canvas, surface, accent] swatches for Lab UI Style preview & theme-color */
-  swatches: readonly [string, string, string, string];
-  description: string;
 }
 
 export interface AccentDefinition {
@@ -69,8 +56,6 @@ export interface UserSettingsV1 {
   showStoryBattles: boolean;
   promptBossVictoryTeam: boolean;
   mobileSwipeTabs: boolean;
-  /** Intentionally omitted until the user explicitly selects a UI Style. */
-  uiStyle?: UiStyle;
 }
 
 const t = (
@@ -83,74 +68,23 @@ const t = (
 ): ThemeDefinition => ({ id, name, mode, tag, description, swatches });
 
 export const THEMES: readonly ThemeDefinition[] = [
-  t("classic", "Classic Slate", "light", "Default", "Crisp light canvas with LockeLab's signature dark navy header.", ["#161e2e", "#f1f5f9", "#ffffff", "#4f46e5"]),
-  t("pokedex", "Pokédex Crimson", "light", "Themed", "Classic crimson header with warm off-white cards.", ["#991b1b", "#f8f4f4", "#ffffff", "#dc2626"]),
-  t("emerald", "Hoenn Emerald", "light", "Themed", "Deep pine header paired with fresh mint-tinted surfaces.", ["#0f3d2e", "#eef5f1", "#ffffff", "#059669"]),
-  t("warm", "Silph Warm Paper", "light", "Light", "Soft sepia paper palette to reduce bright-white eye strain.", ["#2c2620", "#f4efe6", "#fffdf9", "#b45309"]),
-  t("midnight", "Midnight Navy", "dark", "Slate Dark", "Low-glare navy slate surfaces tuned for late-night runs.", ["#080d19", "#0b1120", "#131c31", "#6366f1"]),
-  t("graphite", "Charcoal Graphite", "dark", "Neutral Dark", "Clean neutral charcoal dark mode with crisp blue accents.", ["#0d0e11", "#121316", "#1b1d22", "#3b82f6"]),
-  t("oled", "OLED Obsidian", "dark", "High Contrast", "True-black background with crisp borders and sky accents.", ["#000000", "#05070a", "#0e1219", "#38bdf8"]),
-  t("gengar", "Gengar Dusk", "dark", "Plum & Violet", "Deep shadow-plum surfaces with glowing violet accents.", ["#0d0a14", "#13101c", "#1c1729", "#a855f7"]),
-  t("rocket", "Rocket Carbon", "dark", "Carbon & Red", "Matte carbon surfaces accented with sharp crimson highlights.", ["#0a0a0c", "#111113", "#19191d", "#ef4444"]),
-  t("viridian", "Viridian Canopy", "dark", "Pine & Emerald", "Deep forest-pine dark mode with soothing emerald accents.", ["#070e0c", "#0b1411", "#12201b", "#10b981"]),
-  t("nord", "Nordic Frost", "dark", "Steel Blue", "Soft arctic steel-blue surfaces with cool frost highlights.", ["#191e28", "#1e2430", "#262e3d", "#88c0d0"]),
-  t("espresso", "Amber Espresso", "dark", "Warm Dark", "Warm espresso dark palette with zero blue-light glare.", ["#100e0b", "#161310", "#211c17", "#d97706"]),
+  t("classic", "Classic Slate", "light", "Default", "Crisp cool-neutral slate paper with unified light chrome and cobalt ink.", ["#f6f8fb", "#eef2f6", "#ffffff", "#4f46e5"]),
+  t("pokedex", "Pokédex Crimson", "light", "Themed", "Restrained rose-tinted light paper with crisp crimson signatures.", ["#f9f3f2", "#f5edec", "#fffcfb", "#c81e1e"]),
+  t("emerald", "Hoenn Emerald", "light", "Themed", "Fresh mint-tinted archival paper with pine-emerald highlights.", ["#f3f8f4", "#ecf3ee", "#fbfdfb", "#047857"]),
+  t("warm", "Silph Warm Paper", "light", "Light", "Warm archival sepia notebook paper with espresso ink and amber brass.", ["#f5efe4", "#efe8dc", "#fffdf7", "#b45309"]),
+  t("midnight", "Midnight Navy", "dark", "Slate Dark", "Deep navy 4-plane dark workspace with luminous indigo accents.", ["#0d1425", "#0b1120", "#162036", "#99a3fc"]),
+  t("graphite", "Charcoal Graphite", "dark", "Neutral Dark", "Neutral charcoal elevation ladder with crisp sky-blue focus.", ["#13151a", "#111317", "#1d2028", "#60a5fa"]),
+  t("oled", "OLED Obsidian", "dark", "High Contrast", "True #000000 OLED canvas and header with high-contrast elevated sheets.", ["#000000", "#000000", "#0d1118", "#38bdf8"]),
+  t("gengar", "Gengar Dusk", "dark", "Plum & Violet", "Plum-harmonized dark surfaces with luminous violet ink.", ["#141020", "#120e1c", "#1f1930", "#cb98fd"]),
+  t("rocket", "Rocket Carbon", "dark", "Carbon & Red", "Matte carbon surfaces paired with sharp Team Rocket crimson.", ["#121216", "#101013", "#1c1c22", "#fa8585"]),
+  t("viridian", "Viridian Canopy", "dark", "Pine & Emerald", "Forest-pine dark surfaces with soothing emerald highlights.", ["#0c1714", "#0a1411", "#152520", "#34d399"]),
+  t("nord", "Nordic Frost", "dark", "Steel Blue", "Arctic steel-blue surfaces with Nord frost cyan text highlights.", ["#1e2430", "#1b202b", "#272f3f", "#88c0d0"]),
+  t("espresso", "Amber Espresso", "dark", "Warm Dark", "Warm roasted-espresso dark paper with golden amber accents.", ["#181310", "#15110e", "#231d18", "#fbbf24"]),
 ];
 
 export const THEME_MAP: Readonly<Record<ThemeId, ThemeDefinition>> = Object.fromEntries(
   THEMES.map((def) => [def.id, def]),
 ) as Record<ThemeId, ThemeDefinition>;
-
-export const LAB_THEME_PREVIEWS: Readonly<Record<ThemeId, LabThemePreview>> = {
-  classic: {
-    swatches: ["#f6f8fb", "#eef2f6", "#ffffff", "#4f46e5"],
-    description: "Crisp cool-neutral slate paper with unified light chrome and cobalt ink.",
-  },
-  pokedex: {
-    swatches: ["#f9f3f2", "#f5edec", "#fffcfb", "#c81e1e"],
-    description: "Restrained rose-tinted light paper with crisp crimson signatures.",
-  },
-  emerald: {
-    swatches: ["#f3f8f4", "#ecf3ee", "#fbfdfb", "#047857"],
-    description: "Fresh mint-tinted archival paper with pine-emerald highlights.",
-  },
-  warm: {
-    swatches: ["#f5efe4", "#efe8dc", "#fffdf7", "#b45309"],
-    description: "Warm archival sepia notebook paper with espresso ink and amber brass.",
-  },
-  midnight: {
-    swatches: ["#0d1425", "#0b1120", "#162036", "#99a3fc"],
-    description: "Deep navy 4-plane dark workspace with luminous indigo accents.",
-  },
-  graphite: {
-    swatches: ["#13151a", "#111317", "#1d2028", "#60a5fa"],
-    description: "Neutral charcoal elevation ladder with crisp sky-blue focus.",
-  },
-  oled: {
-    swatches: ["#000000", "#000000", "#0d1118", "#38bdf8"],
-    description: "True #000000 OLED canvas and header with high-contrast elevated sheets.",
-  },
-  gengar: {
-    swatches: ["#141020", "#120e1c", "#1f1930", "#cb98fd"],
-    description: "Plum-harmonized dark surfaces with luminous violet ink.",
-  },
-  rocket: {
-    swatches: ["#121216", "#101013", "#1c1c22", "#fa8585"],
-    description: "Matte carbon surfaces paired with sharp Team Rocket crimson.",
-  },
-  viridian: {
-    swatches: ["#0c1714", "#0a1411", "#152520", "#34d399"],
-    description: "Forest-pine dark surfaces with soothing emerald highlights.",
-  },
-  nord: {
-    swatches: ["#1e2430", "#1b202b", "#272f3f", "#88c0d0"],
-    description: "Arctic steel-blue surfaces with Nord frost cyan text highlights.",
-  },
-  espresso: {
-    swatches: ["#181310", "#15110e", "#231d18", "#fbbf24"],
-    description: "Warm roasted-espresso dark paper with golden amber accents.",
-  },
-};
 
 export const ACCENTS: readonly AccentDefinition[] = [
   { id: "default", label: "Theme Default", swatch: "linear-gradient(135deg, #4f46e5, #059669)", labLightSwatch: "linear-gradient(135deg, #4f46e5, #047857)", labDarkSwatch: "linear-gradient(135deg, #99a3fc, #34d399)" },
@@ -182,8 +116,6 @@ export function parsePersistedSettings(raw: string | null): UserSettingsV1 {
   try {
     const p: unknown = JSON.parse(raw);
     if (!isPlainObject(p)) return { ...DEFAULT_SETTINGS };
-    const uiStyle: UiStyle | undefined =
-      p.uiStyle === "original" || p.uiStyle === "lab" ? p.uiStyle : undefined;
     return {
       version: 1,
       theme: typeof p.theme === "string" && VALID_THEMES.has(p.theme) ? (p.theme as ThemeId) : DEFAULT_SETTINGS.theme,
@@ -200,24 +132,14 @@ export function parsePersistedSettings(raw: string | null): UserSettingsV1 {
         typeof p.mobileSwipeTabs === "boolean"
           ? p.mobileSwipeTabs
           : DEFAULT_SETTINGS.mobileSwipeTabs,
-      ...(uiStyle !== undefined ? { uiStyle } : {}),
     };
   } catch {
     return { ...DEFAULT_SETTINGS };
   }
 }
 
-export function resolveEffectiveUiStyle(
-  settings: Pick<UserSettingsV1, "uiStyle">,
-  defaultUiStyle: UiStyle = DEFAULT_UI_STYLE,
-): UiStyle {
-  return settings.uiStyle ?? defaultUiStyle;
-}
-
-export function resolveThemeColor(effectiveTheme: ThemeId, effectiveUiStyle: UiStyle): string {
-  return effectiveUiStyle === "lab"
-    ? LAB_THEME_PREVIEWS[effectiveTheme].swatches[0]
-    : THEME_MAP[effectiveTheme].swatches[0];
+export function resolveThemeColor(effectiveTheme: ThemeId): string {
+  return THEME_MAP[effectiveTheme].swatches[0];
 }
 
 export function resolveEffectiveTheme(settings: UserSettingsV1, systemPrefersDark: boolean): ThemeId {
@@ -240,8 +162,7 @@ export function applySettingsToDocument(settings: UserSettingsV1, effectiveTheme
   if (typeof document === "undefined") return;
   const root = document.documentElement;
   const def = THEME_MAP[effectiveTheme];
-  const effectiveUiStyle = resolveEffectiveUiStyle(settings);
-  root.setAttribute("data-ui-style", effectiveUiStyle);
+  root.setAttribute("data-ui-style", "lab");
   root.setAttribute("data-theme", effectiveTheme);
   root.setAttribute("data-theme-mode", def.mode);
   root.setAttribute("data-density", settings.density);
@@ -250,26 +171,17 @@ export function applySettingsToDocument(settings: UserSettingsV1, effectiveTheme
   root.style.colorScheme = def.mode;
   document
     .querySelector('meta[name="theme-color"]')
-    ?.setAttribute("content", resolveThemeColor(effectiveTheme, effectiveUiStyle));
-}
-
-export interface UiStyleContextValue {
-  effectiveUiStyle: UiStyle;
-  isLab: boolean;
-  setUiStyle: (style: UiStyle) => void;
+    ?.setAttribute("content", resolveThemeColor(effectiveTheme));
 }
 
 interface SettingsContextValue {
   settings: UserSettingsV1;
   effectiveTheme: ThemeId;
   effectiveThemeDef: ThemeDefinition;
-  effectiveUiStyle: UiStyle;
-  isLab: boolean;
   isCompact: boolean;
   setTheme: (theme: ThemeId) => void;
   setAccent: (accent: AccentId) => void;
   setDensity: (density: UiDensity) => void;
-  setUiStyle: (style: UiStyle) => void;
   setFollowSystem: (followSystem: boolean) => void;
   setShowLeagueBosses: (showLeagueBosses: boolean) => void;
   setShowStoryBattles: (showStoryBattles: boolean) => void;
@@ -280,11 +192,6 @@ interface SettingsContextValue {
 
 const SettingsContext = createContext<SettingsContextValue | null>(null);
 const CompactDensityContext = createContext<boolean>(false);
-const UiStyleContext = createContext<UiStyleContextValue>({
-  effectiveUiStyle: DEFAULT_UI_STYLE,
-  isLab: resolveEffectiveUiStyle({}) === "lab",
-  setUiStyle: () => {},
-});
 
 export function loadPersistedSettings(): UserSettingsV1 {
   return loadJson(SETTINGS_STORAGE_KEY, parsePersistedSettings, LEGACY_SETTINGS_STORAGE_KEY);
@@ -307,8 +214,6 @@ export function SettingsProvider({ children }: { children: ReactNode }): ReactEl
     [settings, systemPrefersDark],
   );
   const effectiveThemeDef = THEME_MAP[effectiveTheme];
-  const effectiveUiStyle = resolveEffectiveUiStyle(settings);
-  const isLab = effectiveUiStyle === "lab";
 
   useEffect(() => {
     applySettingsToDocument(settings, effectiveTheme);
@@ -318,11 +223,6 @@ export function SettingsProvider({ children }: { children: ReactNode }): ReactEl
     saveJson(SETTINGS_STORAGE_KEY, settings);
   }, [settings]);
 
-  const setUiStyle = useCallback(
-    (uiStyle: UiStyle) => setSettings((prev) => ({ ...prev, uiStyle })),
-    [],
-  );
-
   const actions = useMemo(() => {
     const setField = <K extends keyof UserSettingsV1>(key: K) => (value: UserSettingsV1[K]) =>
       setSettings((prev) => ({ ...prev, [key]: value }));
@@ -330,7 +230,6 @@ export function SettingsProvider({ children }: { children: ReactNode }): ReactEl
       setTheme: (theme: ThemeId) => setSettings((prev) => ({ ...prev, theme, followSystem: false })),
       setAccent: setField("accent"),
       setDensity: setField("density"),
-      setUiStyle,
       setFollowSystem: setField("followSystem"),
       setShowLeagueBosses: setField("showLeagueBosses"),
       setShowStoryBattles: setField("showStoryBattles"),
@@ -338,33 +237,25 @@ export function SettingsProvider({ children }: { children: ReactNode }): ReactEl
       setMobileSwipeTabs: setField("mobileSwipeTabs"),
       resetSettings: () => setSettings({ ...DEFAULT_SETTINGS }),
     };
-  }, [setUiStyle]);
+  }, []);
 
   const isCompact = settings.density === "compact";
-  const uiStyleValue = useMemo<UiStyleContextValue>(
-    () => ({ effectiveUiStyle, isLab, setUiStyle }),
-    [effectiveUiStyle, isLab, setUiStyle],
-  );
 
   const value = useMemo<SettingsContextValue>(
     () => ({
       settings,
       effectiveTheme,
       effectiveThemeDef,
-      effectiveUiStyle,
-      isLab,
       isCompact,
       ...actions,
     }),
-    [settings, effectiveTheme, effectiveThemeDef, effectiveUiStyle, isLab, isCompact, actions],
+    [settings, effectiveTheme, effectiveThemeDef, isCompact, actions],
   );
 
   return (
-    <UiStyleContext.Provider value={uiStyleValue}>
-      <CompactDensityContext.Provider value={isCompact}>
-        <SettingsContext.Provider value={value}>{children}</SettingsContext.Provider>
-      </CompactDensityContext.Provider>
-    </UiStyleContext.Provider>
+    <CompactDensityContext.Provider value={isCompact}>
+      <SettingsContext.Provider value={value}>{children}</SettingsContext.Provider>
+    </CompactDensityContext.Provider>
   );
 }
 
@@ -376,12 +267,4 @@ export function useSettingsStore(): SettingsContextValue {
 
 export function useIsCompact(): boolean {
   return useContext(CompactDensityContext);
-}
-
-export function useUiStyle(): UiStyleContextValue {
-  return useContext(UiStyleContext);
-}
-
-export function useIsLab(): boolean {
-  return useContext(UiStyleContext).isLab;
 }

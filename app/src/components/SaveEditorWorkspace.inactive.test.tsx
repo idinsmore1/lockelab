@@ -102,7 +102,7 @@ describe("SaveEditorWorkspace inactive gating", () => {
 
     expect(container.textContent).toContain("Export .sav");
     const trainerBtn = Array.from(container.querySelectorAll("button")).find(
-      (b) => b.textContent?.trim() === "Trainer & Badges",
+      (b) => b.textContent?.trim() === "Trainer",
     );
     expect(trainerBtn).toBeDefined();
     act(() => {
@@ -115,7 +115,7 @@ describe("SaveEditorWorkspace inactive gating", () => {
     act(() => {
       maxBtn!.click();
     });
-    expect(container.textContent).toContain("1 pending edit");
+    expect(container.querySelector('aside[aria-label="Live Patch & Safety"]')?.textContent).toContain("Live Patch1");
     expect(onDraftStateChange).toHaveBeenLastCalledWith(true);
 
     // Switch away (isActive = false): editor DOM is skipped, draft controller & pending state stay intact.

@@ -6,7 +6,7 @@ import { getBossRoleMeta, getBossSpineColor } from "../components/BossesSection"
 import { buildDerivedDexIndex } from "../data/dex";
 import { loadTestBundle } from "../data/testBundle";
 import { createNewRun } from "../state/runStore";
-import { SETTINGS_STORAGE_KEY, SettingsProvider, type UiStyle } from "../state/settingsStore";
+import { SETTINGS_STORAGE_KEY, SettingsProvider } from "../state/settingsStore";
 import { BossesView, type BossesViewProps } from "./BossesView";
 
 const platinumBundle = loadTestBundle("platinum");
@@ -63,13 +63,12 @@ describe("BossesView Original vs Lab Split Gauntlet", () => {
   });
 
   function renderBosses(
-    uiStyle: UiStyle,
     overrides: Partial<BossesViewProps> = {},
     settingsExtra: Record<string, unknown> = {},
   ) {
     localStorage.setItem(
       SETTINGS_STORAGE_KEY,
-      JSON.stringify({ version: 1, uiStyle, showLeagueBosses: true, showStoryBattles: true, ...settingsExtra }),
+      JSON.stringify({ version: 1, showLeagueBosses: true, showStoryBattles: true, ...settingsExtra }),
     );
     const run = overrides.run ?? createNewRun(platinumBundle.meta.id, "Platinum Boss Test", ["level-caps"]);
     const props: BossesViewProps = {
@@ -94,14 +93,8 @@ describe("BossesView Original vs Lab Split Gauntlet", () => {
     return props;
   }
 
-  it("keeps Original BossesView with OPPONENT PARTY eyebrow label", () => {
-    renderBosses("original");
-    expect(container.textContent).toContain("Opponent Party (");
-    expect(container.querySelector("aside.ce-sheet")).toBeNull();
-  });
-
   it("renders Lab Split Gauntlet rail with folded progress/filters, role markers, type-only spines/badges, and no OPPONENT PARTY eyebrow", () => {
-    const props = renderBosses("lab");
+    const props = renderBosses();
 
     const rail = container.querySelector("aside.ce-sheet")!;
     expect(rail).not.toBeNull();
