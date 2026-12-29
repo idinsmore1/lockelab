@@ -1,5 +1,23 @@
 # Changelog
 
+## [1.2.0](https://github.com/idinsmore1/lockelab/compare/v1.1.0...v1.2.0) (2026-12-28)
+
+
+### Features
+
+* **audit:** add on-demand CDP UI Style audit tool and resolve cross-theme polish ([56e602e](https://github.com/idinsmore1/lockelab/commit/56e602e344f48d8f82e60be2dacba94e0cfdb843))
+* **calc:** add Lab Classic Damage Calculator workspace and inline Field Modifiers ([fdac9df](https://github.com/idinsmore1/lockelab/commit/fdac9dff3223c193d0e09174855405a9ece6f27a))
+* **mobile:** add Lab capsule omni dock and compact tab switcher sheet ([e4a5fbc](https://github.com/idinsmore1/lockelab/commit/e4a5fbc02a5ba15904a39364bcac9eaa8afc05c7))
+* **pokedex:** add Lab 3-Column Specimen Desk PokemonView and flat EvolutionTree ([717aabe](https://github.com/idinsmore1/lockelab/commit/717aabe586a33727f8f23aa8bbb7efd8b4865dec))
+* **release:** prepare opt-in Lab UI Style Beta launch ([99304f7](https://github.com/idinsmore1/lockelab/commit/99304f736e06e948d57a0d70d0454c7318739a52)), refs [#68](https://github.com/idinsmore1/lockelab/issues/68)
+* **roster:** add Lab Split Desk Roster workspace and docked Inspector ([9ee3967](https://github.com/idinsmore1/lockelab/commit/9ee3967cfc3d4b68ed01ab55c5fe8c4c5355aab2))
+* **save-editor:** add Lab Surgical Workbench Save Editor, Edge Cap, and +50 quick-injects ([931dc1f](https://github.com/idinsmore1/lockelab/commit/931dc1f8201d529377d73c610b6a514841b75874))
+* **tracker:** add Lab Split Desk Run Tracker and Split Gauntlet Bosses views ([2953e7a](https://github.com/idinsmore1/lockelab/commit/2953e7a1dd7f1986836c13966b05354364b14fcb))
+* **ui:** add Lab Integrated Ledger desktop chrome (TopBar, TabBar, OmnisearchModal) ([908a23e](https://github.com/idinsmore1/lockelab/commit/908a23e9e94fe655f8cba06f03a54766c8d27cb8))
+* **ui:** add Lab UI Style foundation, tokens, primitives, and Settings picker ([a9e6c59](https://github.com/idinsmore1/lockelab/commit/a9e6c59dce7a09fe3e2fd1bc061f3c02b407db45))
+* **ui:** migrate secondary views and SaveSyncReviewPanel to Lab primitives ([304259b](https://github.com/idinsmore1/lockelab/commit/304259b553cda38a0cc01ea6724e6d24f991e004))
+* **ui:** migrate shared primitives, additive ModalShell, and overlays to Lab CSS inheritance ([ded18dd](https://github.com/idinsmore1/lockelab/commit/ded18dda22b855437044cfef5b5234e825571537))
+
 ## [1.1.0](https://github.com/idinsmore1/lockelab/compare/v1.0.0...v1.1.0) (2026-12-24)
 
 
