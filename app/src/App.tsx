@@ -1215,8 +1215,6 @@ export function WorkspaceShell({
                   isActive={workspaceMode === "editor"}
                   acceptedSave={acceptedSave}
                   cloudSave={cloudSave}
-                  levelCap={levelCapInfo?.cap ?? null}
-                  levelCapTrainerName={levelCapInfo ? formatTrainerDisplayName(levelCapInfo.trainer) : null}
                   canUseNativePicker={canUseNativePicker}
                   canWriteLinkedFile={canWriteLinkedFile}
                   linkedFileName={linkedFileName}

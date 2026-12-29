@@ -1,4 +1,8 @@
-import { memo, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactElement } from "react";
+import {
+  memo, useEffect, useMemo, useRef, useState,
+  type CSSProperties, type KeyboardEvent as ReactKeyboardEvent,
+  type PointerEvent as ReactPointerEvent, type ReactElement,
+} from "react";
 import {
   ArrowLeft, Award, Backpack, Calculator, Check, ChevronDown, ChevronLeft, ChevronRight,
   MapPin, NotebookPen, Shield, Skull, Sparkles, Star, Swords, Trophy,
@@ -11,7 +15,7 @@ import {
 import { PokemonSprite } from "../components/PokemonSprite";
 import { RunCompletionBanner } from "../components/RunCompletionBanner";
 import { TrainerSprite } from "../components/TrainerSprite";
-import { CategoryBadge, TypeBadge } from "../components/TypeBadge";
+import { CategoryBadge, POKEMONDB_TYPE_COLORS, TypeBadge } from "../components/TypeBadge";
 import { WinningTeamStrip } from "../components/WinningTeamStrip";
 import {
   FOCUS_RING, HoverTooltip, NatureIcon, StatusPill, formatMoveTooltip,
@@ -24,9 +28,60 @@ import {
 import { titleCaseSlug } from "../data/format";
 import { extractBadgeName, getGymBadgeIconUrl } from "../data/sprites";
 import { formatNatureLabel, STAT_KEYS, STAT_SHORT_LABELS } from "../data/stats";
+import { useMediaQuery } from "../hooks/useMediaQuery";
 import { useSettingsStore } from "../state/settingsStore";
+import { loadJson, saveJson } from "../state/storage";
 import type { GameBundle, StatSpread, TrainerEntry, TrainerPokemon } from "../types/bundle";
 import type { RunState, TabKind } from "../types/run";
+
+export const BOSSES_RAIL_WIDTH_STORAGE_KEY = "lockelab:bosses-rail-width:v1";
+export const DEFAULT_RAIL_WIDTH = 350;
+export const MIN_RAIL_WIDTH = 72;
+export const MAX_RAIL_WIDTH = 580;
+const MIN_DESK_WIDTH = 340;
+const SPLIT_HANDLE_WIDTH = 14;
+
+export type BossRailMode = "icon" | "compact" | "standard" | "wide";
+
+export function getBossRailMode(width: number): BossRailMode {
+  if (width < 120) return "icon";
+  if (width < 240) return "compact";
+  if (width < 420) return "standard";
+  return "wide";
+}
+
+function parsePersistedRailWidth(raw: string | null): number {
+  if (!raw) return DEFAULT_RAIL_WIDTH;
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (typeof parsed === "number" && Number.isFinite(parsed)) {
+      return Math.round(Math.max(MIN_RAIL_WIDTH, Math.min(MAX_RAIL_WIDTH, parsed)));
+    }
+  } catch {
+    // Ignore corrupt localStorage values
+  }
+  return DEFAULT_RAIL_WIDTH;
+}
+
+/**
+ * Returns inline background styling for a party Pokémon type pip.
+ * Dual-type Pokémon split cleanly on the diagonal: first type top-left, second type bottom-right.
+ */
+export function getTypePipStyle(types: readonly string[]): CSSProperties {
+  const t1 = types[0]?.trim().toLowerCase() ?? "unknown";
+  const c1 = POKEMONDB_TYPE_COLORS[t1] ?? POKEMONDB_TYPE_COLORS.unknown;
+  if (types.length >= 2) {
+    const t2 = types[1]?.trim().toLowerCase() ?? "unknown";
+    const c2 = POKEMONDB_TYPE_COLORS[t2] ?? POKEMONDB_TYPE_COLORS.unknown;
+    if (c2 !== c1) {
+      return {
+        backgroundColor: c1,
+        backgroundImage: `linear-gradient(135deg, ${c1} 0% 49%, ${c2} 51% 100%)`,
+      };
+    }
+  }
+  return { backgroundColor: c1 };
+}
 
 export interface BossesViewProps {
   bundle: GameBundle;
@@ -78,6 +133,51 @@ function BossRoleMarker({
   );
 }
 
+function BossPartyTypePips({
+  party,
+  bundle,
+  onSelect,
+}: {
+  party: readonly TrainerPokemon[];
+  bundle: GameBundle;
+  onSelect: () => void;
+}): ReactElement | null {
+  if (party.length === 0) return null;
+  let aceIdx = 0;
+  for (let i = 1; i < party.length; i += 1) {
+    if (party[i].level >= party[aceIdx].level) aceIdx = i;
+  }
+
+  return (
+    <div
+      onClick={onSelect}
+      className="flex shrink-0 cursor-pointer items-center gap-1"
+      aria-label={`Party types (${party.length} Pokémon)`}
+    >
+      {party.map((mon, idx) => {
+        const pokemon = bundle.pokemon[mon.pokemon_id];
+        const types = pokemon?.types ?? [];
+        const name = pokemon?.display_name ?? titleCaseSlug(mon.pokemon_id);
+        const typeLabel = types.length > 0
+          ? types.map((t) => resolveEntryName(bundle.types, t) ?? titleCaseSlug(t)).join(" / ")
+          : "Unknown";
+        const isAce = idx === aceIdx;
+        return (
+          <span
+            key={`${mon.pokemon_id}-${idx}`}
+            data-party-type-pip
+            title={`${name} (Lv. ${mon.level}) — ${typeLabel}${isAce ? " · Ace" : ""}`}
+            style={getTypePipStyle(types)}
+            className={`inline-block h-3 w-3 shrink-0 rounded-[3px] border border-black/25 shadow-2xs dark:border-white/20 ${
+              isAce ? "ring-1 ring-amber-400/90 ring-offset-1 ring-offset-[var(--ce-surface)]" : ""
+            }`}
+          />
+        );
+      })}
+    </div>
+  );
+}
+
 function LabOpponentTile({
   mon,
   bundle,
@@ -118,10 +218,10 @@ function LabOpponentTile({
       }}
       className={`ce-sheet flex cursor-pointer flex-col justify-between lg:cursor-default ${
         isAce ? "border-amber-400/70 ring-1 ring-inset ring-amber-400/35" : ""
-      } ${isCompact ? "p-2.5" : dense ? "p-3 xl:p-2.5" : "p-3"}`}
+      } ${isCompact ? "p-2.5" : dense ? "p-3 @[47rem]:p-2.5 @[60rem]:p-3" : "p-3"}`}
     >
-      <div className={`flex flex-col ${isCompact ? "gap-1.5" : dense ? "gap-2 xl:gap-1.5" : "gap-2"}`}>
-        <div className={`flex items-center ${dense ? "gap-2.5 xl:gap-2" : "gap-2.5"}`}>
+      <div className={`flex flex-col ${isCompact ? "gap-1.5" : dense ? "gap-2 @[47rem]:gap-1.5 @[60rem]:gap-2" : "gap-2"}`}>
+        <div className={`flex items-center ${dense ? "gap-2.5 @[47rem]:gap-2 @[60rem]:gap-2.5" : "gap-2.5"}`}>
           {pokemon ? (
             <button
               type="button"
@@ -129,7 +229,7 @@ function LabOpponentTile({
               aria-label={`Open ${displayName} details`}
               className={`shrink-0 cursor-pointer rounded-md border border-[var(--ce-border)] bg-[var(--ce-well)]/70 p-0.5 transition hover:border-[var(--ce-accent)] ${FOCUS_RING}`}
             >
-              <PokemonSprite meta={bundle.meta} pokemon={pokemon} size={50} className={dense ? "xl:!h-11 xl:!w-11" : ""} />
+              <PokemonSprite meta={bundle.meta} pokemon={pokemon} size={50} className={dense ? "@[47rem]:!h-11 @[47rem]:!w-11 @[60rem]:!h-[50px] @[60rem]:!w-[50px]" : ""} />
             </button>
           ) : (
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-md border border-[var(--ce-border)] bg-[var(--ce-well)] text-xs font-semibold text-[var(--ce-text-muted)]">
@@ -245,12 +345,12 @@ function LabOpponentTile({
                     <button
                       type="button"
                       onClick={() => onOpenTab("move", moveSlug, moveName)}
-                      className={`flex w-full cursor-pointer items-center gap-1.5 rounded-md border border-[var(--ce-border)]/80 bg-[var(--ce-well)]/55 px-2 text-left transition hover:border-[var(--ce-accent)] hover:bg-[var(--ce-accent-soft)]/60 ${dense ? "py-1 xl:gap-1 xl:px-1.5 xl:py-0.5" : "py-1"} ${FOCUS_RING}`}
+                      className={`flex w-full cursor-pointer items-center gap-1.5 rounded-md border border-[var(--ce-border)]/80 bg-[var(--ce-well)]/55 px-2 text-left transition hover:border-[var(--ce-accent)] hover:bg-[var(--ce-accent-soft)]/60 ${dense ? "py-1 @[47rem]:gap-1 @[47rem]:px-1.5 @[47rem]:py-0.5 @[60rem]:gap-1.5 @[60rem]:px-2 @[60rem]:py-1" : "py-1"} ${FOCUS_RING}`}
                     >
                       <span className="min-w-0 flex-1 truncate text-xs leading-tight font-semibold text-[var(--ce-text)]">{moveName}</span>
                       {m && <TypeBadge type={m.type} size="xs" />}
                       {m && <CategoryBadge category={m.category} />}
-                      <span className={`${dense ? "w-[3.75rem] xl:w-auto xl:min-w-[3.1rem]" : "w-[3.75rem]"} shrink-0 text-right text-[10px] leading-tight font-medium text-[var(--ce-text-muted)] whitespace-nowrap tabular-nums`}>
+                      <span className={`${dense ? "w-[3.75rem] @[47rem]:w-auto @[47rem]:min-w-[3.1rem] @[60rem]:w-[3.75rem]" : "w-[3.75rem]"} shrink-0 text-right text-[10px] leading-tight font-medium text-[var(--ce-text-muted)] whitespace-nowrap tabular-nums`}>
                         {powerText} / {accText}
                       </span>
                     </button>
@@ -263,28 +363,28 @@ function LabOpponentTile({
       </div>
 
       {(showIvs || showEvs) && (
-        <div className={`${dense ? "mt-2 pt-1.5 xl:mt-1.5 xl:pt-1" : "mt-2 pt-1.5"} space-y-0.5 border-t border-[var(--ce-border)]/70 ${mobileExpanded ? "block" : "hidden lg:block"}`}>
+        <div className={`${dense ? "mt-2 pt-1.5 @[47rem]:mt-1.5 @[47rem]:pt-1 @[60rem]:mt-2 @[60rem]:pt-1.5" : "mt-2 pt-1.5"} space-y-0.5 border-t border-[var(--ce-border)]/70 ${mobileExpanded ? "block" : "hidden lg:block"}`}>
           {showIvs && mon.ivs && (
-            <div className={`flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[10px] leading-tight text-[var(--ce-text-muted)] ${dense ? "xl:flex-nowrap xl:gap-x-1 xl:text-[9.5px]" : ""}`}>
+            <div className={`flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[10px] leading-tight text-[var(--ce-text-muted)] ${dense ? "@[47rem]:flex-nowrap @[47rem]:gap-x-1 @[47rem]:text-[9.5px] @[60rem]:gap-x-1.5 @[60rem]:text-[10px]" : ""}`}>
               <span className="shrink-0 font-semibold tracking-wide uppercase">IVs:</span>
-              <div className={`flex flex-wrap items-center gap-x-1.5 gap-y-0.5 font-mono tabular-nums ${dense ? "xl:flex-nowrap xl:gap-x-1" : ""}`}>
+              <div className={`flex flex-wrap items-center gap-x-1.5 gap-y-0.5 font-mono tabular-nums ${dense ? "@[47rem]:flex-nowrap @[47rem]:gap-x-1 @[60rem]:gap-x-1.5" : ""}`}>
                 {STAT_ABBR.map((s) => (
                   <span key={s.key} className="whitespace-nowrap">
                     <span className="opacity-70">{s.label}</span>
-                    <span className={`${dense ? "ml-1 xl:ml-0.5" : "ml-1"} font-medium text-[var(--ce-text)]`}>{mon.ivs![s.key]}</span>
+                    <span className={`${dense ? "ml-1 @[47rem]:ml-0.5 @[60rem]:ml-1" : "ml-1"} font-medium text-[var(--ce-text)]`}>{mon.ivs![s.key]}</span>
                   </span>
                 ))}
               </div>
             </div>
           )}
           {showEvs && mon.evs && (
-            <div className={`flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[10px] leading-tight text-[var(--ce-text-muted)] ${dense ? "xl:flex-nowrap xl:gap-x-1 xl:text-[9.5px]" : ""}`}>
+            <div className={`flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[10px] leading-tight text-[var(--ce-text-muted)] ${dense ? "@[47rem]:flex-nowrap @[47rem]:gap-x-1 @[47rem]:text-[9.5px] @[60rem]:gap-x-1.5 @[60rem]:text-[10px]" : ""}`}>
               <span className="shrink-0 font-semibold tracking-wide uppercase">EVs:</span>
-              <div className={`flex flex-wrap items-center gap-x-1.5 gap-y-0.5 font-mono tabular-nums ${dense ? "xl:flex-nowrap xl:gap-x-1" : ""}`}>
+              <div className={`flex flex-wrap items-center gap-x-1.5 gap-y-0.5 font-mono tabular-nums ${dense ? "@[47rem]:flex-nowrap @[47rem]:gap-x-1 @[60rem]:gap-x-1.5" : ""}`}>
                 {STAT_ABBR.map((s) => (
                   <span key={s.key} className="whitespace-nowrap">
                     <span className="opacity-70">{s.label}</span>
-                    <span className={`${dense ? "ml-1 xl:ml-0.5" : "ml-1"} font-medium text-[var(--ce-text)]`}>{mon.evs![s.key]}</span>
+                    <span className={`${dense ? "ml-1 @[47rem]:ml-0.5 @[60rem]:ml-1" : "ml-1"} font-medium text-[var(--ce-text)]`}>{mon.evs![s.key]}</span>
                   </span>
                 ))}
               </div>
@@ -306,12 +406,105 @@ function BossesViewImpl({
   const showAllBosses = settings.showLeagueBosses;
   const showStoryBattles = settings.showStoryBattles;
 
+  const isDesktop = useMediaQuery("(min-width: 768px)", true);
   const [listFilter, setListFilter] = useState<"all" | "remaining">("all");
   const [selectedBossId, setSelectedBossId] = useState<string | null>(null);
   const [mobileDetailOpen, setMobileDetailOpen] = useState(false);
+  const [railWidth, setRailWidth] = useState<number>(() =>
+    loadJson(BOSSES_RAIL_WIDTH_STORAGE_KEY, parsePersistedRailWidth),
+  );
+  const [splitContainerWidth, setSplitContainerWidth] = useState<number>(0);
+  const [isDraggingSplit, setIsDraggingSplit] = useState(false);
+  const splitContainerRef = useRef<HTMLDivElement | null>(null);
+  const dragStateRef = useRef<{ startX: number; startWidth: number; currentWidth: number } | null>(null);
   const railRowRefs = useRef<Record<string, HTMLLIElement | null>>({});
   const railListRef = useRef<HTMLUListElement | null>(null);
   const didInitialScrollRef = useRef<string | null>(null);
+
+  const displayedBosses = useMemo(
+    () => getDisplayedBossEntries(bundle, dexIndex, run, { showLeague: showAllBosses, showStoryBattles }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [bundle, dexIndex, run.beatenTrainers, run.encounters, run.playerGender, showAllBosses, showStoryBattles],
+  );
+  const hasDisplayedBosses = displayedBosses.length > 0;
+
+  useEffect(() => {
+    const el = splitContainerRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const update = (): void => setSplitContainerWidth(el.clientWidth);
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [hasDisplayedBosses]);
+
+  const maxRailWidth = splitContainerWidth > 0
+    ? Math.max(240, Math.min(MAX_RAIL_WIDTH, splitContainerWidth - MIN_DESK_WIDTH - SPLIT_HANDLE_WIDTH))
+    : MAX_RAIL_WIDTH;
+  const effectiveRailWidth = Math.round(Math.max(MIN_RAIL_WIDTH, Math.min(maxRailWidth, railWidth)));
+  const railMode: BossRailMode = isDesktop ? getBossRailMode(effectiveRailWidth) : "standard";
+
+  const commitRailWidth = (nextWidth: number): void => {
+    const clamped = Math.round(Math.max(MIN_RAIL_WIDTH, Math.min(maxRailWidth, nextWidth)));
+    setRailWidth(clamped);
+    saveJson(BOSSES_RAIL_WIDTH_STORAGE_KEY, clamped);
+  };
+
+  const handleSplitPointerDown = (e: ReactPointerEvent<HTMLDivElement>): void => {
+    e.preventDefault();
+    dragStateRef.current = {
+      startX: e.clientX,
+      startWidth: effectiveRailWidth,
+      currentWidth: effectiveRailWidth,
+    };
+    setIsDraggingSplit(true);
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      // Synthetic test events may not have an active pointer ID
+    }
+  };
+
+  const handleSplitPointerMove = (e: ReactPointerEvent<HTMLDivElement>): void => {
+    const drag = dragStateRef.current;
+    if (!drag) return;
+    const next = Math.round(Math.max(MIN_RAIL_WIDTH, Math.min(maxRailWidth, drag.startWidth + (e.clientX - drag.startX))));
+    drag.currentWidth = next;
+    setRailWidth(next);
+  };
+
+  const handleSplitPointerEnd = (e: ReactPointerEvent<HTMLDivElement>): void => {
+    const drag = dragStateRef.current;
+    if (!drag) return;
+    dragStateRef.current = null;
+    setIsDraggingSplit(false);
+    saveJson(BOSSES_RAIL_WIDTH_STORAGE_KEY, drag.currentWidth);
+    try {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    } catch {
+      // Ignore if pointer capture was not active
+    }
+  };
+
+  const handleSplitKeyDown = (e: ReactKeyboardEvent<HTMLDivElement>): void => {
+    const step = e.shiftKey ? 60 : 20;
+    if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      commitRailWidth(effectiveRailWidth - step);
+    } else if (e.key === "ArrowRight") {
+      e.preventDefault();
+      commitRailWidth(effectiveRailWidth + step);
+    } else if (e.key === "Home") {
+      e.preventDefault();
+      commitRailWidth(MIN_RAIL_WIDTH);
+    } else if (e.key === "End") {
+      e.preventDefault();
+      commitRailWidth(maxRailWidth);
+    } else if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      commitRailWidth(DEFAULT_RAIL_WIDTH);
+    }
+  };
 
   const scrollRailToBoss = (trainerId: string): void => {
     const container = railListRef.current;
@@ -323,12 +516,6 @@ function BossesViewImpl({
     const targetTop = relativeTop - (container.clientHeight - elRect.height) / 2;
     container.scrollTop = Math.max(0, targetTop);
   };
-
-  const displayedBosses = useMemo(
-    () => getDisplayedBossEntries(bundle, dexIndex, run, { showLeague: showAllBosses, showStoryBattles }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [bundle, dexIndex, run.beatenTrainers, run.encounters, run.playerGender, showAllBosses, showStoryBattles],
-  );
 
   const levelCapInfo = useMemo(
     () => getActiveLevelCapInfo(bundle, dexIndex, run),
@@ -441,141 +628,198 @@ function BossesViewImpl({
           <p className="py-8 text-center text-sm text-[var(--ce-text-muted)]">No boss battles configured for this game.</p>
         </div>
       ) : (
-        <div className={`grid min-h-0 flex-1 grid-cols-1 grid-rows-[minmax(0,1fr)] items-stretch md:grid-cols-[minmax(285px,0.78fr)_minmax(0,1.55fr)] ${isCompact ? "gap-0 md:gap-3" : "gap-0 md:gap-3.5 xl:gap-4"}`}>
+        <div
+          ref={splitContainerRef}
+          className={`flex min-h-0 flex-1 items-stretch ${isDraggingSplit ? "select-none" : ""}`}
+        >
           {/* Left Gauntlet Rail Sheet with Folded Progress & Filters */}
-          <aside className={`${mobileDetailOpen ? "hidden md:flex" : "flex"} ce-sheet h-full min-h-0 flex-col overflow-hidden max-md:rounded-none max-md:border-x-0 max-md:border-b-0`}>
-            <div className="shrink-0 space-y-2 border-b border-[var(--ce-border)] bg-[var(--ce-well)]/55 px-3 py-2.5">
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex min-w-0 items-center gap-2">
-                  <span
-                    className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md border ${
-                      allShownDefeated
-                        ? "border-amber-300/85 bg-amber-500/12 text-amber-700 dark:border-amber-400/38 dark:bg-amber-500/16 dark:text-amber-300"
-                        : "border-[var(--ce-accent-border)] bg-[var(--ce-accent-soft)] text-[var(--ce-accent-text)]"
-                    }`}
-                    aria-hidden="true"
-                  >
-                    {allShownDefeated ? <Trophy className="h-3.5 w-3.5" /> : <Swords className="h-3.5 w-3.5" />}
-                  </span>
-                  <div className="truncate text-xs leading-none tabular-nums">
-                    <span className="font-bold text-[var(--ce-text)]">{defeatedShownCount}</span>{" "}
-                    <span className="font-semibold text-[var(--ce-text-muted)]">/ {displayedBosses.length} defeated</span>
-                  </div>
+          <aside
+            data-rail-mode={railMode}
+            style={isDesktop ? { width: effectiveRailWidth } : undefined}
+            className={`${mobileDetailOpen ? "hidden md:flex" : "flex"} ce-sheet h-full min-h-0 w-full flex-col overflow-hidden max-md:rounded-none max-md:border-x-0 max-md:border-b-0 md:shrink-0 ${
+              isDraggingSplit ? "" : "md:transition-[width] md:duration-150 md:ease-out"
+            }`}
+          >
+            {railMode === "icon" ? (
+              <div className="flex shrink-0 flex-col items-center gap-1.5 border-b border-[var(--ce-border)] bg-[var(--ce-well)]/55 px-1.5 py-2">
+                <div
+                  className="text-[11px] leading-none font-bold text-[var(--ce-text)] tabular-nums"
+                  title={`${defeatedShownCount} / ${displayedBosses.length} defeated (${defeatedPct}%)`}
+                >
+                  {defeatedShownCount}/{displayedBosses.length}
                 </div>
-                <span
-                  className={`shrink-0 rounded-md border px-1.5 py-0.5 text-[11px] font-bold tabular-nums ${
-                    allShownDefeated
-                      ? "border-amber-300/85 bg-amber-500/12 text-amber-800 dark:border-amber-400/38 dark:bg-amber-500/16 dark:text-amber-300"
-                      : "border-[var(--ce-accent-border)] bg-[var(--ce-accent-soft)] text-[var(--ce-accent-text)]"
+                <div
+                  role="progressbar"
+                  aria-label="Bosses defeated"
+                  aria-valuenow={defeatedShownCount}
+                  aria-valuemin={0}
+                  aria-valuemax={displayedBosses.length}
+                  className="h-1.5 w-full overflow-hidden rounded-sm bg-[var(--ce-border)]/80"
+                >
+                  <div
+                    style={{
+                      width: `${defeatedPct}%`,
+                      backgroundColor: allShownDefeated ? "#d97706" : "var(--ce-accent)",
+                    }}
+                    className="h-full rounded-sm transition-[width] duration-300 ease-out"
+                  />
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setListFilter((prev) => (prev === "all" ? "remaining" : "all"))}
+                  title={listFilter === "all" ? "Showing all bosses — click for remaining only" : "Showing remaining bosses — click for all"}
+                  aria-label={listFilter === "all" ? "Filter boss list: showing all" : "Filter boss list: showing remaining"}
+                  className={`w-full cursor-pointer rounded border px-1 py-0.5 text-[10px] font-semibold transition ${FOCUS_RING} ${
+                    listFilter === "remaining"
+                      ? "border-[var(--ce-accent-border)] bg-[var(--ce-accent-soft)] text-[var(--ce-accent-text)]"
+                      : "border-[var(--ce-border)] bg-[var(--ce-surface)] text-[var(--ce-text-muted)] hover:text-[var(--ce-text)]"
                   }`}
                 >
-                  {defeatedPct}%
-                </span>
+                  {listFilter === "all" ? "All" : "Rem"}
+                </button>
               </div>
-
-              <div
-                role="progressbar"
-                aria-label="Bosses defeated"
-                aria-valuenow={defeatedShownCount}
-                aria-valuemin={0}
-                aria-valuemax={displayedBosses.length}
-                className="h-1.5 w-full overflow-hidden rounded-sm bg-[var(--ce-border)]/80"
-              >
-                <div
-                  style={{
-                    width: `${defeatedPct}%`,
-                    backgroundColor: allShownDefeated ? "#d97706" : "var(--ce-accent)",
-                  }}
-                  className="h-full rounded-sm transition-[width] duration-300 ease-out"
-                />
-              </div>
-
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex min-w-0 items-center gap-1.5 overflow-x-auto no-scrollbar">
-                  {filterToggles.map((t) => {
-                    const shortLabel = t.label.startsWith("Elite Four") ? "E4" : t.label.startsWith("Major Story") ? "Story" : t.label;
-                    return (
-                      <label
-                        key={t.label}
-                        title={t.label}
-                        className={`inline-flex min-h-[32px] shrink-0 cursor-pointer items-center gap-1 rounded-md border px-2 text-xs font-semibold transition select-none md:min-h-[26px] ${
-                          t.checked
-                            ? "border-[var(--ce-accent-border)] bg-[var(--ce-accent-soft)] text-[var(--ce-accent-text)]"
-                            : "border-[var(--ce-border)] bg-[var(--ce-surface)] text-[var(--ce-text-muted)] hover:text-[var(--ce-text)]"
+            ) : (
+              <div className={`shrink-0 space-y-2 border-b border-[var(--ce-border)] bg-[var(--ce-well)]/55 ${railMode === "compact" ? "px-2.5 py-2" : "px-3 py-2.5"}`}>
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex min-w-0 items-center gap-2">
+                    {railMode !== "compact" && (
+                      <span
+                        className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md border ${
+                          allShownDefeated
+                            ? "border-amber-300/85 bg-amber-500/12 text-amber-700 dark:border-amber-400/38 dark:bg-amber-500/16 dark:text-amber-300"
+                            : "border-[var(--ce-accent-border)] bg-[var(--ce-accent-soft)] text-[var(--ce-accent-text)]"
                         }`}
+                        aria-hidden="true"
                       >
-                        <input
-                          type="checkbox"
-                          checked={t.checked}
-                          onChange={(e) => t.onChange(e.target.checked)}
-                          className="sr-only"
-                        />
-                        {t.checked && <Check className="h-3 w-3 shrink-0" aria-hidden="true" />}
-                        <span>{shortLabel}</span>
-                        <span className="sr-only"> ({t.label})</span>
-                      </label>
-                    );
-                  })}
+                        {allShownDefeated ? <Trophy className="h-3.5 w-3.5" /> : <Swords className="h-3.5 w-3.5" />}
+                      </span>
+                    )}
+                    <div className="truncate text-xs leading-none tabular-nums">
+                      <span className="font-bold text-[var(--ce-text)]">{defeatedShownCount}</span>{" "}
+                      <span className="font-semibold text-[var(--ce-text-muted)]">
+                        / {displayedBosses.length}{railMode === "compact" ? "" : " defeated"}
+                      </span>
+                    </div>
+                  </div>
+                  <span
+                    className={`shrink-0 rounded-md border px-1.5 py-0.5 text-[11px] font-bold tabular-nums ${
+                      allShownDefeated
+                        ? "border-amber-300/85 bg-amber-500/12 text-amber-800 dark:border-amber-400/38 dark:bg-amber-500/16 dark:text-amber-300"
+                        : "border-[var(--ce-accent-border)] bg-[var(--ce-accent-soft)] text-[var(--ce-accent-text)]"
+                    }`}
+                  >
+                    {defeatedPct}%
+                  </span>
                 </div>
 
                 <div
-                  className="inline-flex shrink-0 items-center rounded-md border border-[var(--ce-border)] bg-[var(--ce-surface)] p-0.5"
-                  role="group"
-                  aria-label="Boss list filter"
+                  role="progressbar"
+                  aria-label="Bosses defeated"
+                  aria-valuenow={defeatedShownCount}
+                  aria-valuemin={0}
+                  aria-valuemax={displayedBosses.length}
+                  className="h-1.5 w-full overflow-hidden rounded-sm bg-[var(--ce-border)]/80"
                 >
-                  <button
-                    type="button"
-                    aria-pressed={listFilter === "all"}
-                    onClick={() => setListFilter("all")}
-                    className={`min-h-[28px] cursor-pointer rounded px-2 text-[11px] font-semibold transition md:min-h-[22px] ${
-                      listFilter === "all"
-                        ? "bg-[var(--ce-accent)] text-[var(--ce-accent-fg)]"
-                        : "text-[var(--ce-text-muted)] hover:text-[var(--ce-text)]"
-                    }`}
-                  >
-                    All
-                  </button>
-                  <button
-                    type="button"
-                    aria-pressed={listFilter === "remaining"}
-                    onClick={() => setListFilter("remaining")}
-                    className={`min-h-[28px] cursor-pointer rounded px-2 text-[11px] font-semibold transition md:min-h-[22px] ${
-                      listFilter === "remaining"
-                        ? "bg-[var(--ce-accent)] text-[var(--ce-accent-fg)]"
-                        : "text-[var(--ce-text-muted)] hover:text-[var(--ce-text)]"
-                    }`}
-                  >
-                    Rem
-                  </button>
+                  <div
+                    style={{
+                      width: `${defeatedPct}%`,
+                      backgroundColor: allShownDefeated ? "#d97706" : "var(--ce-accent)",
+                    }}
+                    className="h-full rounded-sm transition-[width] duration-300 ease-out"
+                  />
                 </div>
-              </div>
 
-              {hasStarterPlaceholderRivals && (
-                <p className="text-[11px] leading-snug text-[var(--ce-text-muted)]">
-                  Log your starter on{" "}
-                  {onGoToEncounters ? (
+                <div className={`flex items-center justify-between gap-1.5 ${railMode === "compact" ? "flex-wrap" : ""}`}>
+                  <div className="flex min-w-0 items-center gap-1.5 overflow-x-auto no-scrollbar">
+                    {filterToggles.map((t) => {
+                      const shortLabel = railMode === "wide"
+                        ? (t.label.startsWith("Elite Four") ? "Elite Four" : t.label.startsWith("Major Story") ? "Story Battles" : t.label)
+                        : (t.label.startsWith("Elite Four") ? "E4" : t.label.startsWith("Major Story") ? "Story" : t.label);
+                      return (
+                        <label
+                          key={t.label}
+                          title={t.label}
+                          className={`inline-flex min-h-[32px] shrink-0 cursor-pointer items-center gap-1 rounded-md border px-2 text-xs font-semibold transition select-none md:min-h-[26px] ${
+                            t.checked
+                              ? "border-[var(--ce-accent-border)] bg-[var(--ce-accent-soft)] text-[var(--ce-accent-text)]"
+                              : "border-[var(--ce-border)] bg-[var(--ce-surface)] text-[var(--ce-text-muted)] hover:text-[var(--ce-text)]"
+                          }`}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={t.checked}
+                            onChange={(e) => t.onChange(e.target.checked)}
+                            className="sr-only"
+                          />
+                          {t.checked && <Check className="h-3 w-3 shrink-0" aria-hidden="true" />}
+                          <span>{shortLabel}</span>
+                          <span className="sr-only"> ({t.label})</span>
+                        </label>
+                      );
+                    })}
+                  </div>
+
+                  <div
+                    className="inline-flex shrink-0 items-center rounded-md border border-[var(--ce-border)] bg-[var(--ce-surface)] p-0.5"
+                    role="group"
+                    aria-label="Boss list filter"
+                  >
                     <button
                       type="button"
-                      onClick={onGoToEncounters}
-                      className={`cursor-pointer font-semibold text-[var(--ce-accent-text)] hover:underline ${FOCUS_RING}`}
+                      aria-pressed={listFilter === "all"}
+                      onClick={() => setListFilter("all")}
+                      className={`min-h-[28px] cursor-pointer rounded px-2 text-[11px] font-semibold transition md:min-h-[22px] ${
+                        listFilter === "all"
+                          ? "bg-[var(--ce-accent)] text-[var(--ce-accent-fg)]"
+                          : "text-[var(--ce-text-muted)] hover:text-[var(--ce-text)]"
+                      }`}
                     >
-                      Encounters
+                      All
                     </button>
-                  ) : "Encounters"}{" "}
-                  to match your rival&apos;s exact team.
-                </p>
-              )}
-            </div>
+                    <button
+                      type="button"
+                      aria-pressed={listFilter === "remaining"}
+                      onClick={() => setListFilter("remaining")}
+                      className={`min-h-[28px] cursor-pointer rounded px-2 text-[11px] font-semibold transition md:min-h-[22px] ${
+                        listFilter === "remaining"
+                          ? "bg-[var(--ce-accent)] text-[var(--ce-accent-fg)]"
+                          : "text-[var(--ce-text-muted)] hover:text-[var(--ce-text)]"
+                      }`}
+                    >
+                      Rem
+                    </button>
+                  </div>
+                </div>
+
+                {hasStarterPlaceholderRivals && railMode !== "compact" && (
+                  <p className="text-[11px] leading-snug text-[var(--ce-text-muted)]">
+                    Log your starter on{" "}
+                    {onGoToEncounters ? (
+                      <button
+                        type="button"
+                        onClick={onGoToEncounters}
+                        className={`cursor-pointer font-semibold text-[var(--ce-accent-text)] hover:underline ${FOCUS_RING}`}
+                      >
+                        Encounters
+                      </button>
+                    ) : "Encounters"}{" "}
+                    to match your rival&apos;s exact team.
+                  </p>
+                )}
+              </div>
+            )}
 
             {visibleRailBosses.length === 0 ? (
-              <div className="px-4 py-8 text-center">
-                <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-300">All shown boss fights defeated!</p>
+              <div className="px-2 py-8 text-center">
+                <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+                  {railMode === "icon" ? "Done!" : "All shown boss fights defeated!"}
+                </p>
                 <button
                   type="button"
                   onClick={() => setListFilter("all")}
-                  className={`ce-btn-secondary mt-2 cursor-pointer px-3 py-1 text-xs font-semibold ${FOCUS_RING}`}
+                  className={`ce-btn-secondary mt-2 cursor-pointer px-2.5 py-1 text-xs font-semibold ${FOCUS_RING}`}
                 >
-                  Show all bosses
+                  {railMode === "icon" ? "All" : "Show all bosses"}
                 </button>
               </div>
             ) : (
@@ -596,21 +840,32 @@ function BossesViewImpl({
                   const specialtyTypeSlug = isTypeSpecialist ? boss.trainer.specialty_type!.trim().toLowerCase() : null;
                   const spineColor = getBossSpineColor(boss.trainer);
                   const levelInfo = getBossLevelBadge(boss.trainer, run.rules, dexIndex);
+                  const orderLabel = boss.trainer.badge_number != null ? `#${boss.trainer.badge_number}` : `${idx + 1}.`;
+                  const rowBg = isSelected
+                    ? "bg-[var(--ce-accent-soft)]/80"
+                    : isNext
+                      ? "bg-amber-500/8 hover:bg-[var(--ce-well)]/55"
+                      : "hover:bg-[var(--ce-well)]/55";
+                  const rowSpacing = railMode === "icon"
+                    ? "pl-0"
+                    : railMode === "compact"
+                      ? `gap-1.5 pr-2 pl-0 ${isCompact ? "py-1.5" : "py-2"}`
+                      : `gap-2 pr-2.5 pl-0 lg:gap-2.5 lg:pr-3 ${isCompact ? "py-2" : "py-2.5"}`;
+                  const iconTooltipText = railMode === "icon"
+                    ? [
+                        getBossRoleMeta(boss.trainer).label,
+                        locationSub,
+                        levelInfo ? `${levelInfo.kind === "cap" ? "Cap" : "Ace"} Lv.${levelInfo.level}` : null,
+                        isBeaten ? "Defeated" : isNext ? "Up Next" : null,
+                      ].filter(Boolean).join(" · ")
+                    : null;
 
                   return (
                     <li
                       key={boss.id}
                       ref={(el) => { railRowRefs.current[boss.id] = el; }}
                       style={visibleRailBosses.length > 16 ? MOBILE_BOSS_ROW_CV_STYLE : undefined}
-                      className={`group relative flex items-center gap-2 pr-2.5 pl-0 transition-colors duration-[var(--ce-dur-micro)] lg:gap-2.5 lg:pr-3 ${
-                        isCompact ? "py-2" : "py-2.5"
-                      } ${
-                        isSelected
-                          ? "bg-[var(--ce-accent-soft)]/80"
-                          : isNext
-                            ? "bg-amber-500/8 hover:bg-[var(--ce-well)]/55"
-                            : "hover:bg-[var(--ce-well)]/55"
-                      }`}
+                      className={`group relative flex items-center transition-colors duration-[var(--ce-dur-micro)] ${rowSpacing} ${rowBg}`}
                     >
                       <button
                         type="button"
@@ -629,78 +884,213 @@ function BossesViewImpl({
                         } ${isBeaten && !isSelected ? "opacity-50" : ""}`}
                       />
 
-                      <div className={`pointer-events-none relative z-10 shrink-0 ${isBeaten && !isSelected ? "opacity-75" : ""}`}>
-                        <TrainerSprite
-                          meta={bundle.meta}
-                          trainer={boss.trainer}
-                          size={isCompact ? 38 : 42}
-                          className="!rounded-lg"
-                        />
-                      </div>
-
-                      <div className="pointer-events-none relative z-10 min-w-0 flex-1">
-                        {/* Line 1: index + name + soft tonal outlined role marker + Next/note indicators */}
-                        <div className="flex min-w-0 items-center gap-1.5">
-                          <span className="shrink-0 text-[10px] font-semibold text-[var(--ce-text-muted)] tabular-nums">
-                            {boss.trainer.badge_number != null ? `#${boss.trainer.badge_number}` : `${idx + 1}.`}
-                          </span>
-                          <span className={`truncate text-xs font-bold ${isBeaten ? "text-[var(--ce-text-muted)] line-through opacity-75" : "text-[var(--ce-text)]"}`}>
-                            {cardTitle}
-                          </span>
-                          <BossRoleMarker trainer={boss.trainer} size="xs" />
-                          {isNext && (
-                            <span className="shrink-0 rounded bg-[var(--ce-accent)] px-1.5 py-0 text-[10px] leading-4 font-bold tracking-wide text-[var(--ce-accent-fg)] uppercase">
-                              Next
-                            </span>
-                          )}
-                          {hasPrepNote && (
-                            <span title="Has prep notes" aria-label="Has prep notes" className="inline-flex shrink-0 items-center text-amber-500">
-                              <NotebookPen className="h-3 w-3" aria-hidden="true" />
-                            </span>
-                          )}
-                        </div>
-
-                        {/* Line 2: solid TypeBadge strictly for type specialists + location; location-only otherwise */}
-                        <div className="mt-0.5 flex min-w-0 items-center gap-1.5 truncate text-[11px] text-[var(--ce-text-muted)]">
-                          {specialtyTypeSlug && <TypeBadge type={specialtyTypeSlug} size="xs" />}
-                          {locationSub && <span className="truncate">{locationSub}</span>}
-                        </div>
-                      </div>
-
-                      <div className="relative z-20 flex shrink-0 items-center gap-1.5">
-                        {levelInfo && (
-                          <div className="pointer-events-none text-right leading-tight tabular-nums">
-                            <div className={`text-[9px] font-semibold tracking-wider uppercase ${levelInfo.kind === "cap" ? "text-[var(--ce-accent-text)]" : "text-[var(--ce-text-muted)]"}`}>
-                              {levelInfo.kind === "cap" ? "Cap" : "Ace"}
-                            </div>
-                            <div className={`text-xs ${levelInfo.kind === "cap" ? "font-extrabold text-[var(--ce-text)]" : "font-semibold text-[var(--ce-text-muted)]"}`}>
-                              Lv.{levelInfo.level}
-                            </div>
-                          </div>
-                        )}
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onToggleTrainerBeaten(boss.id, !isBeaten);
-                          }}
-                          title={isBeaten ? `Mark ${cardTitle} as undefeated` : `Mark ${cardTitle} as defeated`}
-                          aria-label={isBeaten ? `Mark ${cardTitle} as undefeated` : `Mark ${cardTitle} as defeated`}
-                          className={`inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-md border transition md:h-6 md:w-6 ${FOCUS_RING} ${
-                            isBeaten
-                              ? "border-emerald-300/80 bg-emerald-500/15 text-emerald-700 hover:bg-emerald-500/25 dark:border-emerald-400/35 dark:text-emerald-300"
-                              : "border-[var(--ce-border)] bg-[var(--ce-surface)] text-transparent hover:border-emerald-400 hover:bg-emerald-500/10 hover:text-emerald-600 dark:hover:text-emerald-300"
-                          }`}
+                      {railMode === "icon" ? (
+                        <HoverTooltip
+                          heading={`${orderLabel} ${cardTitle}`}
+                          text={iconTooltipText}
+                          className="relative z-10 flex flex-1 justify-center"
                         >
-                          <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                        </button>
-                      </div>
+                          <div
+                            onClick={() => selectBoss(boss.id, true)}
+                            className={`flex flex-1 cursor-pointer flex-col items-center gap-0.5 px-1 ${isCompact ? "py-1.5" : "py-2"}`}
+                          >
+                            <div className={`relative ${isBeaten && !isSelected ? "opacity-65" : ""}`}>
+                              <TrainerSprite
+                                meta={bundle.meta}
+                                trainer={boss.trainer}
+                                size={isCompact ? 34 : 38}
+                                className="!rounded-lg"
+                              />
+                              {isBeaten && (
+                                <span
+                                  aria-hidden="true"
+                                  className="absolute -top-1 -right-1 inline-flex h-4 w-4 items-center justify-center rounded bg-emerald-600 text-white shadow-xs"
+                                >
+                                  <Check className="h-2.5 w-2.5" strokeWidth={3} />
+                                </span>
+                              )}
+                              {isNext && (
+                                <span
+                                  aria-hidden="true"
+                                  className="absolute -top-1 -left-1 h-2.5 w-2.5 rounded-[2px] bg-[var(--ce-accent)] ring-2 ring-[var(--ce-surface)]"
+                                />
+                              )}
+                              {hasPrepNote && (
+                                <span
+                                  aria-hidden="true"
+                                  className="absolute -right-1 -bottom-1 inline-flex h-3.5 w-3.5 items-center justify-center rounded bg-amber-500 text-white shadow-xs"
+                                >
+                                  <NotebookPen className="h-2.5 w-2.5" />
+                                </span>
+                              )}
+                            </div>
+                            {levelInfo && (
+                              <span
+                                className={`text-[10px] leading-tight tabular-nums ${
+                                  levelInfo.kind === "cap"
+                                    ? "font-extrabold text-[var(--ce-accent-text)]"
+                                    : "font-semibold text-[var(--ce-text-muted)]"
+                                }`}
+                              >
+                                Lv.{levelInfo.level}
+                              </span>
+                            )}
+                          </div>
+                        </HoverTooltip>
+                      ) : (
+                        <>
+                          <div className={`pointer-events-none relative z-10 shrink-0 ${isBeaten && !isSelected ? "opacity-75" : ""}`}>
+                            <TrainerSprite
+                              meta={bundle.meta}
+                              trainer={boss.trainer}
+                              size={railMode === "compact" ? 30 : railMode === "wide" ? (isCompact ? 40 : 44) : (isCompact ? 38 : 42)}
+                              className={railMode === "compact" ? "!rounded-md" : "!rounded-lg"}
+                            />
+                          </div>
+
+                          <div className="pointer-events-none relative z-10 min-w-0 flex-1">
+                            {/* Line 1: index + name (+ role marker & Next/note indicators in standard/wide) */}
+                            <div className={`flex min-w-0 items-center ${railMode === "compact" ? "gap-1" : "gap-1.5"}`}>
+                              <span className="shrink-0 text-[10px] font-semibold text-[var(--ce-text-muted)] tabular-nums">
+                                {orderLabel}
+                              </span>
+                              <span className={`truncate text-xs font-bold ${isBeaten ? "text-[var(--ce-text-muted)] line-through opacity-75" : "text-[var(--ce-text)]"}`}>
+                                {cardTitle}
+                              </span>
+                              {railMode !== "compact" && (
+                                <>
+                                  <BossRoleMarker trainer={boss.trainer} size="xs" />
+                                  {isNext && (
+                                    <span className="shrink-0 rounded bg-[var(--ce-accent)] px-1.5 py-0 text-[10px] leading-4 font-bold tracking-wide text-[var(--ce-accent-fg)] uppercase">
+                                      Next
+                                    </span>
+                                  )}
+                                  {hasPrepNote && (
+                                    <span title="Has prep notes" aria-label="Has prep notes" className="inline-flex shrink-0 items-center text-amber-500">
+                                      <NotebookPen className="h-3 w-3" aria-hidden="true" />
+                                    </span>
+                                  )}
+                                </>
+                              )}
+                            </div>
+
+                            {/* Line 2: compact shows level + Next/note; standard/wide show TypeBadge + location */}
+                            {railMode === "compact" ? (
+                              <div className="mt-0.5 flex min-w-0 items-center gap-1.5 text-[10px] leading-tight tabular-nums">
+                                {levelInfo && (
+                                  <span className={levelInfo.kind === "cap" ? "font-bold text-[var(--ce-accent-text)]" : "font-semibold text-[var(--ce-text-muted)]"}>
+                                    Lv.{levelInfo.level}
+                                  </span>
+                                )}
+                                {isNext && (
+                                  <span className="shrink-0 rounded bg-[var(--ce-accent)] px-1 py-0 text-[9px] leading-3.5 font-bold tracking-wide text-[var(--ce-accent-fg)] uppercase">
+                                    Next
+                                  </span>
+                                )}
+                                {hasPrepNote && (
+                                  <span title="Has prep notes" aria-label="Has prep notes" className="inline-flex shrink-0 items-center text-amber-500">
+                                    <NotebookPen className="h-2.5 w-2.5" aria-hidden="true" />
+                                  </span>
+                                )}
+                              </div>
+                            ) : (
+                              <div className="mt-0.5 flex min-w-0 items-center gap-1.5 truncate text-[11px] text-[var(--ce-text-muted)]">
+                                {specialtyTypeSlug && <TypeBadge type={specialtyTypeSlug} size="xs" />}
+                                {locationSub && <span className="truncate">{locationSub}</span>}
+                              </div>
+                            )}
+                          </div>
+
+                          <div className={`relative z-20 flex shrink-0 items-center ${railMode === "wide" ? "gap-2.5" : "gap-1.5"}`}>
+                            {railMode === "wide" && (
+                              <BossPartyTypePips
+                                party={boss.trainer.party}
+                                bundle={bundle}
+                                onSelect={() => selectBoss(boss.id, true)}
+                              />
+                            )}
+                            {railMode !== "compact" && levelInfo && (
+                              <div className="pointer-events-none text-right leading-tight tabular-nums">
+                                <div className={`text-[9px] font-semibold tracking-wider uppercase ${levelInfo.kind === "cap" ? "text-[var(--ce-accent-text)]" : "text-[var(--ce-text-muted)]"}`}>
+                                  {levelInfo.kind === "cap" ? "Cap" : "Ace"}
+                                </div>
+                                <div className={`text-xs ${levelInfo.kind === "cap" ? "font-extrabold text-[var(--ce-text)]" : "font-semibold text-[var(--ce-text-muted)]"}`}>
+                                  Lv.{levelInfo.level}
+                                </div>
+                              </div>
+                            )}
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onToggleTrainerBeaten(boss.id, !isBeaten);
+                              }}
+                              title={isBeaten ? `Mark ${cardTitle} as undefeated` : `Mark ${cardTitle} as defeated`}
+                              aria-label={isBeaten ? `Mark ${cardTitle} as undefeated` : `Mark ${cardTitle} as defeated`}
+                              className={`inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-md border transition md:h-6 md:w-6 ${FOCUS_RING} ${
+                                isBeaten
+                                  ? "border-emerald-300/80 bg-emerald-500/15 text-emerald-700 hover:bg-emerald-500/25 dark:border-emerald-400/35 dark:text-emerald-300"
+                                  : "border-[var(--ce-border)] bg-[var(--ce-surface)] text-transparent hover:border-emerald-400 hover:bg-emerald-500/10 hover:text-emerald-600 dark:hover:text-emerald-300"
+                              }`}
+                            >
+                              <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                            </button>
+                          </div>
+                        </>
+                      )}
                     </li>
                   );
                 })}
               </ul>
             )}
           </aside>
+
+          {/* Desktop Resizable Split Divider */}
+          <div
+            role="separator"
+            tabIndex={0}
+            aria-orientation="vertical"
+            aria-label="Resize boss selector and team panel"
+            aria-valuemin={MIN_RAIL_WIDTH}
+            aria-valuemax={maxRailWidth}
+            aria-valuenow={effectiveRailWidth}
+            title="Drag to resize · Double-click to reset"
+            onPointerDown={handleSplitPointerDown}
+            onPointerMove={handleSplitPointerMove}
+            onPointerUp={handleSplitPointerEnd}
+            onPointerCancel={handleSplitPointerEnd}
+            onDoubleClick={() => commitRailWidth(DEFAULT_RAIL_WIDTH)}
+            onKeyDown={handleSplitKeyDown}
+            className={`group relative z-20 hidden w-3.5 shrink-0 cursor-col-resize touch-none flex-col items-center justify-center select-none md:flex ${FOCUS_RING} rounded`}
+          >
+            <div
+              className={`h-full rounded-full transition-all duration-150 ${
+                isDraggingSplit
+                  ? "w-[3px] bg-[var(--ce-accent)] opacity-100"
+                  : "w-px bg-[var(--ce-border)] opacity-75 group-hover:w-[3px] group-hover:bg-[var(--ce-accent)] group-hover:opacity-100 group-focus-visible:w-[3px] group-focus-visible:bg-[var(--ce-accent)]"
+              }`}
+            />
+            <div
+              aria-hidden="true"
+              className={`pointer-events-none absolute top-1/2 flex -translate-y-1/2 flex-col items-center gap-1 rounded border px-0.5 py-1.5 shadow-2xs transition ${
+                isDraggingSplit
+                  ? "border-[var(--ce-accent)] bg-[var(--ce-surface)] text-[var(--ce-accent-text)] opacity-100"
+                  : "border-[var(--ce-border)] bg-[var(--ce-surface)] text-[var(--ce-text-muted)] opacity-65 group-hover:border-[var(--ce-accent)] group-hover:text-[var(--ce-accent-text)] group-hover:opacity-100"
+              }`}
+            >
+              <span className="h-1 w-1 rounded-full bg-current" />
+              <span className="h-1 w-1 rounded-full bg-current" />
+              <span className="h-1 w-1 rounded-full bg-current" />
+            </div>
+            {isDraggingSplit && (
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute top-3 left-1/2 z-30 -translate-x-1/2 rounded-md bg-[var(--ce-accent)] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[var(--ce-accent-fg)] whitespace-nowrap shadow-sm tabular-nums"
+              >
+                {effectiveRailWidth}px
+              </span>
+            )}
+          </div>
 
           {/* Right Single-Sheet Prep Desk */}
           {activeBoss && (
@@ -809,7 +1199,7 @@ function LabBossPrepDesk({
   return (
     <section
       aria-label={`${displayName} prep desk`}
-      className={`${mobileDetailOpen ? "flex" : "hidden md:flex"} ce-sheet h-full min-h-0 min-w-0 flex-col overflow-hidden max-md:rounded-none max-md:border-x-0 max-md:border-b-0`}
+      className={`${mobileDetailOpen ? "flex" : "hidden md:flex"} ce-sheet h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden max-md:rounded-none max-md:border-x-0 max-md:border-b-0`}
     >
       {/* Mobile Back / Prev / Next Bar */}
       <div className="flex shrink-0 items-center justify-between gap-2 border-b border-[var(--ce-border)] bg-[var(--ce-well)]/55 px-3 py-2 md:hidden">
@@ -946,8 +1336,8 @@ function LabBossPrepDesk({
             No party data available for this boss.
           </div>
         ) : (
-          <div className={`ce-well ${isCompact ? "p-2" : "p-2.5"}`}>
-            <div className={`grid grid-cols-1 lg:grid-cols-2 ${useThreeCols ? "xl:grid-cols-3" : ""} ${isCompact ? "gap-2" : "gap-2.5"}`}>
+          <div className={`@container ce-well ${isCompact ? "p-2" : "p-2.5"}`}>
+            <div className={`grid grid-cols-1 @[30rem]:grid-cols-2 ${useThreeCols ? "@[47rem]:grid-cols-3" : ""} ${isCompact ? "gap-2" : "gap-2.5"}`}>
               {trainer.party.map((mon, idx) => (
                 <LabOpponentTile
                   key={`${trainerId}-${mon.pokemon_id}-${idx}`}

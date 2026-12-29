@@ -239,12 +239,9 @@ export function NewRunModal({
     event.target.value = "";
   };
 
-  const renderRuleSection = (title: string, hint: string, colsClass: string, filterFn: (id: string) => boolean) => (
+  const renderRuleSection = (title: string, colsClass: string, filterFn: (id: string) => boolean) => (
     <div>
-      <div className="flex items-center justify-between">
-        <span className="text-xs font-medium text-slate-700">{title}</span>
-        <span className="text-[11px] text-slate-400">{hint}</span>
-      </div>
+      <span className="block text-xs font-medium text-slate-700">{title}</span>
       <div className={`mt-2 grid grid-cols-1 gap-2.5 ${colsClass}`}>
         {Object.entries(KNOWN_RULES).filter(([id]) => filterFn(id)).map(([ruleId, meta]) => {
           const checked = selectedRules.includes(ruleId);
@@ -672,7 +669,7 @@ export function NewRunModal({
           >
             <span className="min-w-0">
               <span className="font-semibold text-slate-900">{KNOWN_RULES[EGG_HATCH_RULE_ID].label}</span>
-              <span className="ml-1.5 text-[11px] text-slate-500">Optional · keeps your preset</span>
+              <span className="ml-1.5 text-[11px] text-slate-500">Optional · hatched Pokémon count as a location&apos;s encounter</span>
             </span>
             <input
               type="checkbox"
@@ -697,8 +694,8 @@ export function NewRunModal({
             </button>
             {showCustomRules && (
               <div className="space-y-4 border-t border-slate-200 bg-white p-3.5">
-                {renderRuleSection("Level caps", "Tracked in the top bar.", "sm:grid-cols-3", (id) => LEVEL_CAP_RULE_IDS.has(id))}
-                {renderRuleSection("Run rules", "Editable later from the header.", "sm:grid-cols-2", (id) => !LEVEL_CAP_RULE_IDS.has(id) && id !== EGG_HATCH_RULE_ID)}
+                {renderRuleSection("Level caps", "sm:grid-cols-3", (id) => LEVEL_CAP_RULE_IDS.has(id))}
+                {renderRuleSection("Run rules", "sm:grid-cols-2", (id) => !LEVEL_CAP_RULE_IDS.has(id) && id !== EGG_HATCH_RULE_ID)}
               </div>
             )}
           </div>

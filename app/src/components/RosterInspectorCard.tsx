@@ -13,7 +13,7 @@ import type { EncounterRecord, LockableEncounterField, PokemonStatus, RunState, 
 import { ModalShell } from "./ModalShell";
 import { PokemonBoxIcon, PokemonSprite } from "./PokemonSprite";
 import { CategoryBadge, TypeBadge } from "./TypeBadge";
-import { FieldLockButton, FOCUS_RING, formatMoveTooltip, getStatBarColor, HoverTooltip, LOCKABLE_FIELD_LABELS } from "./ui";
+import { FieldLockButton, FOCUS_RING, formatMoveTooltip, getBstBadgeClass, getStatBarColor, HoverTooltip, LOCKABLE_FIELD_LABELS } from "./ui";
 
 export interface CaughtPokemonItem {
   locationId: string; locationName: string; pokemonSlug: string; pokemon: PokemonEntry; record: EncounterRecord;
@@ -400,7 +400,7 @@ export function RosterInspectorCard({
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 bg-slate-50/70 px-3 py-2 text-xs lab:border-b-0 lab:bg-transparent lab:px-0 lab:pt-3 lab:pb-1.5">
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="text-[11px] font-bold tracking-wide text-slate-700 uppercase lab:font-semibold lab:tracking-[0.05em] lab:text-[var(--ce-text-muted)]">Base Stats</span>
-            <span className="ce-well rounded-md px-1.5 py-0.5 font-mono text-[11px] font-semibold text-slate-600 tabular-nums lab:rounded-[var(--ce-radius-badge)] lab:font-sans lab:text-[var(--ce-text-muted)]">
+            <span className={`rounded-md border px-1.5 py-0.5 font-mono text-[11px] font-bold tabular-nums lab:rounded-[var(--ce-radius-badge)] lab:font-sans ${getBstBadgeClass(activePokemon.base_stats.bst)}`}>
               BST {activePokemon.base_stats.bst}
             </span>
             {activeRecord.lockedFields?.ivs && (
@@ -593,40 +593,38 @@ export function RosterInspectorCard({
       )}
 
       {/* Unified Action Footer */}
-      <div className="border-t border-slate-100 pt-3 lab:border-[var(--ce-border)]">
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+      <div className="@container border-t border-slate-100 pt-3 lab:border-[var(--ce-border)]">
+        <div className="grid grid-cols-2 gap-1.5 @[25rem]:flex @[25rem]:items-center">
+          <button
+            type="button"
+            onClick={() => runAct(() => onOpenTab("pokemon", activeMon.pokemonSlug, activePokemon.display_name))}
+            className={`ce-btn-secondary flex min-h-[38px] cursor-pointer items-center justify-center gap-0.5 rounded-md px-2.5 py-2 font-semibold whitespace-nowrap text-indigo-600 lab:text-[var(--ce-accent-text)] @[25rem]:min-h-[34px] @[25rem]:flex-auto ${FOCUS_RING}`}
+          >
+            <span>Pokédex</span>
+            <ChevronRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          </button>
           <button
             type="button"
             onClick={() => runAct(() => onEditPokemonSet(activeMon.locationId))}
-            className={`ce-btn-primary flex min-h-[38px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-md px-3 py-2 font-bold sm:min-h-[34px] ${FOCUS_RING}`}
+            className={`ce-btn-primary flex min-h-[38px] cursor-pointer items-center justify-center gap-1.5 rounded-md px-3 py-2 font-bold whitespace-nowrap @[25rem]:min-h-[34px] @[25rem]:flex-auto ${FOCUS_RING}`}
           >
-            <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+            <Pencil className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span>Edit Set &amp; Moves</span>
           </button>
-          <div className="grid grid-cols-3 gap-1.5 sm:flex sm:shrink-0">
-            <button
-              type="button"
-              onClick={() => runAct(() => onOpenCalc(activeMon.locationId))}
-              className={`ce-btn-secondary flex min-h-[38px] cursor-pointer items-center justify-center rounded-md px-2.5 py-2 font-semibold sm:min-h-[34px] ${FOCUS_RING}`}
-            >
-              Calc
-            </button>
-            <button
-              type="button"
-              onClick={() => runAct(() => onOpenEncounterModal(activeMon.locationId))}
-              className={`ce-btn-secondary flex min-h-[38px] cursor-pointer items-center justify-center rounded-md px-2.5 py-2 font-semibold sm:min-h-[34px] ${FOCUS_RING}`}
-            >
-              Encounter
-            </button>
-            <button
-              type="button"
-              onClick={() => runAct(() => onOpenTab("pokemon", activeMon.pokemonSlug, activePokemon.display_name))}
-              className={`ce-btn-secondary flex min-h-[38px] cursor-pointer items-center justify-center gap-0.5 rounded-md px-2.5 py-2 font-semibold text-indigo-600 lab:text-[var(--ce-accent-text)] sm:min-h-[34px] ${FOCUS_RING}`}
-            >
-              <span>Pokédex</span>
-              <ChevronRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => runAct(() => onOpenEncounterModal(activeMon.locationId))}
+            className={`ce-btn-secondary flex min-h-[38px] cursor-pointer items-center justify-center rounded-md px-2.5 py-2 font-semibold whitespace-nowrap @[25rem]:min-h-[34px] @[25rem]:flex-auto ${FOCUS_RING}`}
+          >
+            Encounter
+          </button>
+          <button
+            type="button"
+            onClick={() => runAct(() => onOpenCalc(activeMon.locationId))}
+            className={`ce-btn-secondary flex min-h-[38px] cursor-pointer items-center justify-center rounded-md px-2.5 py-2 font-semibold whitespace-nowrap @[25rem]:min-h-[34px] @[25rem]:flex-auto ${FOCUS_RING}`}
+          >
+            Calc
+          </button>
         </div>
       </div>
 

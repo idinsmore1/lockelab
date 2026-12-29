@@ -118,8 +118,6 @@ export interface SaveEditorWorkspaceProps {
   acceptedSave: AcceptedSaveRecord | null;
   cloudSave?: CloudSaveState;
   gameHint?: string;
-  levelCap: number | null;
-  levelCapTrainerName: string | null;
   canUseNativePicker: boolean;
   canWriteLinkedFile: boolean;
   linkedFileName: string | null;
@@ -690,8 +688,6 @@ export const SaveEditorWorkspace = memo(function SaveEditorWorkspace({
   run,
   acceptedSave,
   cloudSave,
-  levelCap,
-  levelCapTrainerName,
   canUseNativePicker,
   canWriteLinkedFile,
   linkedFileName,
@@ -2954,8 +2950,6 @@ export const SaveEditorWorkspace = memo(function SaveEditorWorkspace({
                   gameHint={snapshot.parsed.gameHint}
                   writable={writable}
                   eff={selectedEff}
-                  levelCap={levelCap}
-                  levelCapTrainerName={levelCapTrainerName}
                   graveBoxIndex={graveBoxIndex}
                   graveBoxName={snapshot.parsed.boxMeta[graveBoxIndex]?.name ?? "Grave"}
                   boxMeta={snapshot.parsed.boxMeta}
@@ -3508,8 +3502,6 @@ interface PokemonEditorPanelProps {
     boxIndex: number | undefined;
   };
   gameHint?: string;
-  levelCap: number | null;
-  levelCapTrainerName: string | null;
   graveBoxIndex: number;
   graveBoxName: string;
   boxMeta: Array<{ index: number; name: string }>;
@@ -3532,8 +3524,6 @@ function PokemonEditorPanel({
   gameHint,
   writable,
   eff,
-  levelCap,
-  levelCapTrainerName,
   graveBoxIndex,
   graveBoxName,
   boxMeta,
@@ -3755,12 +3745,13 @@ function PokemonEditorPanel({
   };
 
   const growthRate = eff.speciesEntry?.growth_rate ?? "medium";
-  const clampedCap = levelCap !== null ? Math.max(1, Math.min(100, Math.round(levelCap))) : null;
-  const edgedCapExp = clampedCap !== null ? edgeExpForLevel(clampedCap, growthRate) : null;
-  const isAlreadyEdgedAtCap = clampedCap !== null && eff.level === clampedCap && eff.exp === edgedCapExp;
-  const handleEdgeCap = (): void => {
-    if (clampedCap === null || edgedCapExp === null) return;
-    onUpdateEdit((prev) => ({ ...prev, level: clampedCap, exp: edgedCapExp }));
+  const clampedLevel = Math.max(1, Math.min(100, Math.round(eff.level)));
+  const isMaxLevel = clampedLevel >= 100;
+  const edgedLevelExp = edgeExpForLevel(clampedLevel, growthRate);
+  const isAlreadyEdged = eff.exp === edgedLevelExp;
+  const handleEdgeLevel = (): void => {
+    if (isMaxLevel) return;
+    onUpdateEdit((prev) => ({ ...prev, level: clampedLevel, exp: edgedLevelExp }));
   };
   const setManualLevel = (rawLevel: number): void => {
     const nextLv = Math.max(1, Math.min(100, Math.round(rawLevel) || 1));
@@ -3888,21 +3879,21 @@ function PokemonEditorPanel({
             </div>
           )}
 
-          {levelCap !== null && (
-            <button
-              type="button"
-              disabled={!writable || isAlreadyEdgedAtCap}
-              onClick={handleEdgeCap}
-              title={
-                levelCapTrainerName
-                  ? `Edge EXP to 1 short of Lv ${(clampedCap ?? levelCap) + 1} (${levelCapTrainerName}'s cap)`
-                  : `Edge EXP to 1 short of Lv ${(clampedCap ?? levelCap) + 1}`
-              }
-              className={`shrink-0 cursor-pointer rounded-lg border border-[var(--ce-accent-border)] bg-[var(--ce-accent-soft)] px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap text-[var(--ce-accent-text)] tabular-nums transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-45 ${FOCUS_RING}`}
-            >
-              Edge Cap ({levelCap})
-            </button>
-          )}
+          <button
+            type="button"
+            disabled={!writable || isMaxLevel || isAlreadyEdged}
+            onClick={handleEdgeLevel}
+            title={
+              isMaxLevel
+                ? "Already at max level (Lv 100)"
+                : isAlreadyEdged
+                  ? `EXP is already 1 short of Lv ${clampedLevel + 1}`
+                  : `Edge EXP to 1 short of Lv ${clampedLevel + 1}`
+            }
+            className={`shrink-0 cursor-pointer rounded-lg border border-[var(--ce-accent-border)] bg-[var(--ce-accent-soft)] px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap text-[var(--ce-accent-text)] transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-45 ${FOCUS_RING}`}
+          >
+            Edge Level
+          </button>
 
           {gen >= 2 && (
             <button

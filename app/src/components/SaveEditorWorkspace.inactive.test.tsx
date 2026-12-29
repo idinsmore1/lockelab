@@ -77,8 +77,6 @@ describe("SaveEditorWorkspace inactive gating", () => {
               dexIndex={miniDex}
               run={testRun}
               acceptedSave={acceptedSave}
-              levelCap={null}
-              levelCapTrainerName={null}
               canUseNativePicker
               canWriteLinkedFile={false}
               linkedFileName="yellow.sav"
@@ -154,8 +152,6 @@ describe("SaveEditorWorkspace inactive gating", () => {
               dexIndex={miniDex}
               run={testRun}
               acceptedSave={save}
-              levelCap={null}
-              levelCapTrainerName={null}
               canUseNativePicker
               canWriteLinkedFile={false}
               linkedFileName="yellow.sav"

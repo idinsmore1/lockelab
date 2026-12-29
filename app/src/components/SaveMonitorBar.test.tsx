@@ -174,8 +174,6 @@ describe("SaveMonitorBar and picker guide UI", () => {
           dexIndex={platinumDex}
           run={testRun}
           acceptedSave={null}
-          levelCap={null}
-          levelCapTrainerName={null}
           canUseNativePicker
           canWriteLinkedFile={false}
           linkedFileName={null}

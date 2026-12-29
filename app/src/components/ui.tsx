@@ -206,6 +206,20 @@ export function getStatBarColor(value: number): string {
   return value < 30 ? "bg-red-500" : value < 60 ? "bg-orange-500" : value < 90 ? "bg-amber-400" : value < 120 ? "bg-lime-500" : value < 150 ? "bg-emerald-500" : "bg-cyan-500";
 }
 
+/**
+ * Returns solid background, border, and high-contrast text classes for a Base Stat Total badge.
+ * Uses `< 300 / 300–349 / 350–449 / 450–499 / 500–599 / 600+` so final evolutions and pseudo-legendaries
+ * align with the 6-tier PokémonDB palette instead of a flat `6×` single-stat scale.
+ */
+export function getBstBadgeClass(bst: number): string {
+  if (bst < 300) return "border-black/15 bg-red-600 text-white";
+  if (bst < 350) return "border-black/15 bg-orange-500 text-[#0f172a]";
+  if (bst < 450) return "border-black/15 bg-amber-400 text-[#0f172a]";
+  if (bst < 500) return "border-black/15 bg-lime-500 text-[#0f172a]";
+  if (bst < 600) return "border-black/15 bg-emerald-500 text-[#0f172a]";
+  return "border-black/15 bg-cyan-500 text-[#0f172a]";
+}
+
 export function StatBar({ label, value, max = 180, colorClass, labelClassName = "text-slate-600", compact = false }: {
   label: string; value: number; max?: number; colorClass?: string; labelClassName?: string; compact?: boolean;
 }): ReactElement {
