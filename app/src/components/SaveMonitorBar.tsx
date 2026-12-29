@@ -38,6 +38,7 @@ export interface SaveMonitorBarProps {
   onCancelPending: () => void;
   onDownloadDraftCopy?: () => void;
   onDiscardDraftAndLoadIncoming?: () => void;
+  extraAction?: ReactNode;
 }
 
 const ATTENTION_STATUSES = new Set<SaveMonitorStatus>([
@@ -91,12 +92,12 @@ const STATUS_STYLE: Record<SaveMonitorStatus, { badge: string; dot: string; labe
   watching: {
     badge: "border-emerald-200 bg-emerald-50/70 text-emerald-900",
     dot: "bg-emerald-500",
-    label: "Watching save",
+    label: "Watching",
   },
   reading: {
     badge: "border-emerald-200 bg-emerald-50/70 text-emerald-900",
     dot: "bg-emerald-500",
-    label: "Watching save",
+    label: "Watching",
   },
   other_tab: {
     badge: "border-slate-200 bg-slate-50 text-slate-700",
@@ -113,15 +114,11 @@ const STATUS_STYLE: Record<SaveMonitorStatus, { badge: string; dot: string; labe
 function resolveDisplayState(
   status: SaveMonitorStatus,
   statusDetail: string | null,
-  linkedFileName: string | null,
 ): { status: SaveMonitorStatus; detail: string | null } {
   if (status !== "reading") return { status, detail: statusDetail };
   // Keep background polling visually steady so 3s reads don't flash colors,
   // shift label/detail widths, or unmount Check Now.
-  const detail =
-    linkedFileName && (!statusDetail || statusDetail.startsWith("Checking "))
-      ? `Watching "${linkedFileName}" locally while LockeLab is open.`
-      : statusDetail;
+  const detail = !statusDetail || statusDetail.startsWith("Checking ") ? null : statusDetail;
   return { status: "watching", detail };
 }
 
@@ -303,7 +300,7 @@ function renderAutoSyncToggle(props: SaveMonitorBarProps): ReactNode {
 
 export const SaveMonitorPill = memo(function SaveMonitorPill(props: SaveMonitorBarProps): ReactElement {
   const { linkedFileName, onOpenSaveImport, onOpenManualImport } = props;
-  const display = resolveDisplayState(props.status, props.statusDetail, linkedFileName);
+  const display = resolveDisplayState(props.status, props.statusDetail);
   const status = display.status;
   const statusDetail = display.detail;
   const effectiveProps = status === props.status ? props : { ...props, status, statusDetail };
@@ -433,7 +430,7 @@ export const SaveMonitorPill = memo(function SaveMonitorPill(props: SaveMonitorB
             <div className="mt-2 flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 font-mono text-[11px] text-slate-800">
               <span className="inline-flex min-w-0 items-center gap-1.5">
                 <HardDrive className="h-3.5 w-3.5 shrink-0 text-slate-500" aria-hidden="true" />
-                <span className="truncate">{linkedFileName}</span>
+                <span className="break-all">{linkedFileName}</span>
               </span>
               <span className="shrink-0 font-sans text-[10px] font-medium text-slate-500">Linked</span>
             </div>
@@ -465,8 +462,9 @@ export function SaveMonitorBar(props: SaveMonitorBarProps): ReactElement {
     onCancelPending,
     onDownloadDraftCopy,
     onDiscardDraftAndLoadIncoming,
+    extraAction,
   } = props;
-  const display = resolveDisplayState(props.status, props.statusDetail, linkedFileName);
+  const display = resolveDisplayState(props.status, props.statusDetail);
   const status = display.status;
   const statusDetail = display.detail;
   const effectiveProps = status === props.status ? props : { ...props, status, statusDetail };
@@ -487,9 +485,9 @@ export function SaveMonitorBar(props: SaveMonitorBarProps): ReactElement {
           </span>
 
           {linkedFileName && (
-            <span className="inline-flex max-w-[200px] items-center gap-1 truncate rounded-md border border-slate-200 bg-white/80 px-2 py-0.5 font-mono text-[11px] font-medium text-slate-800">
+            <span className="inline-flex max-w-full items-center gap-1 rounded-md border border-slate-200 bg-white/80 px-2 py-0.5 font-mono text-[11px] font-medium text-slate-800">
               <HardDrive className="h-3 w-3 shrink-0 text-slate-500" aria-hidden="true" />
-              <span className="truncate">{linkedFileName}</span>
+              <span className="break-all">{linkedFileName}</span>
             </span>
           )}
 
@@ -501,6 +499,7 @@ export function SaveMonitorBar(props: SaveMonitorBarProps): ReactElement {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          {extraAction}
           {renderActionButtons(effectiveProps)}
           {renderAutoSyncToggle(effectiveProps)}
         </div>

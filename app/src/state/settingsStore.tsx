@@ -27,6 +27,7 @@ export type DarkThemeId =
 export type ThemeId = LightThemeId | DarkThemeId;
 export type AccentId = "default" | "indigo" | "crimson" | "emerald" | "amber" | "violet" | "sky";
 export type UiDensity = "comfortable" | "compact";
+export type CalcRollLedgerStyle = "compact" | "distribution";
 
 export interface ThemeDefinition {
   id: ThemeId;
@@ -56,6 +57,7 @@ export interface UserSettingsV1 {
   showStoryBattles: boolean;
   promptBossVictoryTeam: boolean;
   mobileSwipeTabs: boolean;
+  calcRollLedgerStyle: CalcRollLedgerStyle;
 }
 
 const t = (
@@ -106,6 +108,7 @@ export const DEFAULT_SETTINGS: UserSettingsV1 = {
   showStoryBattles: false,
   promptBossVictoryTeam: true,
   mobileSwipeTabs: true,
+  calcRollLedgerStyle: "compact",
 };
 
 const VALID_THEMES = new Set<string>(THEMES.map((x) => x.id));
@@ -132,6 +135,8 @@ export function parsePersistedSettings(raw: string | null): UserSettingsV1 {
         typeof p.mobileSwipeTabs === "boolean"
           ? p.mobileSwipeTabs
           : DEFAULT_SETTINGS.mobileSwipeTabs,
+      calcRollLedgerStyle:
+        p.calcRollLedgerStyle === "distribution" ? "distribution" : "compact",
     };
   } catch {
     return { ...DEFAULT_SETTINGS };
@@ -187,6 +192,7 @@ interface SettingsContextValue {
   setShowStoryBattles: (showStoryBattles: boolean) => void;
   setPromptBossVictoryTeam: (promptBossVictoryTeam: boolean) => void;
   setMobileSwipeTabs: (mobileSwipeTabs: boolean) => void;
+  setCalcRollLedgerStyle: (calcRollLedgerStyle: CalcRollLedgerStyle) => void;
   resetSettings: () => void;
 }
 
@@ -235,6 +241,7 @@ export function SettingsProvider({ children }: { children: ReactNode }): ReactEl
       setShowStoryBattles: setField("showStoryBattles"),
       setPromptBossVictoryTeam: setField("promptBossVictoryTeam"),
       setMobileSwipeTabs: setField("mobileSwipeTabs"),
+      setCalcRollLedgerStyle: setField("calcRollLedgerStyle"),
       resetSettings: () => setSettings({ ...DEFAULT_SETTINGS }),
     };
   }, []);
@@ -267,4 +274,8 @@ export function useSettingsStore(): SettingsContextValue {
 
 export function useIsCompact(): boolean {
   return useContext(CompactDensityContext);
+}
+
+export function useCalcRollLedgerStyle(): CalcRollLedgerStyle {
+  return useContext(SettingsContext)?.settings.calcRollLedgerStyle ?? DEFAULT_SETTINGS.calcRollLedgerStyle;
 }

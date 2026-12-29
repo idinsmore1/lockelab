@@ -1,10 +1,10 @@
 import { memo, useCallback, useEffect, useId, useMemo, useRef, useState, type ReactElement } from "react";
-import { AlertTriangle, ArrowRight, Check, ChevronDown, ChevronLeft, ChevronRight, Dna, ExternalLink, NotebookPen, RefreshCw, RotateCcw, Search, Shield, SlidersHorizontal, Swords, X, Zap } from "lucide-react";
+import { AlertTriangle, ArrowRight, Check, ChevronDown, ChevronLeft, ChevronRight, Copy, Dna, ExternalLink, NotebookPen, RefreshCw, RotateCcw, Search, Shield, SlidersHorizontal, Swords, X, Zap } from "lucide-react";
 import { calculateMatchup, computeCalcStats } from "../data/calc";
 import {
   buildCalcStateFromEncounter, buildCalcStateFromPokemon, buildCalcStateFromTrainerPokemon,
-  DEFAULT_FIELD_STATE, DEFAULT_SIDE_FIELD, getDefaultPokemonSlug, NO_CRITS, resolveHeldItemTransformation, ZERO_BOOSTS,
-  type CalcBoosts, type CalcFieldState, type CalcPokemonState, type CalcSideField, type CalcStatus, type CalcWeather, type MatchupCalcResult, type MoveCalcResult,
+  DEFAULT_FIELD_STATE, DEFAULT_MOVE_HITS, DEFAULT_SIDE_FIELD, getDefaultPokemonSlug, NO_CRITS, resolveHeldItemTransformation, ZERO_BOOSTS,
+  type CalcBoosts, type CalcFieldState, type CalcPokemonState, type CalcSideField, type CalcStatus, type CalcWeather, type MatchupCalcResult, type MoveCalcResult, type MoveHitsTuple,
 } from "../data/calcState";
 import { usePopoverDismiss } from "../hooks/usePopoverDismiss";
 import {
@@ -32,6 +32,7 @@ import {
   resolveInitialCalcPlayer,
   saveCalcDrafts,
 } from "../state/calcDrafts";
+import { useCalcRollLedgerStyle, type CalcRollLedgerStyle } from "../state/settingsStore";
 import type { GameBundle, MoveEntry, TrainerEntry } from "../types/bundle";
 import type { RunState, TabKind } from "../types/run";
 import { BeatenToggleButton } from "./BeatenToggleButton";
@@ -49,6 +50,13 @@ import { BufferedNumberInput, HoverTooltip, StatSpreadEditor, formatMoveTooltip 
 
 export interface CalcTrainerQueue { title: string; trainerIds: string[] }
 
+export interface CalcResyncAction {
+  label: string;
+  title: string;
+  hasMismatch: boolean;
+  onResync: () => void;
+}
+
 export interface DamageCalcWorkspaceProps {
   bundle: GameBundle; dexIndex: DerivedDexIndex; run: RunState;
   isActive?: boolean;
@@ -60,6 +68,8 @@ export interface DamageCalcWorkspaceProps {
   trainerQueue?: CalcTrainerQueue | null; onActivateTrainerQueue?: (queue: CalcTrainerQueue) => void;
   onClearTrainerQueue?: () => void; onToggleTrainerBeaten?: (trainerId: string, beaten: boolean) => void;
   onPinCalcNote?: (trainerId: string, line: string) => void;
+  resyncInMonitorBar?: boolean;
+  onResyncActionChange?: (action: CalcResyncAction | null) => void;
 }
 
 type Side = "player" | "opponent";
@@ -750,6 +760,9 @@ const CalcSidePanel = memo(function CalcSidePanel({
                 <TypeBadge key={t} type={t} size="xs" onClick={onOpenTab ? () => onOpenTab("type", t, bundle.types[t]?.name ?? fmtFallback(t)) : undefined} />
               ))}
             </div>
+            {side === "player" && nextEvolutions.length > 0 && (
+              <CalcEvolveButton options={nextEvolutions} onEvolve={(targetSlug) => onChange(evolveCalcPokemonState(bundle, state, targetSlug))} />
+            )}
             {transformTarget && (
               <button
                 type="button"
@@ -774,64 +787,57 @@ const CalcSidePanel = memo(function CalcSidePanel({
               <span className="font-medium">Lv.</span>
               <BufferedNumberInput value={state.level} min={1} max={100} fallback={1} onCommit={(level) => set({ level })} ariaLabel={aria("level")} className={labNumCls} />
             </label>
-            <label className="inline-flex items-center gap-1 text-ce-text-muted">
-              <span className="font-medium">Status</span>
-              <select aria-label={aria("status")} value={state.status} onChange={(e) => set({ status: e.target.value as CalcStatus })} className={labSelectCls}>
-                {STATUS_OPTIONS.map(([v, l]) => <option key={v || "healthy"} value={v}>{l}</option>)}
-              </select>
-            </label>
+            <select aria-label={aria("status")} value={state.status} onChange={(e) => set({ status: e.target.value as CalcStatus })} className={labSelectCls}>
+              {STATUS_OPTIONS.map(([v, l]) => <option key={v || "healthy"} value={v}>{l}</option>)}
+            </select>
             {side === "opponent" || maxHp === null || playerCurHp === null ? (
               <label className="inline-flex items-center gap-1 text-ce-text-muted">
                 <span className="font-medium">HP%</span>
                 <BufferedNumberInput value={state.curHpPercent} min={1} max={100} fallback={100} onCommit={(curHpPercent) => set({ curHpPercent })} ariaLabel={aria("HP percent")} className={labNumCls} />
               </label>
-            ) : null}
-            {side === "player" && nextEvolutions.length > 0 && (
-              <CalcEvolveButton options={nextEvolutions} onEvolve={(targetSlug) => onChange(evolveCalcPokemonState(bundle, state, targetSlug))} />
+            ) : (
+              <>
+                <label className="inline-flex items-center gap-1 text-ce-text-muted">
+                  <span className="font-medium">HP</span>
+                  <span className="inline-flex items-center gap-0.5 rounded-[var(--ce-radius-control,8px)] border border-ce-border bg-ce-surface px-1.5 py-1 sm:py-0.5 focus-within:border-ce-accent">
+                    <BufferedNumberInput
+                      value={playerCurHp}
+                      min={1}
+                      max={maxHp}
+                      fallback={maxHp}
+                      onCommit={commitPlayerCurHp}
+                      ariaLabel={aria("current HP")}
+                      className="w-11 sm:w-10 bg-transparent text-right font-mono text-base sm:text-xs font-medium text-ce-text tabular-nums focus:outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                    />
+                    <span className="font-mono text-xs sm:text-[11px] text-ce-text-muted tabular-nums">/{maxHp}</span>
+                  </span>
+                </label>
+                <label className="inline-flex items-center gap-1 text-ce-text-muted">
+                  <span className="inline-flex items-center gap-0.5 rounded-[var(--ce-radius-control,8px)] border border-ce-border bg-ce-surface px-1.5 py-1 sm:py-0.5 focus-within:border-ce-accent">
+                    <BufferedNumberInput
+                      value={playerCurPct}
+                      min={1}
+                      max={100}
+                      fallback={100}
+                      onCommit={commitPlayerHpPercent}
+                      ariaLabel={aria("HP percent")}
+                      className="w-10 sm:w-9 bg-transparent text-right font-mono text-base sm:text-xs font-medium text-ce-text tabular-nums focus:outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                    />
+                    <span className="font-mono text-xs sm:text-[11px] text-ce-text-muted">%</span>
+                  </span>
+                </label>
+                <button
+                  type="button"
+                  disabled={isPlayerFullHp}
+                  onClick={() => set({ curHp: undefined, curHpPercent: 100 })}
+                  title="Restore to full HP"
+                  className="rounded-md border border-ce-border bg-ce-surface px-1.5 py-1 sm:py-0.5 text-[11px] font-semibold text-ce-text-muted transition hover:border-ce-accent hover:text-ce-accent-text disabled:cursor-default disabled:opacity-45 cursor-pointer"
+                >
+                  Full
+                </button>
+              </>
             )}
           </div>
-          {side === "player" && maxHp !== null && playerCurHp !== null && (
-            <div className="flex flex-wrap items-center gap-2 border-t border-ce-border/70 pt-1.5 text-xs">
-              <label className="inline-flex items-center gap-1 text-ce-text-muted">
-                <span className="font-medium">HP</span>
-                <span className="inline-flex items-center gap-0.5 rounded-[var(--ce-radius-control,8px)] border border-ce-border bg-ce-surface px-1.5 py-1 sm:py-0.5 focus-within:border-ce-accent">
-                  <BufferedNumberInput
-                    value={playerCurHp}
-                    min={1}
-                    max={maxHp}
-                    fallback={maxHp}
-                    onCommit={commitPlayerCurHp}
-                    ariaLabel={aria("current HP")}
-                    className="w-11 sm:w-10 bg-transparent text-right font-mono text-base sm:text-xs font-medium text-ce-text tabular-nums focus:outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
-                  />
-                  <span className="font-mono text-xs sm:text-[11px] text-ce-text-muted tabular-nums">/{maxHp}</span>
-                </span>
-              </label>
-              <label className="inline-flex items-center gap-1 text-ce-text-muted">
-                <span className="inline-flex items-center gap-0.5 rounded-[var(--ce-radius-control,8px)] border border-ce-border bg-ce-surface px-1.5 py-1 sm:py-0.5 focus-within:border-ce-accent">
-                  <BufferedNumberInput
-                    value={playerCurPct}
-                    min={1}
-                    max={100}
-                    fallback={100}
-                    onCommit={commitPlayerHpPercent}
-                    ariaLabel={aria("HP percent")}
-                    className="w-10 sm:w-9 bg-transparent text-right font-mono text-base sm:text-xs font-medium text-ce-text tabular-nums focus:outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
-                  />
-                  <span className="font-mono text-xs sm:text-[11px] text-ce-text-muted">%</span>
-                </span>
-              </label>
-              <button
-                type="button"
-                disabled={isPlayerFullHp}
-                onClick={() => set({ curHp: undefined, curHpPercent: 100 })}
-                title="Restore to full HP"
-                className="rounded-md border border-ce-border bg-ce-surface px-1.5 py-1 sm:py-0.5 text-[11px] font-semibold text-ce-text-muted transition hover:border-ce-accent hover:text-ce-accent-text disabled:cursor-default disabled:opacity-45 cursor-pointer"
-              >
-                Full
-              </button>
-            </div>
-          )}
         </div>
       </div>
 
@@ -982,11 +988,337 @@ const CalcSidePanel = memo(function CalcSidePanel({
   );
 });
 
+const ROLL_BAR_PALETTE = [
+  "bg-indigo-600/80 dark:bg-indigo-500/80",
+  "bg-sky-600/80 dark:bg-sky-500/80",
+  "bg-violet-600/80 dark:bg-violet-500/80",
+  "bg-teal-600/80 dark:bg-teal-500/80",
+  "bg-blue-600/80 dark:bg-blue-500/80",
+  "bg-slate-600/80 dark:bg-slate-500/80",
+] as const;
+
+function groupDamageRolls(rolls: number[]): Array<{ value: number; count: number }> {
+  const counts = new Map<number, number>();
+  for (const r of rolls) counts.set(r, (counts.get(r) ?? 0) + 1);
+  return Array.from(counts.entries()).map(([value, count]) => ({ value, count }));
+}
+
+const CalcRollLedger = memo(function CalcRollLedger({
+  selection,
+  playerState,
+  opponentState,
+  style,
+  selectedTrainerId,
+  onPinCalcNote,
+}: {
+  selection: { side: Side; index: number; result: MoveCalcResult } | null;
+  playerState: CalcPokemonState;
+  opponentState: CalcPokemonState;
+  style: CalcRollLedgerStyle;
+  selectedTrainerId: string | null;
+  onPinCalcNote?: (trainerId: string, line: string) => void;
+}): ReactElement {
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [formulaOpen, setFormulaOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const copyTimerRef = useRef<number | null>(null);
+
+  useEffect(() => () => {
+    if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+  }, []);
+
+  if (!selection) {
+    return (
+      <div
+        data-testid="roll-ledger"
+        data-roll-ledger-style={style}
+        className="border-t border-ce-border bg-ce-well px-3 py-2.5 text-xs text-ce-text-muted"
+      >
+        Select a move above or configure movesets below to inspect damage rolls.
+      </div>
+    );
+  }
+
+  const { side, result } = selection;
+  const attacker = side === "player" ? playerState : opponentState;
+  const defender = side === "player" ? opponentState : playerState;
+  const isStatus = result.category === "status";
+  const defenderCurHp = defender.curHp ?? Math.round((defender.curHpPercent / 100) * result.defenderMaxHp);
+  const koCount = isStatus ? 0 : result.rolls.filter((r) => r >= defenderCurHp).length;
+  const grouped = isStatus ? [] : groupDamageRolls(result.rolls);
+  const sideChipCls = side === "player" ? LAB_CALC_STYLE.playerChip : LAB_CALC_STYLE.opponentChip;
+  const sideLabel = side === "player" ? "Your Roll" : "Opp Roll";
+  const rollKoChipCls = side === "opponent"
+    ? "border-rose-300 bg-rose-500/15 font-bold text-rose-700 dark:border-rose-500/40 dark:text-rose-300"
+    : "border-emerald-300 bg-emerald-500/15 font-bold text-emerald-700 dark:border-emerald-500/40 dark:text-emerald-300";
+  const rollKoTextCls = side === "opponent"
+    ? "font-semibold text-rose-700 dark:text-rose-300"
+    : "font-semibold text-emerald-700 dark:text-emerald-300";
+  const rollKoBarCls = side === "opponent"
+    ? "bg-rose-600/90 dark:bg-rose-500/90"
+    : "bg-emerald-600/90 dark:bg-emerald-500/90";
+
+  const handleCopy = (): void => {
+    navigator.clipboard?.writeText(result.fullDesc).catch(() => {});
+    setCopied(true);
+    if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+    copyTimerRef.current = window.setTimeout(() => setCopied(false), 1500);
+  };
+
+  const handlePin = (): void => {
+    if (!onPinCalcNote || !selectedTrainerId) return;
+    const prefix = side === "opponent" ? "OPP " : "";
+    onPinCalcNote(selectedTrainerId, `${prefix}${result.fullDesc}`);
+  };
+
+  const pinButton = onPinCalcNote && selectedTrainerId ? (
+    <button
+      type="button"
+      onClick={handlePin}
+      title="Save this damage roll to the active trainer's Prep Notes"
+      className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-md border border-ce-border bg-ce-surface px-2 py-0.5 text-[11px] font-semibold text-ce-text transition hover:bg-ce-bg"
+    >
+      <NotebookPen className="h-3 w-3 shrink-0" aria-hidden="true" />
+      <span>Pin to Prep</span>
+    </button>
+  ) : null;
+
+  const copyButton = (
+    <button
+      type="button"
+      onClick={handleCopy}
+      title="Copy full Showdown calc string"
+      className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-md border border-ce-border bg-ce-surface px-2 py-0.5 text-[11px] font-medium text-ce-text-muted transition hover:bg-ce-bg hover:text-ce-text"
+    >
+      {copied ? <Check className="h-3 w-3 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" /> : <Copy className="h-3 w-3 shrink-0" aria-hidden="true" />}
+      <span>{copied ? "Copied" : "Copy"}</span>
+    </button>
+  );
+
+  const extraTags = (result.recoilText || result.recoveryText || (result.hits && result.hits > 1)) ? (
+    <>
+      {result.hits && result.hits > 1 && (
+        <span className="rounded border border-ce-border bg-ce-surface px-1.5 py-0.5 text-[11px] font-medium text-ce-text">
+          {result.hits}-hit
+        </span>
+      )}
+      {result.recoilText && (
+        <span className="text-[11px] font-medium text-amber-700 dark:text-amber-300">Recoil: {result.recoilText}</span>
+      )}
+      {result.recoveryText && (
+        <span className="text-[11px] font-medium text-emerald-700 dark:text-emerald-300">Recovery: {result.recoveryText}</span>
+      )}
+    </>
+  ) : null;
+
+  const koBadge = !isStatus && result.koText && result.koText !== "—" ? (
+    <span className={`inline-flex shrink-0 items-center rounded-md border px-1.5 py-0.5 text-[10px] font-semibold ${getLabKoBadgeCls(result.koText, side)}`}>
+      {result.koText}
+    </span>
+  ) : null;
+
+  const compactView = (
+    <div data-testid="roll-ledger-compact">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+          <span className={`inline-flex shrink-0 items-center rounded px-1.5 py-0.5 text-[10px] font-semibold tracking-wide uppercase ${sideChipCls}`}>
+            {sideLabel}
+          </span>
+          <span className="font-semibold text-ce-text">
+            {result.moveName}{result.isCrit ? " (Crit)" : ""}
+          </span>
+          <span className="hidden text-ce-text-muted sm:inline">vs {defender.label}</span>
+          {isStatus ? (
+            <span className="text-ce-text-muted">Status move</span>
+          ) : (
+            <>
+              <span className="font-mono font-bold text-ce-text tabular-nums">
+                {result.minDamage}–{result.maxDamage}
+              </span>
+              <span className="font-mono text-[11px] text-ce-text-muted tabular-nums">
+                / {result.defenderMaxHp} HP ({result.minPercent}–{result.maxPercent}%)
+              </span>
+            </>
+          )}
+          {koBadge}
+          {extraTags}
+        </div>
+        <div className="flex shrink-0 items-center gap-1.5">
+          {!isStatus && (
+            <button
+              type="button"
+              aria-expanded={drawerOpen}
+              onClick={() => setDrawerOpen((v) => !v)}
+              className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-ce-border bg-ce-surface px-2 py-0.5 text-[11px] font-medium text-ce-text transition hover:bg-ce-bg"
+            >
+              <span>16 Rolls</span>
+              <ChevronDown className={`h-3 w-3 text-ce-text-muted transition-transform ${drawerOpen ? "rotate-180" : ""}`} aria-hidden="true" />
+            </button>
+          )}
+          {pinButton}
+        </div>
+      </div>
+
+      {!isStatus && drawerOpen && (
+        <div className="mt-2 space-y-2 border-t border-ce-border pt-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="break-words font-mono text-[11px] text-ce-text-muted">{result.fullDesc}</span>
+            {copyButton}
+          </div>
+          <div className="flex flex-wrap items-center gap-1">
+            <span className="mr-1 text-[10px] font-semibold tracking-wider text-ce-text-muted uppercase">
+              Rolls{koCount > 0 ? ` (${koCount}/16 KO)` : ""}
+            </span>
+            {result.rolls.map((r, idx) => {
+              const isKo = r >= defenderCurHp;
+              return (
+                <span
+                  key={`${idx}-${r}`}
+                  className={`rounded border px-1.5 py-0.5 font-mono text-[11px] tabular-nums ${
+                    isKo ? rollKoChipCls : "border-ce-border bg-ce-surface text-ce-text"
+                  }`}
+                >
+                  {r}
+                </span>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+
+  const distributionView = (
+    <div data-testid="roll-ledger-distribution">
+      {isStatus ? (
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div className="flex items-center gap-2">
+            <span className={`inline-flex shrink-0 items-center rounded px-1.5 py-0.5 text-[10px] font-semibold tracking-wide uppercase ${sideChipCls}`}>
+              {sideLabel}
+            </span>
+            <span className="font-semibold text-ce-text">{attacker.label} · {result.moveName}</span>
+            <span className="text-ce-text-muted">Status move — no direct damage rolls</span>
+          </div>
+          {pinButton}
+        </div>
+      ) : (
+        <>
+          <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] items-center gap-3">
+            <div className="min-w-0 space-y-0.5">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className={`inline-flex shrink-0 items-center rounded px-1.5 py-0.5 text-[10px] font-semibold tracking-wide uppercase ${sideChipCls}`}>
+                  {sideLabel}
+                </span>
+                <span className="truncate text-xs font-semibold text-ce-text">
+                  {attacker.label} · {result.moveName}{result.isCrit ? " (Crit)" : ""}
+                </span>
+              </div>
+              <div className="flex flex-wrap items-baseline gap-1.5">
+                <span className="font-mono text-sm font-bold text-ce-text tabular-nums">
+                  {result.minDamage}–{result.maxDamage}
+                </span>
+                <span className="font-mono text-[11px] text-ce-text-muted tabular-nums">
+                  / {result.defenderMaxHp} HP · {result.minPercent}–{result.maxPercent}%
+                </span>
+                {koBadge}
+              </div>
+              <div className="flex flex-wrap items-center gap-2 text-[11px] text-ce-text-muted">
+                <span>
+                  Lv {attacker.level}{attacker.heldItem ? ` (${titleCaseSlug(attacker.heldItem, "-")})` : ""} vs Lv {defender.level} {defender.label}
+                </span>
+                {extraTags}
+              </div>
+            </div>
+
+            <div className="min-w-0 space-y-1.5">
+              <div className="flex items-center justify-between gap-2 text-[11px]">
+                <span className="font-medium text-ce-text-muted">
+                  Roll distribution {koCount > 0 ? <>· <strong className="text-ce-text">{koCount}/16 KO</strong></> : "(16 rolls)"}
+                </span>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    aria-expanded={formulaOpen}
+                    onClick={() => setFormulaOpen((v) => !v)}
+                    className="cursor-pointer font-medium text-[var(--ce-accent)] hover:underline"
+                  >
+                    {formulaOpen ? "Hide calc" : "Calc text"}
+                  </button>
+                  {pinButton}
+                </div>
+              </div>
+
+              <div className="flex h-5 w-full overflow-hidden rounded-md border border-ce-border bg-ce-surface">
+                {grouped.map((g, idx) => {
+                  const pct = (g.count / result.rolls.length) * 100;
+                  const isKo = g.value >= defenderCurHp;
+                  const barCls = isKo ? rollKoBarCls : ROLL_BAR_PALETTE[idx % ROLL_BAR_PALETTE.length];
+                  return (
+                    <div
+                      key={g.value}
+                      style={{ width: `${pct}%` }}
+                      title={`${g.value} dmg — ${g.count}/${result.rolls.length} rolls (${Math.round(pct)}%)`}
+                      className={`flex items-center justify-center overflow-hidden border-r border-ce-surface/70 px-0.5 last:border-r-0 ${barCls}`}
+                    >
+                      {pct >= 12 && (
+                        <span className="font-mono text-[11px] font-semibold text-white tabular-nums">
+                          {g.value}
+                        </span>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 font-mono text-[11px] text-ce-text-muted tabular-nums">
+                {grouped.map((g) => {
+                  const isKo = g.value >= defenderCurHp;
+                  return (
+                    <span key={g.value} className={isKo ? rollKoTextCls : undefined}>
+                      {g.value}<span className="opacity-70">×{g.count}</span>
+                    </span>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+
+          {formulaOpen && (
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-ce-border pt-2">
+              <span className="break-words font-mono text-[11px] text-ce-text-muted">{result.fullDesc}</span>
+              {copyButton}
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  );
+
+  return (
+    <div
+      data-testid="roll-ledger"
+      data-roll-ledger-style={style}
+      className="border-t border-ce-border bg-ce-well px-3 py-2.5 text-ce-text"
+    >
+      {style === "distribution" ? (
+        <>
+          <div className="md:hidden">{compactView}</div>
+          <div className="hidden md:block">{distributionView}</div>
+        </>
+      ) : (
+        compactView
+      )}
+    </div>
+  );
+});
+
 export const DamageCalcWorkspace = memo(function DamageCalcWorkspace({
   bundle, dexIndex, run, isActive = true, levelCap = null, initialTrainerId, initialPartyIndex,
   playerRequest = null, onConsumePlayerRequest, onOpenTab,
   trainerQueue = null, onActivateTrainerQueue, onClearTrainerQueue, onToggleTrainerBeaten, onPinCalcNote,
+  resyncInMonitorBar = false, onResyncActionChange,
 }: DamageCalcWorkspaceProps): ReactElement {
+  const rollLedgerStyle = useCalcRollLedgerStyle();
   const catalog = useMemo(() => buildCatalog(bundle), [bundle]);
   const aliveCaught = useMemo(
     () => (isActive ? getAliveCaughtEncounters(bundle, run) : EMPTY_ALIVE_CAUGHT),
@@ -1068,7 +1400,7 @@ export const DamageCalcWorkspace = memo(function DamageCalcWorkspace({
   const [fieldState, setFieldState] = useState<CalcFieldState>(() => {
     const t = initialOpp.trainerId ? bundle.trainers[initialOpp.trainerId] : undefined;
     const weather = getExtremeWeatherForAbility(initialOpp.state.ability) ?? getExtremeWeatherForAbility(initialPlayer.state.ability) ?? "";
-    return { ...DEFAULT_FIELD_STATE, gameType: t ? gameTypeOf(t) : "Singles", weather, playerCrits: [...NO_CRITS], opponentCrits: [...NO_CRITS], playerSide: { ...DEFAULT_SIDE_FIELD }, opponentSide: { ...DEFAULT_SIDE_FIELD } };
+    return { ...DEFAULT_FIELD_STATE, gameType: t ? gameTypeOf(t) : "Singles", weather, playerCrits: [...NO_CRITS], opponentCrits: [...NO_CRITS], playerHits: [...DEFAULT_MOVE_HITS], opponentHits: [...DEFAULT_MOVE_HITS], playerSide: { ...DEFAULT_SIDE_FIELD }, opponentSide: { ...DEFAULT_SIDE_FIELD } };
   });
   const [fieldTab, setFieldTab] = useState<FieldTab>("screens");
   const [selectedMoveKey, setSelectedMoveKey] = useState<{ side: Side; index: number } | null>(null);
@@ -1087,9 +1419,16 @@ export const DamageCalcWorkspace = memo(function DamageCalcWorkspace({
     if (idx >= 0 && idx < 4) next[idx] = !next[idx];
     return { ...p, isCrit: false, [key]: next };
   });
+  const setMoveHits = (side: Side, idx: number, hits: number) => setFieldState((p) => {
+    const key = side === "player" ? "playerHits" : "opponentHits";
+    const prev = p[key] ?? DEFAULT_MOVE_HITS;
+    const next = [...prev] as MoveHitsTuple;
+    if (idx >= 0 && idx < 4) next[idx] = hits;
+    return { ...p, [key]: next };
+  });
   const resetField = () => {
     autoWeatherRef.current = null;
-    setFieldState((p) => ({ ...DEFAULT_FIELD_STATE, gameType: p.gameType, playerCrits: [...NO_CRITS], opponentCrits: [...NO_CRITS], playerSide: { ...DEFAULT_SIDE_FIELD }, opponentSide: { ...DEFAULT_SIDE_FIELD } }));
+    setFieldState((p) => ({ ...DEFAULT_FIELD_STATE, gameType: p.gameType, playerCrits: [...NO_CRITS], opponentCrits: [...NO_CRITS], playerHits: [...DEFAULT_MOVE_HITS], opponentHits: [...DEFAULT_MOVE_HITS], playerSide: { ...DEFAULT_SIDE_FIELD }, opponentSide: { ...DEFAULT_SIDE_FIELD } }));
   };
 
   useEffect(() => {
@@ -1156,7 +1495,7 @@ export const DamageCalcWorkspace = memo(function DamageCalcWorkspace({
     if (reconciled.draftsChanged) setCalcDrafts(reconciled.drafts);
     if (reconciled.selectedLocId !== selectedLocId) setSelectedLocId(reconciled.selectedLocId);
     if (reconciled.playerState !== playerState) setPlayerState(reconciled.playerState);
-    if (reconciled.resetPlayerCrits) patchField({ playerCrits: [...NO_CRITS] });
+    if (reconciled.resetPlayerCrits) patchField({ playerCrits: [...NO_CRITS], playerHits: [...DEFAULT_MOVE_HITS] });
     if (reconciled.draftsChanged || reconciled.selectedLocId !== selectedLocId) {
       scheduleDraftSave(run.id, {
         drafts: reconciled.drafts,
@@ -1190,7 +1529,7 @@ export const DamageCalcWorkspace = memo(function DamageCalcWorkspace({
       setRosterSearch("");
       setSelectedMoveKey(null);
       setMobileSide("player");
-      patchField({ playerCrits: [...NO_CRITS] });
+      patchField({ playerCrits: [...NO_CRITS], playerHits: [...DEFAULT_MOVE_HITS] });
       scheduleDraftSave(run.id, { drafts: calcDrafts, selectedLocId: locationId, customPlayerState, saveHash: run.lastSave?.hash ?? null });
     } else if (rec && rec.outcome === "caught" && rec.pokemonSlug && bundle.pokemon[rec.pokemonSlug]) {
       const nextState = buildCalcStateFromEncounter(bundle, rec);
@@ -1200,7 +1539,7 @@ export const DamageCalcWorkspace = memo(function DamageCalcWorkspace({
       setTeamTab("custom");
       setSelectedMoveKey(null);
       setMobileSide("player");
-      patchField({ playerCrits: [...NO_CRITS] });
+      patchField({ playerCrits: [...NO_CRITS], playerHits: [...DEFAULT_MOVE_HITS] });
       scheduleDraftSave(run.id, { drafts: calcDrafts, selectedLocId: null, customPlayerState: nextState, saveHash: run.lastSave?.hash ?? null });
     }
     onConsumePlayerRequest?.();
@@ -1227,7 +1566,7 @@ export const DamageCalcWorkspace = memo(function DamageCalcWorkspace({
     const nextState = draft && bundle.pokemon[draft.pokemonSlug] ? draft : buildCalcStateFromEncounter(bundle, rec);
     setSelectedLocId(locationId);
     setPlayerState(nextState);
-    patchField({ playerCrits: [...NO_CRITS] });
+    patchField({ playerCrits: [...NO_CRITS], playerHits: [...DEFAULT_MOVE_HITS] });
     scheduleDraftSave(run.id, { drafts: calcDrafts, selectedLocId: locationId, customPlayerState, saveHash: run.lastSave?.hash ?? null });
   };
 
@@ -1238,7 +1577,7 @@ export const DamageCalcWorkspace = memo(function DamageCalcWorkspace({
     setPlayerState(nextState);
     setCustomPlayerState(nextState);
     setRecentCustomSlugs((prev) => [slug, ...prev.filter((s) => s !== slug)].slice(0, 6));
-    patchField({ playerCrits: [...NO_CRITS] });
+    patchField({ playerCrits: [...NO_CRITS], playerHits: [...DEFAULT_MOVE_HITS] });
     scheduleDraftSave(run.id, { drafts: calcDrafts, selectedLocId: null, customPlayerState: nextState, saveHash: run.lastSave?.hash ?? null });
   };
 
@@ -1255,8 +1594,10 @@ export const DamageCalcWorkspace = memo(function DamageCalcWorkspace({
       setSelectedLocId(next.locationId);
       setPlayerState(next.state);
     }
-    patchField({ playerCrits: [...NO_CRITS] });
+    patchField({ playerCrits: [...NO_CRITS], playerHits: [...DEFAULT_MOVE_HITS] });
   };
+  const resyncFnRef = useRef(handleResyncWithSave);
+  resyncFnRef.current = handleResyncWithSave;
 
   const activeTrainer = selectedTrainerId ? bundle.trainers[selectedTrainerId] : undefined;
   const locationName = (t: TrainerEntry) => (t.location_id ? bundle.locations[t.location_id]?.name : undefined);
@@ -1384,12 +1725,29 @@ export const DamageCalcWorkspace = memo(function DamageCalcWorkspace({
   );
   const hasCalcMismatch = mismatchedLocIds.size > 0;
   const hasLoadedSave = Boolean(run.lastSave);
+  const resyncLabel = hasLoadedSave ? "Re-sync save" : "Re-sync run";
+  const resyncTitle = hasCalcMismatch
+    ? (hasLoadedSave
+      ? `Calc differs from loaded save (${mismatchedLocIds.size} Pokémon). Click to re-sync all Pokémon with your save.`
+      : `Calc differs from your run (${mismatchedLocIds.size} Pokémon). Click to re-sync all Pokémon with your run.`)
+    : (hasLoadedSave ? "Re-sync all calc Pokémon with your loaded save" : "Re-sync all calc Pokémon with your run");
+
+  useEffect(() => {
+    if (!onResyncActionChange) return;
+    onResyncActionChange({
+      label: resyncLabel,
+      title: resyncTitle,
+      hasMismatch: hasCalcMismatch,
+      onResync: () => resyncFnRef.current(),
+    });
+    return () => onResyncActionChange(null);
+  }, [onResyncActionChange, resyncLabel, resyncTitle, hasCalcMismatch]);
 
   const handleSelectTrainer = (trainerId: string, opts?: { syncQueue?: boolean }) => {
     const t = bundle.trainers[trainerId];
     setSelectedTrainerId(trainerId); setSelectedPartyIdx(0); setSelectedMoveKey(null);
     setOpponentState(t?.party.length ? buildCalcStateFromTrainerPokemon(bundle, t.party[0]) : buildCalcStateFromPokemon(bundle, getDefaultPokemonSlug(bundle), 50));
-    patchField({ ...(t ? { gameType: gameTypeOf(t) } : {}), opponentCrits: [...NO_CRITS] });
+    patchField({ ...(t ? { gameType: gameTypeOf(t) } : {}), opponentCrits: [...NO_CRITS], opponentHits: [...DEFAULT_MOVE_HITS] });
     if (opts?.syncQueue) {
       const q = getTrainerRouteQueue(bundle, dexIndex, run, trainerId);
       if (q && onActivateTrainerQueue) onActivateTrainerQueue(q);
@@ -1556,21 +1914,15 @@ export const DamageCalcWorkspace = memo(function DamageCalcWorkspace({
               <button
                 type="button"
                 onClick={handleResyncWithSave}
-                title={
-                  hasCalcMismatch
-                    ? (hasLoadedSave
-                      ? `Calc differs from loaded save (${mismatchedLocIds.size} Pokémon). Click to re-sync all Pokémon with your save.`
-                      : `Calc differs from your run (${mismatchedLocIds.size} Pokémon). Click to re-sync all Pokémon with your run.`)
-                    : (hasLoadedSave ? "Re-sync all calc Pokémon with your loaded save" : "Re-sync all calc Pokémon with your run")
-                }
-                className={`inline-flex cursor-pointer items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium transition ${
+                title={resyncTitle}
+                className={`${resyncInMonitorBar ? "inline-flex md:hidden" : "inline-flex"} cursor-pointer items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium transition ${
                   hasCalcMismatch
                     ? "border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100 dark:border-amber-400/40 dark:bg-amber-500/15 dark:text-amber-200 dark:hover:bg-amber-500/25"
                     : "border-ce-border bg-ce-surface text-ce-text-muted hover:bg-ce-well hover:text-ce-text"
                 }`}
               >
                 <RefreshCw className="h-3 w-3 shrink-0" aria-hidden="true" />
-                <span>{hasLoadedSave ? "Re-sync save" : "Re-sync run"}</span>
+                <span>{resyncLabel}</span>
               </button>
               {hasCalcMismatch && (
                 <span
@@ -1900,7 +2252,7 @@ export const DamageCalcWorkspace = memo(function DamageCalcWorkspace({
                   <button
                     key={`${mon.pokemon_id}-${idx}`}
                     type="button"
-                    onClick={() => { setSelectedPartyIdx(idx); setSelectedMoveKey(null); setOpponentState(buildCalcStateFromTrainerPokemon(bundle, mon)); patchField({ opponentCrits: [...NO_CRITS] }); }}
+                    onClick={() => { setSelectedPartyIdx(idx); setSelectedMoveKey(null); setOpponentState(buildCalcStateFromTrainerPokemon(bundle, mon)); patchField({ opponentCrits: [...NO_CRITS], opponentHits: [...DEFAULT_MOVE_HITS] }); }}
                     title={`${displayName}${typeLabel ? ` (${typeLabel})` : ""} · Lv.${mon.level}`}
                     className={`relative flex min-w-0 cursor-pointer flex-col gap-1 rounded-md border px-2 py-1.5 text-left transition ${
                       isSelected
@@ -1941,8 +2293,13 @@ export const DamageCalcWorkspace = memo(function DamageCalcWorkspace({
 
       {/* Band 2: Unified Matchup Ledger (.ce-sheet with shared Speed Check header + inline bars + tonal Roll Ledger footer) */}
       <section aria-label="Matchup ledger" className="ce-sheet overflow-hidden">
-        <div className="flex items-center justify-center border-b border-ce-border px-3.5 py-2">
-          <div className={`inline-flex max-w-full items-center gap-1.5 rounded-md px-2.5 py-0.5 text-[11px] font-semibold tabular-nums ${labSpeedChipCls}`}>
+        <div className="relative flex items-center justify-center border-b border-ce-border px-3.5 py-2 lg:grid lg:grid-cols-2 lg:px-0">
+          <div className={`hidden min-w-0 truncate px-2.5 text-center text-xs font-bold lg:block ${LAB_CALC_STYLE.playerText}`}>
+            {playerState.label}
+          </div>
+          <div
+            className={`inline-flex max-w-full items-center gap-1.5 rounded-md px-2.5 py-0.5 text-[11px] font-semibold tabular-nums lg:absolute lg:top-1/2 lg:left-1/2 lg:max-w-[34%] lg:-translate-x-1/2 lg:-translate-y-1/2 ${labSpeedChipCls}`}
+          >
             <Zap className="h-3 w-3 shrink-0" aria-hidden="true" />
             <span className="sr-only">Speed Check: </span>
             <span className="hidden truncate sm:inline">{labSpeedFullText}</span>
@@ -1954,6 +2311,9 @@ export const DamageCalcWorkspace = memo(function DamageCalcWorkspace({
               {matchup.opponentSpeed}
             </span>
           </div>
+          <div className={`hidden min-w-0 truncate px-2.5 text-center text-xs font-bold lg:block ${LAB_CALC_STYLE.opponentText}`}>
+            {opponentState.label}
+          </div>
         </div>
 
         <div className="grid grid-cols-1 divide-y divide-ce-border lg:grid-cols-2 lg:divide-x lg:divide-y-0">
@@ -1961,7 +2321,7 @@ export const DamageCalcWorkspace = memo(function DamageCalcWorkspace({
             const moves = side === "player" ? matchup.playerMoves : matchup.opponentMoves;
             return (
               <div key={side} className="space-y-1.5 p-2.5">
-                <div className={`truncate px-0.5 text-center text-xs font-bold ${side === "player" ? LAB_CALC_STYLE.playerText : LAB_CALC_STYLE.opponentText}`}>
+                <div className={`truncate px-0.5 text-center text-xs font-bold lg:hidden ${side === "player" ? LAB_CALC_STYLE.playerText : LAB_CALC_STYLE.opponentText}`}>
                   {state.label}
                 </div>
                 {moves.length === 0 ? (
@@ -2049,6 +2409,76 @@ export const DamageCalcWorkspace = memo(function DamageCalcWorkspace({
                               <InlineDamageBar move={move} side={side} />
                             </div>
                           )}
+
+                          {!isStatus && move.minHits !== undefined && move.maxHits !== undefined && move.maxHits > move.minHits && (() => {
+                            const activeHits = move.hits ?? move.minHits;
+                            const rangeSize = move.maxHits - move.minHits + 1;
+                            const activeBtnCls = side === "player" ? LAB_CALC_STYLE.playerBtnOn : LAB_CALC_STYLE.opponentBtnOn;
+                            return (
+                              <div className="mt-1.5 flex items-center justify-between gap-2">
+                                <span className="text-[10px] font-medium text-ce-text-muted">Hits</span>
+                                {rangeSize <= 5 ? (
+                                  <div
+                                    role="group"
+                                    aria-label={`${move.moveName} hit count`}
+                                    onClick={(e) => e.stopPropagation()}
+                                    className="inline-flex shrink-0 items-center overflow-hidden rounded-md border border-ce-border bg-ce-surface divide-x divide-ce-border"
+                                  >
+                                    {Array.from({ length: rangeSize }, (_, offset) => {
+                                      const h = move.minHits! + offset;
+                                      const active = h === activeHits;
+                                      return (
+                                        <button
+                                          key={h}
+                                          type="button"
+                                          aria-pressed={active}
+                                          aria-label={`${h} hits`}
+                                          title={`${h} hits`}
+                                          onClick={(e) => { e.stopPropagation(); setMoveHits(side, move.slotIndex, h); setSelectedMoveKey({ side, index: idx }); }}
+                                          className={`min-w-[24px] cursor-pointer px-1.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums transition ${
+                                            active
+                                              ? `${activeBtnCls} border-none`
+                                              : "text-ce-text-muted hover:bg-ce-well hover:text-ce-text"
+                                          }`}
+                                        >
+                                          {h}
+                                        </button>
+                                      );
+                                    })}
+                                  </div>
+                                ) : (
+                                  <div
+                                    role="group"
+                                    aria-label={`${move.moveName} hit count`}
+                                    onClick={(e) => e.stopPropagation()}
+                                    className="inline-flex shrink-0 items-center overflow-hidden rounded-md border border-ce-border bg-ce-surface"
+                                  >
+                                    <button
+                                      type="button"
+                                      disabled={activeHits <= move.minHits}
+                                      aria-label="Fewer hits"
+                                      onClick={(e) => { e.stopPropagation(); setMoveHits(side, move.slotIndex, Math.max(move.minHits!, activeHits - 1)); setSelectedMoveKey({ side, index: idx }); }}
+                                      className="cursor-pointer px-1.5 py-0.5 text-[10px] font-bold text-ce-text-muted transition hover:bg-ce-well hover:text-ce-text disabled:cursor-not-allowed disabled:opacity-35"
+                                    >
+                                      −
+                                    </button>
+                                    <span className="border-x border-ce-border bg-ce-well px-1.5 py-0.5 font-mono text-[10px] font-semibold text-ce-text tabular-nums">
+                                      {activeHits}×
+                                    </span>
+                                    <button
+                                      type="button"
+                                      disabled={activeHits >= move.maxHits}
+                                      aria-label="More hits"
+                                      onClick={(e) => { e.stopPropagation(); setMoveHits(side, move.slotIndex, Math.min(move.maxHits!, activeHits + 1)); setSelectedMoveKey({ side, index: idx }); }}
+                                      className="cursor-pointer px-1.5 py-0.5 text-[10px] font-bold text-ce-text-muted transition hover:bg-ce-well hover:text-ce-text disabled:cursor-not-allowed disabled:opacity-35"
+                                    >
+                                      +
+                                    </button>
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          })()}
                         </div>
                       );
                     })}
@@ -2059,69 +2489,15 @@ export const DamageCalcWorkspace = memo(function DamageCalcWorkspace({
           })}
         </div>
 
-        {/* Attached recessed tonal Roll Ledger footer (no dark navy bar on light themes) */}
-        <div data-testid="roll-ledger" className="border-t border-ce-border bg-ce-well px-3 py-2.5 text-ce-text">
-          {activeMoveSelection ? (
-            <div className="space-y-1.5">
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                <div className="flex min-w-0 flex-wrap items-center gap-2">
-                  <span
-                    className={`inline-flex shrink-0 items-center rounded px-1.5 py-0.5 text-[10px] font-semibold tracking-wide uppercase ${
-                      activeMoveSelection.side === "player"
-                        ? LAB_CALC_STYLE.playerChip
-                        : LAB_CALC_STYLE.opponentChip
-                    }`}
-                  >
-                    {activeMoveSelection.side === "player" ? "Your Roll" : "Opp Roll"}
-                  </span>
-                  <span className="break-words font-semibold text-ce-text">{activeMoveSelection.result.fullDesc}</span>
-                </div>
-                <div className="flex shrink-0 items-center gap-2">
-                  <span className="font-mono text-[11px] font-medium text-ce-text-muted tabular-nums">
-                    {activeMoveSelection.result.minDamage}–{activeMoveSelection.result.maxDamage} / {activeMoveSelection.result.defenderMaxHp} HP
-                  </span>
-                  {onPinCalcNote && selectedTrainerId && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const prefix = activeMoveSelection.side === "opponent" ? "OPP " : "";
-                        onPinCalcNote(selectedTrainerId, `${prefix}${activeMoveSelection.result.fullDesc}`);
-                      }}
-                      title="Save this damage roll to the active trainer's Prep Notes"
-                      className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-ce-border bg-ce-surface px-2 py-0.5 text-[11px] font-semibold text-ce-text transition hover:bg-ce-bg"
-                    >
-                      <NotebookPen className="h-3 w-3 shrink-0" aria-hidden="true" />
-                      <span>Pin to Prep</span>
-                    </button>
-                  )}
-                </div>
-              </div>
-              {(activeMoveSelection.result.recoilText || activeMoveSelection.result.recoveryText || (activeMoveSelection.result.hits && activeMoveSelection.result.hits > 1)) && (
-                <div className="flex flex-wrap items-center gap-2 text-[11px]">
-                  {activeMoveSelection.result.hits && activeMoveSelection.result.hits > 1 && (
-                    <span className="rounded border border-ce-border bg-ce-surface px-1.5 py-0.5 font-medium text-ce-text">
-                      {activeMoveSelection.result.hits}-hit move
-                    </span>
-                  )}
-                  {activeMoveSelection.result.recoilText && (
-                    <span className="font-medium text-amber-700 dark:text-amber-300">Recoil: {activeMoveSelection.result.recoilText}</span>
-                  )}
-                  {activeMoveSelection.result.recoveryText && (
-                    <span className="font-medium text-emerald-700 dark:text-emerald-300">Recovery: {activeMoveSelection.result.recoveryText}</span>
-                  )}
-                </div>
-              )}
-              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px]">
-                <span className="text-[10px] font-semibold tracking-wider text-ce-text-muted uppercase">16 Rolls</span>
-                <span className="break-words font-mono text-ce-text-muted tabular-nums">
-                  ({activeMoveSelection.result.rolls.join(", ")})
-                </span>
-              </div>
-            </div>
-          ) : (
-            <div className="text-xs text-ce-text-muted">Select a move above or configure movesets below to inspect damage rolls.</div>
-          )}
-        </div>
+        {/* Attached recessed tonal Roll Ledger footer (Compact Drawer or Split Distribution on desktop; Compact on mobile) */}
+        <CalcRollLedger
+          selection={activeMoveSelection}
+          playerState={playerState}
+          opponentState={opponentState}
+          style={rollLedgerStyle}
+          selectedTrainerId={selectedTrainerId}
+          onPinCalcNote={onPinCalcNote}
+        />
       </section>
 
       {/* Inline Field Modifiers (<xl only; never a modal or floating overlay) */}

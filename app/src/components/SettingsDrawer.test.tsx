@@ -52,9 +52,23 @@ describe("SettingsDrawer appearance & previews (unified UI style)", () => {
     expect(dialog.querySelector('[role="group"][aria-label="UI Style"]')).toBeNull();
     expect(document.documentElement.getAttribute("data-ui-style")).toBe("lab");
 
-    // Classic Slate shows unified light chrome description & theme-color
-    expect(dialog.textContent).toContain(THEME_MAP.classic.description);
+    // Theme cards show centered names without redundant tags/descriptions; Classic Slate sets light theme-color
+    expect(dialog.textContent).toContain(THEME_MAP.classic.name);
+    expect(dialog.textContent).not.toContain(THEME_MAP.classic.description);
+    expect(dialog.textContent).not.toContain(THEME_MAP.midnight.tag);
     expect(metaThemeColor.getAttribute("content")).toBe("#f6f8fb");
+
+    // Damage Calculator Roll Ledger setting switches between Compact Drawer and Split Distribution
+    const rollLedgerGroup = dialog.querySelector('[role="group"][aria-label="Roll Ledger Layout"]');
+    expect(rollLedgerGroup).not.toBeNull();
+    const splitDistBtn = Array.from(rollLedgerGroup!.querySelectorAll("button")).find((b) =>
+      b.textContent?.includes("Split Distribution"),
+    )!;
+    expect(splitDistBtn.getAttribute("aria-pressed")).toBe("false");
+    act(() => {
+      splitDistBtn.click();
+    });
+    expect(splitDistBtn.getAttribute("aria-pressed")).toBe("true");
 
     // Accent swatches reflect mode-aware palette (light solid fill vs dark luminous accent)
     const crimsonAccent = ACCENTS.find((a) => a.id === "crimson")!;
@@ -99,5 +113,6 @@ describe("SettingsDrawer appearance & previews (unified UI style)", () => {
     const persisted = JSON.parse(localStorage.getItem(SETTINGS_STORAGE_KEY)!) as Record<string, unknown>;
     expect("uiStyle" in persisted).toBe(false);
     expect(persisted.theme).toBe("classic");
+    expect(persisted.calcRollLedgerStyle).toBe("distribution");
   });
 });

@@ -822,7 +822,7 @@ export function useSaveMonitor({
     statusDetail = `Checking "${linkedFileName}"…`;
   } else {
     status = "watching";
-    statusDetail = `Watching "${linkedFileName}" locally while LockeLab is open.`;
+    statusDetail = null;
   }
 
   const lastCheckedAt = lastCheckedAtRef.current;

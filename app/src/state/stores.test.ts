@@ -1159,6 +1159,7 @@ describe("settingsStore helpers", () => {
           showStoryBattles: true,
           promptBossVictoryTeam: false,
           mobileSwipeTabs: false,
+          calcRollLedgerStyle: "distribution",
         }),
       ),
     ).toEqual({
@@ -1171,6 +1172,7 @@ describe("settingsStore helpers", () => {
       showStoryBattles: true,
       promptBossVictoryTeam: false,
       mobileSwipeTabs: false,
+      calcRollLedgerStyle: "distribution",
     });
 
     expect(
@@ -1180,6 +1182,7 @@ describe("settingsStore helpers", () => {
           accent: "neon",
           density: "ultra",
           followSystem: false,
+          calcRollLedgerStyle: "unknown-style",
         }),
       ),
     ).toEqual(DEFAULT_SETTINGS);

@@ -95,8 +95,9 @@ function mountCalcWithStyle(
   uiStyle: "lab" | "original",
   run: RunState,
   extraProps?: Partial<Parameters<typeof DamageCalcWorkspace>[0]>,
+  settingsOverrides?: Record<string, unknown>,
 ) {
-  storage.set("lockelab:settings:v1", JSON.stringify({ version: 1, uiStyle }));
+  storage.set("lockelab:settings:v1", JSON.stringify({ version: 1, uiStyle, ...settingsOverrides }));
   document.documentElement.dataset.uiStyle = uiStyle;
   container = document.createElement("div");
   document.body.appendChild(container);
@@ -212,14 +213,22 @@ describe("DamageCalcWorkspace — Lab Classic (#62)", () => {
     expect(damageBars[0].querySelector('[data-testid="damage-bar-max"]')).not.toBeNull();
     expect(damageBars[0].querySelector('[data-testid="damage-bar-half-tick"]')).not.toBeNull();
 
-    // Attached recessed tonal Roll Ledger footer (replaces dark navy bg-[var(--ce-header-bg)] bar)
+    // Attached recessed tonal Roll Ledger footer (defaults to Compact Drawer with expandable 16 Rolls)
     const rollLedger = ledger!.querySelector('[data-testid="roll-ledger"]');
     expect(rollLedger).not.toBeNull();
     expect(rollLedger!.className).toContain("bg-ce-well");
     expect(rollLedger!.className).not.toContain("bg-[var(--ce-header-bg)]");
+    expect(rollLedger!.getAttribute("data-roll-ledger-style")).toBe("compact");
     expect(rollLedger!.textContent).toMatch(/Your Roll|Opp Roll/);
-    expect(rollLedger!.textContent).toContain("16 Rolls");
-    expect(rollLedger!.textContent).toMatch(/\(\d+(?:,\s*\d+){15}\)/);
+    const rollsToggle = Array.from(rollLedger!.querySelectorAll("button")).find((b) => b.textContent?.includes("16 Rolls"));
+    expect(rollsToggle).toBeDefined();
+    expect(rollsToggle!.getAttribute("aria-expanded")).toBe("false");
+    act(() => {
+      rollsToggle!.click();
+    });
+    expect(rollsToggle!.getAttribute("aria-expanded")).toBe("true");
+    expect(rollLedger!.textContent).toContain("Rolls");
+    expect(rollLedger!.textContent).toContain("Copy");
 
     // Pin to Prep works
     const pinBtn = Array.from(rollLedger!.querySelectorAll("button")).find((b) => b.textContent?.includes("Pin to Prep"));
@@ -229,6 +238,27 @@ describe("DamageCalcWorkspace — Lab Classic (#62)", () => {
     });
     expect(onPinCalcNote).toHaveBeenCalledTimes(1);
     expect(onPinCalcNote.mock.calls[0][0]).toBe(trainerId);
+  });
+
+  it("renders Split Distribution Roll Ledger on desktop while keeping Compact Drawer for mobile when configured in settings", () => {
+    const trainerId = Object.keys(rnbBundle.trainers)[0];
+    const el = mountCalcWithStyle("lab", makeTestRun(), { initialTrainerId: trainerId }, { calcRollLedgerStyle: "distribution" });
+    const rollLedger = el.querySelector('[data-testid="roll-ledger"]');
+    expect(rollLedger).not.toBeNull();
+    expect(rollLedger!.getAttribute("data-roll-ledger-style")).toBe("distribution");
+    expect(rollLedger!.querySelector('[data-testid="roll-ledger-compact"]')).not.toBeNull();
+    const dist = rollLedger!.querySelector('[data-testid="roll-ledger-distribution"]');
+    expect(dist).not.toBeNull();
+    expect(dist!.textContent).toContain("Roll distribution");
+
+    const calcTextBtn = Array.from(dist!.querySelectorAll("button")).find((b) => b.textContent?.includes("Calc text"));
+    expect(calcTextBtn).toBeDefined();
+    expect(calcTextBtn!.getAttribute("aria-expanded")).toBe("false");
+    act(() => {
+      calcTextBtn!.click();
+    });
+    expect(calcTextBtn!.getAttribute("aria-expanded")).toBe("true");
+    expect(dist!.textContent).toContain("Copy");
   });
 
   it("expands Field Modifiers strictly inline (never a modal or backdrop) with colored Weather, Terrain, and violet Gravity icons and live damage updates", () => {
@@ -372,5 +402,42 @@ describe("DamageCalcWorkspace — Lab Classic (#62)", () => {
       (node) => (node.textContent ?? "").trim().length > 0,
     );
     expect(pillTextBadges).toEqual([]);
+  });
+
+  it("renders inline segmented hit controls for multi-hit moves and updates damage live", () => {
+    const run = makeTestRun();
+    run.encounters["route-101"] = {
+      ...run.encounters["route-101"],
+      moves: ["bullet-seed", "quick-attack", "bug-bite", "water-sport"],
+    };
+    const el = mountCalcWithStyle("lab", run);
+    const ledger = el.querySelector('section[aria-label="Matchup ledger"]')!;
+
+    const hitGroup = ledger.querySelector('[role="group"][aria-label="Bullet Seed hit count"]');
+    expect(hitGroup).not.toBeNull();
+    const hitButtons = Array.from(hitGroup!.querySelectorAll("button")) as HTMLButtonElement[];
+    expect(hitButtons.map((b) => b.textContent?.trim())).toEqual(["2", "3", "4", "5"]);
+    // Default is 3 hits
+    expect(hitButtons[1].getAttribute("aria-pressed")).toBe("true");
+
+    // Select Bullet Seed first (Bug Bite has higher default damage vs Carvanha)
+    const bulletSeedBtn = Array.from(ledger.querySelectorAll("button")).find(
+      (b) => b.textContent?.includes("Bullet Seed"),
+    ) as HTMLButtonElement;
+    expect(bulletSeedBtn).toBeDefined();
+    act(() => {
+      bulletSeedBtn.click();
+    });
+
+    const rollLedger = el.querySelector('[data-testid="roll-ledger"]')!;
+    const hit3Roll = rollLedger.textContent ?? "";
+    expect(hit3Roll).toContain("3-hit");
+
+    act(() => {
+      hitButtons[3].click();
+    });
+    expect(hitButtons[3].getAttribute("aria-pressed")).toBe("true");
+    expect(rollLedger.textContent).toContain("5-hit");
+    expect(rollLedger.textContent).not.toBe(hit3Roll);
   });
 });

@@ -16,6 +16,7 @@ import {
   type MatchupCalcResult,
   type MoveCalcResult,
   type MoveCritTuple,
+  type MoveHitsTuple,
 } from "./calcState";
 
 export {
@@ -23,6 +24,7 @@ export {
   buildCalcStateFromPokemon,
   buildCalcStateFromTrainerPokemon,
   DEFAULT_FIELD_STATE,
+  DEFAULT_MOVE_HITS,
   DEFAULT_SIDE_FIELD,
   getDefaultPokemonSlug,
   getLevelUpMovesAtOrBelow,
@@ -39,6 +41,7 @@ export {
   type MatchupCalcResult,
   type MoveCalcResult,
   type MoveCritTuple,
+  type MoveHitsTuple,
 } from "./calcState";
 
 type SmogonGeneration = ReturnType<typeof Generations.get>;
@@ -508,13 +511,45 @@ function buildMoveGenWithG9Fallback(gen: SmogonGeneration): SmogonGeneration {
   return wrapped;
 }
 
+interface MoveHitRange {
+  minHits: number;
+  maxHits: number;
+  defaultHits?: number;
+}
+
+function resolveMoveHitRange(
+  moveSlug: string,
+  multihit: number | number[] | undefined,
+  attacker: Pokemon,
+  attackerState: CalcPokemonState,
+  canUseZ: boolean,
+): MoveHitRange | null {
+  if (canUseZ) return null;
+  if (moveSlug === "population-bomb") {
+    return { minHits: 1, maxHits: 10 };
+  }
+  if (moveSlug === "triple-kick" || moveSlug === "triple-axel") {
+    return { minHits: 1, maxHits: 3 };
+  }
+  if (!Array.isArray(multihit) || multihit.length < 2) return null;
+  const [minHits, maxHits] = multihit;
+  if (maxHits <= minHits) return null;
+  if (moveSlug === "water-shuriken" && attacker.named("Greninja-Ash")) return null;
+  if (attackerState.ability === "skill-link" || attacker.hasAbility("Skill Link")) return null;
+  if (minHits === 2 && maxHits === 5 && (attackerState.heldItem === "loaded-dice" || attacker.hasItem("Loaded Dice"))) {
+    return { minHits: 4, maxHits: 5, defaultHits: 4 };
+  }
+  return { minHits, maxHits };
+}
+
 function resolveSmogonMove(
   gen: SmogonGeneration, bundle: GameBundle, moveSlug: string, moveEntry: MoveEntry | undefined,
   attacker: Pokemon, attackerState: CalcPokemonState, defenderState: CalcPokemonState,
   isCrit: boolean, effectiveCategory: MoveCategory, mechanicsGen: number, isRR: boolean,
   attackerSpeed: number, defenderSpeed: number,
   hiddenPower: { type: string; power: number } | null,
-): { move: Move; usedThiefSwap: boolean } {
+  requestedHits: number | null = null,
+): { move: Move; usedThiefSwap: boolean; hitRange: MoveHitRange | null } {
   const canUseZ = Boolean(
     attackerState.useZ && attackerState.heldItem &&
     (bundle.items[attackerState.heldItem]?.category === "z-crystals" || attackerState.heldItem.endsWith("ium-z")),
@@ -530,7 +565,7 @@ function resolveSmogonMove(
       useZ: canUseZ,
       overrides: { basePower: bp, type: hiddenPower.type as SmogonTypeName, category: smogonCategory },
     });
-    return { move: mv, usedThiefSwap: false };
+    return { move: mv, usedThiefSwap: false, hitRange: null };
   }
 
   const isKnockOffFixed = moveSlug === "knock-off" && !canUseZ && (mechanicsGen <= 4 || isCustomUnknockableItem(bundle, defenderState));
@@ -543,6 +578,14 @@ function resolveSmogonMove(
 
   const moveGen = g9Move ? buildMoveGenWithG9Fallback(gen) : gen;
   const smogonMoveName = matched?.name ?? g9Move?.name ?? "Tackle";
+  const hitRange = isKnockOffFixed
+    ? null
+    : resolveMoveHitRange(moveSlug, matched?.multihit ?? g9Move?.multihit, attacker, attackerState, canUseZ);
+  const selectedHits = hitRange
+    ? (requestedHits !== null && Number.isFinite(requestedHits)
+      ? clampInt(Math.round(requestedHits), hitRange.minHits, hitRange.maxHits)
+      : hitRange.defaultHits)
+    : undefined;
 
   let basePower: number | undefined;
   if (moveSlug === "sonic-slash") {
@@ -597,9 +640,10 @@ function resolveSmogonMove(
     item: attacker.item,
     isCrit,
     useZ: canUseZ,
+    ...(selectedHits !== undefined ? { hits: selectedHits } : {}),
     overrides: overrides as SmogonMoveOverrides,
   });
-  return { move: mv, usedThiefSwap: isKnockOffFixed };
+  return { move: mv, usedThiefSwap: isKnockOffFixed, hitRange };
 }
 
 function normalizeRolls(damage: number | number[] | number[][]): number[] {
@@ -650,7 +694,7 @@ function calculateSingleMove(
   gen: SmogonGeneration, bundle: GameBundle, attacker: Pokemon, defender: Pokemon,
   attackerState: CalcPokemonState, defenderState: CalcPokemonState,
   moveSlug: string, slotIndex: number, smogonField: Field, isCrit: boolean,
-  attackerSpeed: number, defenderSpeed: number,
+  attackerSpeed: number, defenderSpeed: number, requestedHits: number | null = null,
 ): MoveCalcResult {
   const moveEntry = bundle.moves[moveSlug];
   const moveName = moveEntry?.name ?? (slugTitle(moveSlug) || moveSlug);
@@ -788,9 +832,9 @@ function calculateSingleMove(
       }
     }
 
-    const { move: smogonMove, usedThiefSwap } = resolveSmogonMove(
+    const { move: smogonMove, usedThiefSwap, hitRange } = resolveSmogonMove(
       gen, bundle, moveSlug, moveEntry, calcAttacker, attackerState, defenderState,
-      isCrit, effectiveCategory, mechanicsGen, isRR, attackerSpeed, defenderSpeed, hiddenPower,
+      isCrit, effectiveCategory, mechanicsGen, isRR, attackerSpeed, defenderSpeed, hiddenPower, requestedHits,
     );
     const calcGen = defenderEntry && calcDefender.hasItem("Eviolite")
       ? buildEvioliteAwareGen(gen, calcDefender.name, defenderEntry.evolutions.length > 0)
@@ -921,8 +965,13 @@ function calculateSingleMove(
     try { recoveryText = result.recovery("%")?.text || undefined; } catch { /* ignore */ }
     const hits = atkAbility === "oraoraoraora" && PUNCHING_MOVES.has(moveSlug)
       ? 2
+      : hitRange ? (result.move.hits || 1)
       : result.move.hits > 1 ? result.move.hits
       : Array.isArray(result.damage) && Array.isArray(result.damage[0]) ? result.damage.length : undefined;
+    const hitMeta = {
+      ...(hits && (hits > 1 || hitRange) ? { hits } : {}),
+      ...(hitRange ? { minHits: hitRange.minHits, maxHits: hitRange.maxHits } : {}),
+    };
 
     const displayedMoveName = usedThiefSwap ? moveName : smogonMove.name;
 
@@ -948,7 +997,7 @@ function calculateSingleMove(
         slotIndex, moveSlug, moveName, moveType: effectiveMoveType, category: effectiveCategory, isCrit,
         minDamage, maxDamage, minPercent, maxPercent, defenderMaxHp,
         rolls: scaledRolls, koText, fullDesc,
-        ...(recoilText ? { recoilText } : {}), ...(recoveryText ? { recoveryText } : {}), ...(hits && hits > 1 ? { hits } : {}),
+        ...(recoilText ? { recoilText } : {}), ...(recoveryText ? { recoveryText } : {}), ...hitMeta,
       };
     }
 
@@ -977,7 +1026,7 @@ function calculateSingleMove(
       slotIndex, moveSlug, moveName, moveType: effectiveMoveType, category: effectiveCategory, isCrit,
       minDamage, maxDamage, minPercent: round1((minDamage / defenderMaxHp) * 100), maxPercent: round1((maxDamage / defenderMaxHp) * 100),
       defenderMaxHp, rolls: rawRolls, koText, fullDesc,
-      ...(recoilText ? { recoilText } : {}), ...(recoveryText ? { recoveryText } : {}), ...(hits && hits > 1 ? { hits } : {}),
+      ...(recoilText ? { recoilText } : {}), ...(recoveryText ? { recoveryText } : {}), ...hitMeta,
     };
   } catch {
     return zeroMoveResult(slotIndex, moveSlug, moveName, preMoveType, effectiveCategory, isCrit, defenderMaxHp,
@@ -1180,7 +1229,7 @@ export function calculateMatchup(
   const calcSideMoves = (
     atk: Pokemon, def: Pokemon, atkState: CalcPokemonState, defState: CalcPokemonState,
     atkSide: CalcSideField, defSide: CalcSideField, crits: MoveCritTuple,
-    atkSpeed: number, defSpeed: number,
+    hitCounts: MoveHitsTuple | undefined, atkSpeed: number, defSpeed: number,
   ): MoveCalcResult[] => {
     const smogonField = new Field({
       gameType: field.gameType, weather: field.weather || undefined, terrain: field.terrain === "None" ? undefined : field.terrain,
@@ -1192,7 +1241,7 @@ export function calculateMatchup(
       if (slug?.trim()) {
         results.push(calculateSingleMove(
           gen, bundle, atk, def, atkState, defState, slug, i, smogonField,
-          Boolean(field.isCrit || crits?.[i]), atkSpeed, defSpeed,
+          Boolean(field.isCrit || crits?.[i]), atkSpeed, defSpeed, hitCounts?.[i] ?? null,
         ));
       }
     }
@@ -1200,8 +1249,8 @@ export function calculateMatchup(
   };
 
   const result: MatchupCalcResult = {
-    playerMoves: calcSideMoves(playerMon, opponentMon, player, opponent, field.playerSide, field.opponentSide, field.playerCrits, playerSpeed, opponentSpeed),
-    opponentMoves: calcSideMoves(opponentMon, playerMon, opponent, player, field.opponentSide, field.playerSide, field.opponentCrits, opponentSpeed, playerSpeed),
+    playerMoves: calcSideMoves(playerMon, opponentMon, player, opponent, field.playerSide, field.opponentSide, field.playerCrits, field.playerHits, playerSpeed, opponentSpeed),
+    opponentMoves: calcSideMoves(opponentMon, playerMon, opponent, player, field.opponentSide, field.playerSide, field.opponentCrits, field.opponentHits, opponentSpeed, playerSpeed),
     playerSpeed, opponentSpeed,
     fasterSide: playerSpeed > opponentSpeed ? "player" : opponentSpeed > playerSpeed ? "opponent" : "tie",
     playerMaxHp: playerMon.maxHP(), opponentMaxHp: opponentMon.maxHP(),
