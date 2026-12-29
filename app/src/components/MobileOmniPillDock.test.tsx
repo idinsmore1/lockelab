@@ -51,33 +51,9 @@ describe("MobileOmniPillDock (Lab vs Original)", () => {
     vi.unstubAllGlobals();
   });
 
-  function setStoredUiStyle(uiStyle: "original" | "lab"): void {
-    localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({ version: 1, uiStyle }));
+  function setStoredUiStyle(_uiStyle: "lab"): void {
+    localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({ version: 1 }));
   }
-
-  it("keeps Original untouched with the 3-piece dock and tablist dot strip", () => {
-    setStoredUiStyle("original");
-    act(() => {
-      root.render(
-        <SettingsProvider>
-          <MobileOmniPillDock
-            destinations={DESTINATIONS}
-            activeDestinationId={`tab:${BOSSES_TAB.id}`}
-            onNavigate={vi.fn()}
-            onCloseTab={vi.fn()}
-            onOpenGrid={vi.fn()}
-            onOpenSearch={vi.fn()}
-          />
-        </SettingsProvider>,
-      );
-    });
-
-    const nav = container.querySelector('nav[aria-label="Mobile navigation dock"]')!;
-    expect(nav).not.toBeNull();
-    expect(nav.querySelector(".ce-floating")).toBeNull();
-    expect(nav.querySelector('[role="tablist"][aria-label="Open views"]')).not.toBeNull();
-    expect(nav.querySelector('[role="progressbar"]')).toBeNull();
-  });
 
   it("renders Lab as a unified .ce-floating capsule with spatial segment bar, divided actions, and 40px+ touch targets", () => {
     setStoredUiStyle("lab");

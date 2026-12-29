@@ -174,8 +174,6 @@ describe("SaveMonitorBar and picker guide UI", () => {
           dexIndex={platinumDex}
           run={testRun}
           acceptedSave={null}
-          levelCap={null}
-          levelCapTrainerName={null}
           canUseNativePicker
           canWriteLinkedFile={false}
           linkedFileName={null}
@@ -359,7 +357,7 @@ describe("SaveMonitorBar and picker guide UI", () => {
       <SaveMonitorBar
         {...commonProps}
         status="watching"
-        statusDetail='Watching "platinum.sav" locally while LockeLab is open.'
+        statusDetail={null}
       />,
     );
     const readingBarHtml = renderToStaticMarkup(
@@ -371,7 +369,9 @@ describe("SaveMonitorBar and picker guide UI", () => {
     );
 
     expect(readingBarHtml).toBe(watchingBarHtml);
-    expect(readingBarHtml).toContain("Watching save");
+    expect(readingBarHtml).toContain("Watching");
+    expect(readingBarHtml).not.toContain("Watching save");
+    expect(readingBarHtml).not.toContain("locally while LockeLab is open");
     expect(readingBarHtml).toContain("Check Now");
     expect(readingBarHtml).toContain("bg-white/80");
     expect(readingBarHtml).toContain("border-slate-200");

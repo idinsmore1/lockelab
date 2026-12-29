@@ -504,12 +504,14 @@ export function getDefensiveMatchups(bundle: GameBundle, defenderTypes: string[]
 }
 
 export {
-  filterTrainersForStarter, findDupeEncounter, getActiveLevelCap, getActiveLevelCapInfo,
-  getBadgesEarned, getBossLevelBadge, getDisplayedBossEntries, getExcludedRivalCounterparts,
-  getLocationDisplayName, getNextBoss, getRunStarterRootSlug, getTotalBadges, getTrainerRouteQueue,
+  filterTrainersForStarter, findDupeEncounter, formatTrainerSectionTitle, getActiveLevelCap,
+  getActiveLevelCapInfo, getBadgesEarned, getBossLevelBadge, getDisplayedBossEntries,
+  getExcludedRivalCounterparts, getLocationDisplayName, getNextBoss,
+  getOrderedTrainerLocationGroups, getRunStarterRootSlug, getTotalBadges, getTrainerRouteQueue,
   getUpNextBossAfterDefeat, hasDefeatedChampion, isBossVictoryPromptEligible, isChampionBoss,
   isFinalChampionBoss, isTrainerExcludedByRivalCounterpart, summarizeRunCounts,
-  type ActiveLevelCapInfo, type BossDisplayEntry, type BossLevelBadge, type RunCountsSummary, type TrainerRouteQueue,
+  type ActiveLevelCapInfo, type BossDisplayEntry, type BossLevelBadge, type RunCountsSummary,
+  type TrainerLocationGroup, type TrainerRouteQueue,
 } from "../state/runQueries";
 
 export function getGameStarterSlugs(bundle: GameBundle): string[] {

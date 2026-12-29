@@ -2,13 +2,13 @@ import { lazy, memo, Suspense, useCallback, useEffect, useMemo, useRef, useState
 import { Dna, Pencil, Plus, RefreshCw, Skull, SlidersHorizontal, X } from "lucide-react";
 import { PokemonBoxIcon } from "../components/PokemonSprite";
 import { RunCompletionBanner } from "../components/RunCompletionBanner";
-import { Card, FOCUS_RING, INPUT_CLASS, SearchFilterBar, SegmentedControl, StatusPill } from "../components/ui";
+import { FOCUS_RING, INPUT_CLASS, SearchFilterBar, SegmentedControl, StatusPill } from "../components/ui";
 import { type DerivedDexIndex } from "../data/dex";
 import { getNextEvolutions } from "../data/evolutions";
 import { normalizeSlug } from "../data/format";
 import { useMediaQuery } from "../hooks/useMediaQuery";
 import { useRunActions } from "../state/runStore";
-import { useIsCompact, useIsLab } from "../state/settingsStore";
+import { useIsCompact } from "../state/settingsStore";
 import type { GameBundle, PokemonEntry } from "../types/bundle";
 import {
   BUNDLE_STARTER_LOCATION_ID, isStarterLocationId, STARTER_LOCATION_ID,
@@ -53,10 +53,6 @@ interface EncounterRowCallbacks {
   onOpenSetModal: (locationId: string) => void;
 }
 const NO_CUSTOM_LOCATIONS: CustomLocation[] = [];
-const ENCOUNTER_FILTER_OPTIONS = [
-  { value: "story", label: "Story order", activeClass: "bg-indigo-600 text-white shadow-xs" },
-  { value: "open", label: "Open only", activeClass: "bg-indigo-600 text-white shadow-xs" },
-] as const;
 
 const LAB_ENCOUNTER_FILTER_OPTIONS = [
   { value: "story", label: "Story order" },
@@ -183,15 +179,15 @@ function makeCustomLocationId(name: string, existingIds: ReadonlySet<string>): s
   return candidate;
 }
 
-function LocationTitle({ row, onOpenTab, isMobile, isLab = false }: { row: EncounterRowItem; onOpenTab: (kind: TabKind, slug: string, label: string) => void; isMobile: boolean; isLab?: boolean }): ReactElement {
+function LocationTitle({ row, onOpenTab, isMobile }: { row: EncounterRowItem; onOpenTab: (kind: TabKind, slug: string, label: string) => void; isMobile: boolean }): ReactElement {
   const badge = row.isCustomAdded && (
-    <span className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-medium ${isLab ? "border border-[var(--ce-border)] bg-[var(--ce-well)] text-[var(--ce-text-muted)]" : "bg-slate-100 text-slate-500"}`}>
+    <span className="shrink-0 rounded border border-[var(--ce-border)] bg-[var(--ce-well)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--ce-text-muted)]">
       {row.isStarter || !row.hasBundleLocation ? "Custom" : "Added"}
     </span>
   );
   if (row.isStarter || !row.hasBundleLocation) {
     return (
-      <span className={`flex max-w-full min-w-0 items-center gap-1.5 ${isLab ? "text-[var(--ce-text)]" : "text-slate-900"} ${isMobile ? "text-sm font-semibold" : "font-medium"}`}>
+      <span className={`flex max-w-full min-w-0 items-center gap-1.5 text-[var(--ce-text)] ${isMobile ? "text-sm font-semibold" : "font-medium"}`}>
         <span className="truncate" title={row.locationName}>{row.locationName}</span>{badge}
       </span>
     );
@@ -202,11 +198,7 @@ function LocationTitle({ row, onOpenTab, isMobile, isLab = false }: { row: Encou
         type="button"
         onClick={() => onOpenTab("location", row.locationId, row.locationName)}
         title={row.locationName}
-        className={isLab
-          ? `cursor-pointer truncate text-left font-semibold text-[var(--ce-accent-text)] transition hover:underline ${isMobile ? "text-sm" : ""} ${FOCUS_RING}`
-          : isMobile
-            ? "cursor-pointer truncate text-left text-sm font-semibold text-indigo-700"
-            : `cursor-pointer truncate text-left font-medium text-indigo-700 transition hover:text-indigo-900 ${FOCUS_RING}`}
+        className={`cursor-pointer truncate text-left font-semibold text-[var(--ce-accent-text)] transition hover:underline ${isMobile ? "text-sm" : ""} ${FOCUS_RING}`}
       >
         {row.locationName}
       </button>
@@ -215,21 +207,17 @@ function LocationTitle({ row, onOpenTab, isMobile, isLab = false }: { row: Encou
   );
 }
 
-function EncounterSpeciesDisplay({ locationId, record, pokemon, speciesDisplay, trimmedNickname, onOpenTab, onOpenInRoster, onOpenEncounterModal, isMobile, isLab = false }: {
+function EncounterSpeciesDisplay({ locationId, record, pokemon, speciesDisplay, trimmedNickname, onOpenTab, onOpenInRoster, onOpenEncounterModal, isMobile }: {
   locationId: string; record: EncounterRecord; pokemon: PokemonEntry | undefined; speciesDisplay: string; trimmedNickname: string;
   onOpenTab: (kind: TabKind, slug: string, label: string) => void; onOpenInRoster?: (locationId: string) => void;
-  onOpenEncounterModal: (locationId: string) => void; isMobile: boolean; isLab?: boolean;
+  onOpenEncounterModal: (locationId: string) => void; isMobile: boolean;
 }): ReactElement {
   const editBtn = (
     <button
       type="button"
       onClick={() => onOpenEncounterModal(locationId)}
       title="Edit encounter"
-      className={isLab
-        ? `ce-btn-secondary shrink-0 cursor-pointer ${isMobile ? "min-h-[40px] px-2.5" : "h-7 px-2"} ${FOCUS_RING}`
-        : isMobile
-          ? "inline-flex min-h-[30px] shrink-0 cursor-pointer items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-1 text-xs font-medium text-slate-700 transition active:bg-slate-100"
-          : "inline-flex shrink-0 cursor-pointer items-center gap-1 rounded border border-slate-200 bg-white px-2 py-0.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50 hover:text-slate-900"}
+      className={`ce-btn-secondary shrink-0 cursor-pointer ${isMobile ? "min-h-[40px] px-2.5" : "h-7 px-2"} ${FOCUS_RING}`}
     >
       <Pencil className="h-3 w-3" aria-hidden="true" />Edit
     </button>
@@ -240,7 +228,7 @@ function EncounterSpeciesDisplay({ locationId, record, pokemon, speciesDisplay, 
     const fullText = `${isMobile ? `${label} encounter` : label}${speciesDisplay ? ` (${speciesDisplay})` : ""}`;
     return (
       <span className={isMobile ? "flex min-w-0 items-center justify-between gap-2" : "flex max-w-full min-w-0 items-center gap-2"}>
-        <span title={fullText} className={isMobile ? `truncate text-xs ${isLab ? "text-[var(--ce-text-muted)]" : "text-slate-400"}` : `min-w-0 truncate ${isLab ? "text-[var(--ce-text-muted)]" : "text-slate-400"}`}>{fullText}</span>
+        <span title={fullText} className={isMobile ? "truncate text-xs text-[var(--ce-text-muted)]" : "min-w-0 truncate text-[var(--ce-text-muted)]"}>{fullText}</span>
         {isMobile && editBtn}
       </span>
     );
@@ -254,7 +242,7 @@ function EncounterSpeciesDisplay({ locationId, record, pokemon, speciesDisplay, 
             type="button"
             onClick={() => onOpenTab("pokemon", record.pokemonSlug!, speciesDisplay)}
             title={speciesDisplay}
-            className={`block max-w-full cursor-pointer truncate text-left font-semibold transition ${isLab ? "text-[var(--ce-accent-text)] hover:underline" : "text-indigo-700 hover:text-indigo-900"} ${FOCUS_RING}`}
+            className={`block max-w-full cursor-pointer truncate text-left font-semibold text-[var(--ce-accent-text)] transition hover:underline ${FOCUS_RING}`}
           >
             {speciesDisplay}
           </button>
@@ -264,12 +252,12 @@ function EncounterSpeciesDisplay({ locationId, record, pokemon, speciesDisplay, 
                 type="button"
                 onClick={() => onOpenInRoster(locationId)}
                 title={`Inspect ${trimmedNickname} in Roster`}
-                className={`block max-w-full cursor-pointer truncate text-left text-xs transition ${isLab ? "text-[var(--ce-text-muted)] hover:text-[var(--ce-accent-text)]" : "text-slate-500 hover:text-indigo-700"} ${FOCUS_RING}`}
+                className={`block max-w-full cursor-pointer truncate text-left text-xs text-[var(--ce-text-muted)] transition hover:text-[var(--ce-accent-text)] ${FOCUS_RING}`}
               >
                 {trimmedNickname}
               </button>
             ) : (
-              <span title={trimmedNickname} className={`block max-w-full truncate text-xs ${isLab ? "text-[var(--ce-text-muted)]" : "text-slate-500"}`}>{trimmedNickname}</span>
+              <span title={trimmedNickname} className="block max-w-full truncate text-xs text-[var(--ce-text-muted)]">{trimmedNickname}</span>
             )
           )}
         </div>
@@ -281,19 +269,19 @@ function EncounterSpeciesDisplay({ locationId, record, pokemon, speciesDisplay, 
       <span className="flex min-w-0 items-center gap-1.5">
         {pokemon && <PokemonBoxIcon pokemon={pokemon} className="shrink-0" />}
         <span className="flex min-w-0 flex-wrap items-baseline gap-x-1">
-          <button type="button" onClick={() => onOpenTab("pokemon", record.pokemonSlug!, speciesDisplay)} title={speciesDisplay} className={`cursor-pointer truncate font-semibold ${isLab ? "text-[var(--ce-accent-text)]" : "text-indigo-700"}`}>{speciesDisplay}</button>
+          <button type="button" onClick={() => onOpenTab("pokemon", record.pokemonSlug!, speciesDisplay)} title={speciesDisplay} className="cursor-pointer truncate font-semibold text-[var(--ce-accent-text)]">{speciesDisplay}</button>
           {trimmedNickname && (
             onOpenInRoster ? (
               <button
                 type="button"
                 onClick={() => onOpenInRoster(locationId)}
                 title={`Inspect ${trimmedNickname} in Roster`}
-                className={`min-w-0 cursor-pointer truncate text-left text-xs transition ${isLab ? "text-[var(--ce-text-muted)] hover:text-[var(--ce-accent-text)]" : "text-slate-600 hover:text-indigo-700"} ${FOCUS_RING}`}
+                className={`min-w-0 cursor-pointer truncate text-left text-xs text-[var(--ce-text-muted)] transition hover:text-[var(--ce-accent-text)] ${FOCUS_RING}`}
               >
                 ({trimmedNickname})
               </button>
             ) : (
-              <span title={trimmedNickname} className={`min-w-0 truncate text-xs ${isLab ? "text-[var(--ce-text-muted)]" : "text-slate-600"}`}>({trimmedNickname})</span>
+              <span title={trimmedNickname} className="min-w-0 truncate text-xs text-[var(--ce-text-muted)]">({trimmedNickname})</span>
             )
           )}
         </span>
@@ -303,76 +291,15 @@ function EncounterSpeciesDisplay({ locationId, record, pokemon, speciesDisplay, 
   );
 }
 
-function EncounterRowActions({ locationId, record, canEvolve, callbacks, isMobile, isLab = false }: {
-  locationId: string; record: EncounterRecord; canEvolve: boolean; callbacks: EncounterRowCallbacks; isMobile: boolean; isLab?: boolean;
+function EncounterRowActions({ locationId, record, canEvolve, callbacks, isMobile }: {
+  locationId: string; record: EncounterRecord; canEvolve: boolean; callbacks: EncounterRowCallbacks; isMobile: boolean;
 }): ReactElement | null {
   const isCaught = record.outcome === "caught" && Boolean(record.pokemonSlug);
   const isAlive = isCaught && record.status !== "dead" && record.status !== "released";
   if (isMobile && !isCaught) return null;
-  if (isLab) {
-    const neutral = isMobile
-      ? `ce-btn-secondary min-h-[40px] cursor-pointer px-2.5 ${FOCUS_RING}`
-      : `ce-btn-ghost h-7 cursor-pointer px-1.5 lg:px-2 ${FOCUS_RING}`;
-    return (
-      <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
-        {isAlive && canEvolve && (
-          <button
-            type="button"
-            onClick={() => callbacks.onOpenEvolveModal(locationId)}
-            title="Evolve Pokémon"
-            aria-label="Evolve Pokémon"
-            className={`inline-flex cursor-pointer items-center justify-center gap-1 rounded-md border border-[var(--ce-accent-border)] bg-[var(--ce-accent-soft)] text-xs font-semibold text-[var(--ce-accent-text)] transition hover:border-[var(--ce-accent)] ${isMobile ? "min-h-[40px] px-2.5" : "h-7 px-1.5 lg:px-2"} ${FOCUS_RING}`}
-          >
-            <Dna className="h-3.5 w-3.5 lg:h-3 lg:w-3" aria-hidden="true" />
-            <span className={isMobile ? "" : "hidden xl:inline"}>Evolve</span>
-          </button>
-        )}
-        {!isMobile && (
-          <button
-            type="button"
-            onClick={() => callbacks.onOpenEncounterModal(locationId)}
-            title="Edit encounter"
-            aria-label="Edit encounter"
-            className={neutral}
-          >
-            <Pencil className="h-3.5 w-3.5 lg:h-3 lg:w-3" aria-hidden="true" />
-            <span className="hidden lg:inline">Edit</span>
-          </button>
-        )}
-        {isCaught && (
-          <button
-            type="button"
-            onClick={() => callbacks.onOpenSetModal(locationId)}
-            title="Edit moves, ability, nature, IVs & EVs"
-            aria-label="Edit set"
-            className={neutral}
-          >
-            <SlidersHorizontal className="h-3.5 w-3.5 lg:h-3 lg:w-3" aria-hidden="true" />
-            <span className={isMobile ? "" : "hidden lg:inline"}>
-              <span className={isMobile ? "hidden" : "xl:hidden"}>Set</span>
-              <span className={isMobile ? "" : "hidden xl:inline"}>Edit Set</span>
-            </span>
-          </button>
-        )}
-        {isAlive && (
-          <button
-            type="button"
-            onClick={() => callbacks.onSetPokemonStatus(locationId, "dead")}
-            title="Mark as dead"
-            aria-label="Mark as dead"
-            className={`inline-flex cursor-pointer items-center justify-center gap-1 rounded-md border border-rose-300/80 bg-rose-500/10 text-xs font-semibold text-rose-700 transition hover:border-rose-400 hover:bg-rose-500/20 dark:border-rose-400/35 dark:bg-rose-500/15 dark:text-rose-300 dark:hover:bg-rose-500/25 ${isMobile ? "h-[40px] w-[40px]" : "h-7 px-1.5 lg:px-2"} ${FOCUS_RING}`}
-          >
-            <Skull className={isMobile ? "h-4 w-4" : "h-3.5 w-3.5 lg:h-3 lg:w-3"} aria-hidden="true" />
-            {!isMobile && <span className="hidden xl:inline">Mark Dead</span>}
-          </button>
-        )}
-      </div>
-    );
-  }
-  const base = isMobile
-    ? "inline-flex min-h-[32px] cursor-pointer items-center gap-1 rounded-md border px-2.5 py-1 text-xs font-medium transition"
-    : "inline-flex h-7 cursor-pointer items-center justify-center gap-1 rounded border px-1.5 text-xs font-medium transition lg:px-2";
-  const neutral = `${base} border-slate-200 bg-white ${isMobile ? "text-slate-700 active:bg-slate-100" : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"}`;
+  const neutral = isMobile
+    ? `ce-btn-secondary min-h-[40px] cursor-pointer px-2.5 ${FOCUS_RING}`
+    : `ce-btn-ghost h-7 cursor-pointer px-1.5 lg:px-2 ${FOCUS_RING}`;
   return (
     <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
       {isAlive && canEvolve && (
@@ -381,7 +308,7 @@ function EncounterRowActions({ locationId, record, canEvolve, callbacks, isMobil
           onClick={() => callbacks.onOpenEvolveModal(locationId)}
           title="Evolve Pokémon"
           aria-label="Evolve Pokémon"
-          className={`${base} border-indigo-200 bg-indigo-50 text-indigo-700 ${isMobile ? "active:bg-indigo-100" : "hover:bg-indigo-100"}`}
+          className={`inline-flex cursor-pointer items-center justify-center gap-1 rounded-md border border-[var(--ce-accent-border)] bg-[var(--ce-accent-soft)] text-xs font-semibold text-[var(--ce-accent-text)] transition hover:border-[var(--ce-accent)] ${isMobile ? "min-h-[40px] px-2.5" : "h-7 px-1.5 lg:px-2"} ${FOCUS_RING}`}
         >
           <Dna className="h-3.5 w-3.5 lg:h-3 lg:w-3" aria-hidden="true" />
           <span className={isMobile ? "" : "hidden xl:inline"}>Evolve</span>
@@ -420,11 +347,9 @@ function EncounterRowActions({ locationId, record, canEvolve, callbacks, isMobil
           onClick={() => callbacks.onSetPokemonStatus(locationId, "dead")}
           title="Mark as dead"
           aria-label="Mark as dead"
-          className={isMobile
-            ? "inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-md border border-rose-200 bg-rose-50/70 text-rose-700 transition active:bg-rose-100"
-            : `${base} border-rose-200 bg-rose-50/70 text-rose-700 hover:border-rose-300 hover:bg-rose-100 hover:text-rose-800`}
+          className={`inline-flex cursor-pointer items-center justify-center gap-1 rounded-md border border-rose-300/80 bg-rose-500/10 text-xs font-semibold text-rose-700 transition hover:border-rose-400 hover:bg-rose-500/20 dark:border-rose-400/35 dark:bg-rose-500/15 dark:text-rose-300 dark:hover:bg-rose-500/25 ${isMobile ? "h-[40px] w-[40px]" : "h-7 px-1.5 lg:px-2"} ${FOCUS_RING}`}
         >
-          <Skull className={isMobile ? "h-3.5 w-3.5" : "h-3.5 w-3.5 lg:h-3 lg:w-3"} aria-hidden="true" />
+          <Skull className={isMobile ? "h-4 w-4" : "h-3.5 w-3.5 lg:h-3 lg:w-3"} aria-hidden="true" />
           {!isMobile && <span className="hidden xl:inline">Mark Dead</span>}
         </button>
       )}
@@ -432,19 +357,19 @@ function EncounterRowActions({ locationId, record, canEvolve, callbacks, isMobil
   );
 }
 
-const EncounterRow = memo(function EncounterRow({ view, variant, isCompact, isLab = false, callbacks, deferPaint = false }: { view: EncounterRowView; variant: "mobile" | "desktop"; isCompact: boolean; isLab?: boolean; callbacks: EncounterRowCallbacks; deferPaint?: boolean }): ReactElement {
+const EncounterRow = memo(function EncounterRow({ view, variant, isCompact, callbacks, deferPaint = false }: { view: EncounterRowView; variant: "mobile" | "desktop"; isCompact: boolean; callbacks: EncounterRowCallbacks; deferPaint?: boolean }): ReactElement {
   const { row, record, pokemon, canEvolve, speciesDisplay, trimmedNickname } = view;
   const isMobile = variant === "mobile";
-  const actions = record && <EncounterRowActions locationId={row.locationId} record={record} canEvolve={canEvolve} callbacks={callbacks} isMobile={isMobile} isLab={isLab} />;
+  const actions = record && <EncounterRowActions locationId={row.locationId} record={record} canEvolve={canEvolve} callbacks={callbacks} isMobile={isMobile} />;
 
-  if (isLab && isMobile) {
+  if (isMobile) {
     const labMeta = getLabStatusMeta(record);
     if (!record) {
       return (
         <div style={deferPaint ? MOBILE_CARD_CV_STYLE : undefined} className="flex min-h-[52px] items-center gap-2.5 pr-3 pl-0">
           <span aria-hidden="true" className="w-1 shrink-0 self-stretch" style={{ backgroundColor: labMeta.barColor }} />
           <div className="min-w-0 flex-1 py-2.5">
-            <LocationTitle row={row} onOpenTab={callbacks.onOpenTab} isMobile isLab />
+            <LocationTitle row={row} onOpenTab={callbacks.onOpenTab} isMobile />
           </div>
           <div className="flex shrink-0 items-center gap-1.5 py-1.5">
             <LabStatusChip record={undefined} />
@@ -496,7 +421,7 @@ const EncounterRow = memo(function EncounterRow({ view, variant, isCompact, isLa
                   )}
                 </div>
                 <div className="mt-0.5 truncate text-xs text-[var(--ce-text-muted)]">
-                  <LocationTitle row={row} onOpenTab={callbacks.onOpenTab} isMobile={false} isLab />
+                  <LocationTitle row={row} onOpenTab={callbacks.onOpenTab} isMobile={false} />
                 </div>
               </div>
             </div>
@@ -588,108 +513,68 @@ const EncounterRow = memo(function EncounterRow({ view, variant, isCompact, isLa
   const pxStart = isCompact ? "pl-3 sm:pl-4" : "pl-4 sm:pl-5";
   const pxEnd = isCompact ? "pr-3 sm:pr-4" : "pr-4 sm:pr-5";
 
-  if (isLab) {
-    const labMeta = getLabStatusMeta(record);
-    return (
-      <tr className="align-middle transition-colors duration-[var(--ce-dur-micro)] hover:bg-[var(--ce-well)]/50">
-        <td
-          style={{ borderLeft: `3px solid ${labMeta.barColor}` }}
-          className={`${py} ${pxStart} overflow-hidden pr-4`}
-        >
-          <LocationTitle row={row} onOpenTab={callbacks.onOpenTab} isMobile={false} isLab />
-        </td>
-        <td className={`${py} overflow-hidden pr-4`}>
-          {!record ? (
-            <span className="text-xs text-[var(--ce-text-muted)]">Not logged yet</span>
-          ) : (
-            <EncounterSpeciesDisplay
-              locationId={row.locationId}
-              record={record}
-              pokemon={pokemon}
-              speciesDisplay={speciesDisplay}
-              trimmedNickname={trimmedNickname}
-              onOpenTab={callbacks.onOpenTab}
-              onOpenInRoster={callbacks.onOpenInRoster}
-              onOpenEncounterModal={callbacks.onOpenEncounterModal}
-              isMobile={false}
-              isLab
-            />
-          )}
-        </td>
-        <td className={`${py} ${pxEnd} overflow-hidden`}>
-          {!record ? (
-            <div className="flex items-center justify-between gap-2">
-              <LabStatusChip record={undefined} />
-              <div className="flex shrink-0 items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => callbacks.onOpenEncounterModal(row.locationId)}
-                  className={`ce-btn-primary h-7 min-h-0 cursor-pointer px-3 text-xs ${FOCUS_RING}`}
-                >
-                  Log encounter
-                </button>
-                {row.isCustomAdded && (
-                  <button
-                    type="button"
-                    onClick={() => callbacks.onRemoveCustomLocation(row.locationId)}
-                    title={`Remove ${row.locationName} from encounters table`}
-                    aria-label={`Remove ${row.locationName}`}
-                    className={`ce-btn-ghost h-7 cursor-pointer px-2 text-xs hover:border-rose-300 hover:bg-rose-500/10 hover:text-rose-700 dark:hover:text-rose-300 ${FOCUS_RING}`}
-                  >
-                    <X className="h-3 w-3" aria-hidden="true" />Remove
-                  </button>
-                )}
-              </div>
-            </div>
-          ) : (
-            <div className="flex items-center justify-between gap-2">
-              <div className="min-w-0 leading-tight">
-                <LabStatusChip record={record} level={record.outcome === "caught" ? record.level : null} />
-                {record.outcome === "caught" && record.status === "dead" && record.deathNote.trim() && (
-                  <div title={record.deathNote.trim()} className="mt-0.5 truncate text-xs text-rose-700 dark:text-rose-300">{record.deathNote.trim()}</div>
-                )}
-                {record.outcome === "caught" && record.status === "released" && record.deathNote.trim() && (
-                  <div title={record.deathNote.trim()} className="mt-0.5 truncate text-xs text-amber-800 dark:text-amber-300">{record.deathNote.trim()}</div>
-                )}
-              </div>
-              {actions}
-            </div>
-          )}
-        </td>
-      </tr>
-    );
-  }
-
+  const labMeta = getLabStatusMeta(record);
   return (
-    <tr className="align-middle">
-      <td className={`${py} ${pxStart} overflow-hidden pr-4`}><LocationTitle row={row} onOpenTab={callbacks.onOpenTab} isMobile={false} /></td>
-      <td className={`${py} overflow-hidden pr-4`}>{!record ? <span className="font-semibold text-slate-900">Open</span> : <EncounterSpeciesDisplay locationId={row.locationId} record={record} pokemon={pokemon} speciesDisplay={speciesDisplay} trimmedNickname={trimmedNickname} onOpenTab={callbacks.onOpenTab} onOpenInRoster={callbacks.onOpenInRoster} onOpenEncounterModal={callbacks.onOpenEncounterModal} isMobile={false} />}</td>
+    <tr className="align-middle transition-colors duration-[var(--ce-dur-micro)] hover:bg-[var(--ce-well)]/50">
+      <td
+        style={{ borderLeft: `3px solid ${labMeta.barColor}` }}
+        className={`${py} ${pxStart} overflow-hidden pr-4`}
+      >
+        <LocationTitle row={row} onOpenTab={callbacks.onOpenTab} isMobile={false} />
+      </td>
+      <td className={`${py} overflow-hidden pr-4`}>
+        {!record ? (
+          <span className="text-xs text-[var(--ce-text-muted)]">Not logged yet</span>
+        ) : (
+          <EncounterSpeciesDisplay
+            locationId={row.locationId}
+            record={record}
+            pokemon={pokemon}
+            speciesDisplay={speciesDisplay}
+            trimmedNickname={trimmedNickname}
+            onOpenTab={callbacks.onOpenTab}
+            onOpenInRoster={callbacks.onOpenInRoster}
+            onOpenEncounterModal={callbacks.onOpenEncounterModal}
+            isMobile={false}
+          />
+        )}
+      </td>
       <td className={`${py} ${pxEnd} overflow-hidden`}>
         {!record ? (
           <div className="flex items-center justify-between gap-2">
-            <button type="button" onClick={() => callbacks.onOpenEncounterModal(row.locationId)} className={`inline-flex cursor-pointer items-center rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-indigo-700 ${FOCUS_RING}`}>Log encounter</button>
-            {row.isCustomAdded && <button type="button" onClick={() => callbacks.onRemoveCustomLocation(row.locationId)} title={`Remove ${row.locationName} from encounters table`} aria-label={`Remove ${row.locationName}`} className="inline-flex items-center gap-1 rounded border border-slate-200 bg-white px-2 py-1 text-xs font-medium text-slate-500 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700"><X className="h-3 w-3" aria-hidden="true" />Remove</button>}
+            <LabStatusChip record={undefined} />
+            <div className="flex shrink-0 items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => callbacks.onOpenEncounterModal(row.locationId)}
+                className={`ce-btn-primary h-7 min-h-0 cursor-pointer px-3 text-xs ${FOCUS_RING}`}
+              >
+                Log encounter
+              </button>
+              {row.isCustomAdded && (
+                <button
+                  type="button"
+                  onClick={() => callbacks.onRemoveCustomLocation(row.locationId)}
+                  title={`Remove ${row.locationName} from encounters table`}
+                  aria-label={`Remove ${row.locationName}`}
+                  className={`ce-btn-ghost h-7 cursor-pointer px-2 text-xs hover:border-rose-300 hover:bg-rose-500/10 hover:text-rose-700 dark:hover:text-rose-300 ${FOCUS_RING}`}
+                >
+                  <X className="h-3 w-3" aria-hidden="true" />Remove
+                </button>
+              )}
+            </div>
           </div>
         ) : (
           <div className="flex items-center justify-between gap-2">
-            {record.outcome !== "caught" ? (
-              <span className="min-w-0 truncate text-slate-400">{record.outcome === "missed" ? "Missed encounter" : "Skipped encounter"}</span>
-            ) : record.status === "dead" ? (
-              <div className="min-w-0 leading-tight">
-                <div className="truncate font-medium text-red-700">Dead{record.level !== null ? ` · Lv. ${record.level}` : ""}</div>
-                {record.deathNote.trim() && <div title={record.deathNote.trim()} className="truncate text-xs text-red-700/80">{record.deathNote.trim()}</div>}
-              </div>
-            ) : record.status === "released" ? (
-              <div className="min-w-0 leading-tight">
-                <div className="truncate font-medium text-amber-800">Released{record.level !== null ? ` · Lv. ${record.level}` : ""}</div>
-                {record.deathNote.trim() && <div title={record.deathNote.trim()} className="truncate text-xs text-amber-800/80">{record.deathNote.trim()}</div>}
-              </div>
-            ) : (
-              <span className="min-w-0 truncate text-slate-700">
-                {record.status === "party" ? "In party" : "In box"}
-                {record.level !== null ? ` · Lv. ${record.level}` : ""}
-              </span>
-            )}
+            <div className="min-w-0 leading-tight">
+              <LabStatusChip record={record} level={record.outcome === "caught" ? record.level : null} />
+              {record.outcome === "caught" && record.status === "dead" && record.deathNote.trim() && (
+                <div title={record.deathNote.trim()} className="mt-0.5 truncate text-xs text-rose-700 dark:text-rose-300">{record.deathNote.trim()}</div>
+              )}
+              {record.outcome === "caught" && record.status === "released" && record.deathNote.trim() && (
+                <div title={record.deathNote.trim()} className="mt-0.5 truncate text-xs text-amber-800 dark:text-amber-300">{record.deathNote.trim()}</div>
+              )}
+            </div>
             {actions}
           </div>
         )}
@@ -699,10 +584,10 @@ const EncounterRow = memo(function EncounterRow({ view, variant, isCompact, isLa
 });
 
 function AddLocationPanel({
-  bundle, encounterRows, customLocations, onAddCustomLocation, onOpenEncounterModal, onClose, isLab = false,
+  bundle, encounterRows, customLocations, onAddCustomLocation, onOpenEncounterModal, onClose,
 }: {
   bundle: GameBundle; encounterRows: EncounterRowItem[]; customLocations: CustomLocation[];
-  onAddCustomLocation: (location: CustomLocation) => void; onOpenEncounterModal: (locationId: string) => void; onClose: () => void; isLab?: boolean;
+  onAddCustomLocation: (location: CustomLocation) => void; onOpenEncounterModal: (locationId: string) => void; onClose: () => void;
 }): ReactElement {
   const [input, setInput] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -739,21 +624,21 @@ function AddLocationPanel({
   const visibleLastAdded = lastAdded && encounterRows.some((r) => r.locationId === lastAdded.id) ? lastAdded : null;
 
   return (
-    <div className={isLab ? "ce-well mb-3 p-3.5 sm:mb-3.5 sm:p-4" : "mb-4 rounded-xl border border-slate-200 bg-slate-50/70 p-4"}>
+    <div className="ce-well mb-3 p-3.5 sm:mb-3.5 sm:p-4">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h3 className={`text-xs font-semibold ${isLab ? "text-[var(--ce-text)]" : "text-slate-900"}`}>Add encounter location</h3>
-          <p className={`mt-0.5 text-xs ${isLab ? "text-[var(--ce-text-muted)]" : "text-slate-500"}`}>Add a town or custom named area for unique encounters such as egg hatches or gifts.</p>
+          <h3 className="text-xs font-semibold text-[var(--ce-text)]">Add encounter location</h3>
+          <p className="mt-0.5 text-xs text-[var(--ce-text-muted)]">Add a town or custom named area for unique encounters such as egg hatches or gifts.</p>
         </div>
-        <button type="button" onClick={onClose} className={isLab ? `ce-btn-ghost p-1 ${FOCUS_RING}` : "rounded-md p-1 text-slate-400 transition hover:bg-slate-200/70 hover:text-slate-600"} aria-label="Close add location panel"><X className="h-3.5 w-3.5" aria-hidden="true" /></button>
+        <button type="button" onClick={onClose} className={`ce-btn-ghost p-1 ${FOCUS_RING}`} aria-label="Close add location panel"><X className="h-3.5 w-3.5" aria-hidden="true" /></button>
       </div>
       {availableNamedLocations.length > 0 && (
         <div className="mt-3">
-          <span className={`block text-[11px] font-medium ${isLab ? "text-[var(--ce-text-muted)]" : "text-slate-600"}`}>Named towns &amp; cities in {bundle.meta.name}</span>
+          <span className="block text-[11px] font-medium text-[var(--ce-text-muted)]">Named towns &amp; cities in {bundle.meta.name}</span>
           <div className="mt-1.5 flex flex-wrap gap-1.5">
             {availableNamedLocations.map((loc) => (
-              <button key={loc.id} type="button" onClick={() => { const added = { id: loc.id, name: loc.name }; onAddCustomLocation(added); setError(null); setLastAdded(added); }} className={isLab ? `ce-btn-secondary cursor-pointer px-2.5 py-1 text-xs ${FOCUS_RING}` : "inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-800"}>
-                <Plus className={`h-3 w-3 ${isLab ? "text-[var(--ce-accent-text)]" : "text-indigo-600"}`} aria-hidden="true" />{loc.name}
+              <button key={loc.id} type="button" onClick={() => { const added = { id: loc.id, name: loc.name }; onAddCustomLocation(added); setError(null); setLastAdded(added); }} className={`ce-btn-secondary cursor-pointer px-2.5 py-1 text-xs ${FOCUS_RING}`}>
+                <Plus className="h-3 w-3 text-[var(--ce-accent-text)]" aria-hidden="true" />{loc.name}
               </button>
             ))}
           </div>
@@ -763,15 +648,15 @@ function AddLocationPanel({
         <label htmlFor="custom-location-name" className="sr-only">Custom location name</label>
         <input id="custom-location-name" type="text" value={input} onChange={(e) => { setInput(e.target.value); if (error) setError(null); }} placeholder="Or enter any location (e.g. Jubilife City, Solaceon Town, Hearthome City (Egg))..." className={`${INPUT_CLASS} sm:min-w-[220px] sm:flex-1 sm:py-1.5 sm:text-xs`} />
         <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
-          <button type="submit" className={isLab ? `ce-btn-secondary min-h-[40px] cursor-pointer px-3 py-1.5 text-xs font-semibold sm:min-h-0 ${FOCUS_RING}` : "min-h-[38px] cursor-pointer rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 sm:min-h-0"}>Add</button>
-          <button type="button" onClick={() => submit(true)} className={isLab ? `ce-btn-primary min-h-[40px] cursor-pointer px-3 py-1.5 text-xs font-semibold sm:min-h-0 ${FOCUS_RING}` : "min-h-[38px] cursor-pointer rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-indigo-700 sm:min-h-0"}>Add &amp; log</button>
+          <button type="submit" className={`ce-btn-secondary min-h-[40px] cursor-pointer px-3 py-1.5 text-xs font-semibold sm:min-h-0 ${FOCUS_RING}`}>Add</button>
+          <button type="button" onClick={() => submit(true)} className={`ce-btn-primary min-h-[40px] cursor-pointer px-3 py-1.5 text-xs font-semibold sm:min-h-0 ${FOCUS_RING}`}>Add &amp; log</button>
         </div>
       </form>
       {error && <p className="mt-2 text-xs font-medium text-rose-600 dark:text-rose-300">{error}</p>}
       {visibleLastAdded && (
-        <div className={`mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-md border px-3 py-1.5 text-xs ${isLab ? "border-emerald-300/80 bg-emerald-500/12 text-emerald-800 dark:border-emerald-400/35 dark:bg-emerald-500/15 dark:text-emerald-200" : "border-emerald-200 bg-emerald-50/70 text-emerald-900"}`}>
+        <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-md border border-emerald-300/80 bg-emerald-500/12 px-3 py-1.5 text-xs text-emerald-800 dark:border-emerald-400/35 dark:bg-emerald-500/15 dark:text-emerald-200">
           <span>Added <span className="font-semibold">{visibleLastAdded.name}</span> to your encounters table.</span>
-          <button type="button" onClick={() => { onClose(); onOpenEncounterModal(visibleLastAdded.id); }} className={`cursor-pointer font-semibold ${isLab ? "text-[var(--ce-accent-text)] hover:underline" : "text-indigo-700 hover:text-indigo-900"}`}>Log encounter now</button>
+          <button type="button" onClick={() => { onClose(); onOpenEncounterModal(visibleLastAdded.id); }} className="cursor-pointer font-semibold text-[var(--ce-accent-text)] hover:underline">Log encounter now</button>
         </div>
       )}
     </div>
@@ -786,7 +671,6 @@ function RunViewImpl({
 }: RunViewProps): ReactElement {
   const { evolveEncounter } = useRunActions();
   const isCompact = useIsCompact();
-  const isLab = useIsLab();
   const isDesktop = useMediaQuery("(min-width: 640px)");
 
   const [encounterFilter, setEncounterFilter] = useState<"story" | "open">("story");
@@ -984,64 +868,36 @@ function RunViewImpl({
       />
 
       {showFirstRunSaveHint && (
-        isLab ? (
-          <div className="ce-sheet mx-3 flex shrink-0 flex-wrap items-center justify-between gap-2.5 border-[var(--ce-accent-border)] bg-[var(--ce-accent-soft)]/50 px-3.5 py-2.5 text-xs text-[var(--ce-text)] md:mx-0">
-            <p className="min-w-0 flex-1 text-pretty">
-              Log your starter and routes below as you play{onOpenSaveImport ? ", or link an emulator save to auto-import your party, boxes, and badges." : "."}
-            </p>
-            <div className="flex shrink-0 items-center gap-1.5">
-              {onOpenSaveImport && (
-                <button
-                  type="button"
-                  onClick={onOpenSaveImport}
-                  className={`ce-btn-primary min-h-[40px] cursor-pointer px-3 py-1 text-xs sm:min-h-0 ${FOCUS_RING}`}
-                >
-                  Link Save (.sav)
-                </button>
-              )}
+        <div className="ce-sheet mx-3 flex shrink-0 flex-wrap items-center justify-between gap-2.5 border-[var(--ce-accent-border)] bg-[var(--ce-accent-soft)]/50 px-3.5 py-2.5 text-xs text-[var(--ce-text)] md:mx-0">
+          <p className="min-w-0 flex-1 text-pretty">
+            Log your starter and routes below as you play{onOpenSaveImport ? ", or link an emulator save to auto-import your party, boxes, and badges." : "."}
+          </p>
+          <div className="flex shrink-0 items-center gap-1.5">
+            {onOpenSaveImport && (
               <button
                 type="button"
-                onClick={() => setDismissedSaveHintRunId(run.id)}
-                aria-label="Dismiss getting started tip"
-                className={`ce-btn-ghost inline-flex h-8 w-8 cursor-pointer items-center justify-center p-0 ${FOCUS_RING}`}
+                onClick={onOpenSaveImport}
+                className={`ce-btn-primary min-h-[40px] cursor-pointer px-3 py-1 text-xs sm:min-h-0 ${FOCUS_RING}`}
               >
-                <X className="h-3.5 w-3.5" aria-hidden="true" />
+                Link Save (.sav)
               </button>
-            </div>
+            )}
+            <button
+              type="button"
+              onClick={() => setDismissedSaveHintRunId(run.id)}
+              aria-label="Dismiss getting started tip"
+              className={`ce-btn-ghost inline-flex h-8 w-8 cursor-pointer items-center justify-center p-0 ${FOCUS_RING}`}
+            >
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
           </div>
-        ) : (
-          <div className="flex shrink-0 flex-wrap items-center justify-between gap-2.5 rounded-xl border border-indigo-200 bg-indigo-50/70 px-3.5 py-2.5 text-xs text-indigo-950">
-            <p className="min-w-0 flex-1 text-pretty">
-              Log your starter and routes below as you play{onOpenSaveImport ? ", or link an emulator save to auto-import your party, boxes, and badges." : "."}
-            </p>
-            <div className="flex shrink-0 items-center gap-1.5">
-              {onOpenSaveImport && (
-                <button
-                  type="button"
-                  onClick={onOpenSaveImport}
-                  className={`inline-flex min-h-[32px] cursor-pointer items-center rounded-md bg-indigo-600 px-3 py-1 text-xs font-semibold text-white transition hover:bg-indigo-700 sm:min-h-0 ${FOCUS_RING}`}
-                >
-                  Link Save (.sav)
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={() => setDismissedSaveHintRunId(run.id)}
-                aria-label="Dismiss getting started tip"
-                className={`inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-indigo-700/70 transition hover:bg-indigo-100 hover:text-indigo-900 ${FOCUS_RING}`}
-              >
-                <X className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
-            </div>
-          </div>
-        )
+        </div>
       )}
 
-      {isLab ? (
-        <section
-          aria-label="Encounters ledger"
-          className="ce-sheet flex min-h-0 flex-1 flex-col overflow-hidden max-md:rounded-none max-md:border-x-0 max-md:border-b-0"
-        >
+      <section
+        aria-label="Encounters ledger"
+        className="ce-sheet flex min-h-0 flex-1 flex-col overflow-hidden max-md:rounded-none max-md:border-x-0 max-md:border-b-0"
+      >
           <div
             className={`shrink-0 ${
               isCompact ? "px-2.5 pt-2.5 pb-2 sm:px-3.5 sm:pt-3" : "px-3 pt-3 pb-2 sm:px-4 sm:pt-3.5 sm:pb-2.5"
@@ -1110,7 +966,6 @@ function RunViewImpl({
               <AddLocationPanel
                 key={run.id} bundle={bundle} encounterRows={encounterRows} customLocations={customLocations}
                 onAddCustomLocation={onAddCustomLocation} onOpenEncounterModal={onOpenEncounterModal} onClose={() => setIsAddingLocation(false)}
-                isLab
               />
             </div>
           )}
@@ -1118,7 +973,7 @@ function RunViewImpl({
           {!isDesktop ? (
             <div className="min-h-0 flex-1 divide-y divide-[var(--ce-border)]/70 overflow-y-auto overscroll-contain border-t border-[var(--ce-border)]/70 pb-6 [mask-image:linear-gradient(to_bottom,black_92%,transparent_100%)]">
               {displayedRowViews.length === 0 ? <div className="py-8 text-center text-sm text-[var(--ce-text-muted)]">{emptyMessage}</div>
-                : displayedRowViews.map((v) => <EncounterRow key={`mobile-${v.row.locationId}`} view={v} variant="mobile" isCompact={isCompact} isLab callbacks={rowCallbacks} deferPaint={deferMobileCardPaint} />)}
+                : displayedRowViews.map((v) => <EncounterRow key={`mobile-${v.row.locationId}`} view={v} variant="mobile" isCompact={isCompact} callbacks={rowCallbacks} deferPaint={deferMobileCardPaint} />)}
             </div>
           ) : (
             <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain border-t border-[var(--ce-border)]/70">
@@ -1173,137 +1028,13 @@ function RunViewImpl({
                   {displayedRowViews.length === 0 ? (
                     <tr><td colSpan={3} className="py-8 text-center text-sm text-[var(--ce-text-muted)]">{emptyMessage}</td></tr>
                   ) : displayedRowViews.map((v) => (
-                    <EncounterRow key={v.row.locationId} view={v} variant="desktop" isCompact={isCompact} isLab callbacks={rowCallbacks} />
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </section>
-      ) : (
-      <Card compact={isCompact} className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-none border-x-0 border-b-0 !p-0 shadow-none md:rounded-xl md:border md:shadow-xs">
-        <div
-          className={`flex w-full shrink-0 items-center justify-between gap-1.5 border-b border-slate-200 bg-white sm:gap-3 ${
-            isCompact ? "px-3 py-2 sm:px-4 sm:py-2.5" : "px-3 py-2 sm:px-5 sm:py-3.5"
-          }`}
-        >
-          <div className="flex min-w-0 flex-1 items-center gap-1.5 sm:flex-initial sm:gap-2">
-            <SearchFilterBar
-              value={locationSearch} onChange={setLocationSearch} placeholder="Search routes..."
-              ariaLabel="Search locations" clearLabel="Clear location search" className="min-w-0 flex-1 sm:w-auto sm:flex-initial"
-              inputClassName="py-1.5 text-xs transition sm:w-48 sm:text-sm sm:focus:w-64"
-            />
-            <button
-              type="button" onClick={() => setIsAddingLocation((p) => !p)}
-              aria-label="Add location"
-              title="Add location"
-              className={`inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center gap-1 whitespace-nowrap rounded-lg border text-xs font-semibold transition sm:h-auto sm:w-auto sm:px-3 sm:py-1.5 ${FOCUS_RING} ${
-                isAddingLocation ? "border-indigo-200 bg-indigo-50 text-indigo-800" : "border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
-              }`}
-            >
-              <Plus className="h-3.5 w-3.5" aria-hidden="true" /><span className="hidden sm:inline">Add location</span>
-            </button>
-          </div>
-          <div className="inline-flex shrink-0 items-center rounded-lg border border-slate-200 bg-slate-100 p-0.5 sm:hidden" role="group" aria-label="Encounter filter">
-            <button
-              type="button"
-              aria-pressed={encounterFilter === "story"}
-              onClick={() => setEncounterFilter("story")}
-              className={`cursor-pointer rounded-md px-2 py-1 text-xs font-semibold transition ${
-                encounterFilter === "story" ? "bg-indigo-600 text-white shadow-xs" : "text-slate-600 hover:text-slate-900"
-              }`}
-            >
-              All
-            </button>
-            <button
-              type="button"
-              aria-pressed={encounterFilter === "open"}
-              onClick={() => setEncounterFilter("open")}
-              className={`cursor-pointer rounded-md px-2 py-1 text-xs font-semibold transition ${
-                encounterFilter === "open" ? "bg-indigo-600 text-white shadow-xs" : "text-slate-600 hover:text-slate-900"
-              }`}
-            >
-              Open
-            </button>
-          </div>
-          <div className="hidden sm:block">
-            <SegmentedControl ariaLabel="Encounter filter" value={encounterFilter} onChange={setEncounterFilter} options={ENCOUNTER_FILTER_OPTIONS} />
-          </div>
-        </div>
-
-          {isAddingLocation && (
-            <div className={`shrink-0 border-b border-slate-200 ${isCompact ? "px-3 pt-3 sm:px-4" : "px-3.5 pt-3.5 sm:px-5 sm:pt-4"}`}>
-              <AddLocationPanel
-                key={run.id} bundle={bundle} encounterRows={encounterRows} customLocations={customLocations}
-                onAddCustomLocation={onAddCustomLocation} onOpenEncounterModal={onOpenEncounterModal} onClose={() => setIsAddingLocation(false)}
-              />
-            </div>
-          )}
-
-          {!isDesktop ? (
-            <div className={`min-h-0 flex-1 divide-y divide-slate-100 overflow-y-auto overscroll-contain pb-6 [mask-image:linear-gradient(to_bottom,black_92%,transparent_100%)] ${isCompact ? "px-3" : "px-3.5"}`}>
-              {displayedRowViews.length === 0 ? <div className="py-8 text-center text-sm text-slate-500">{emptyMessage}</div>
-                : displayedRowViews.map((v) => <EncounterRow key={`mobile-${v.row.locationId}`} view={v} variant="mobile" isCompact={isCompact} callbacks={rowCallbacks} deferPaint={deferMobileCardPaint} />)}
-            </div>
-          ) : (
-            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-              <table ref={tableRef} className="w-full table-fixed border-separate border-spacing-0 text-left text-sm">
-                <colgroup>
-                  <col ref={locationColRef} style={{ width: `${colWidths.location}%` }} />
-                  <col ref={encounterColRef} style={{ width: `${colWidths.encounter}%` }} />
-                  <col />
-                </colgroup>
-                <thead className="sticky top-0 z-10 bg-white text-xs font-medium text-slate-500">
-                  <tr className="text-xs font-medium text-slate-500">
-                    <th className={`sticky top-0 z-10 border-b border-slate-200 bg-white py-2.5 pr-4 font-medium select-none ${isCompact ? "pl-3 sm:pl-4" : "pl-4 sm:pl-5"}`}>
-                      <span className="block truncate">Location</span>
-                      <div
-                        role="separator"
-                        aria-orientation="vertical"
-                        aria-label="Resize Location column"
-                        aria-valuenow={Math.round(colWidths.location)}
-                        tabIndex={0}
-                        title="Drag to resize · Double-click to reset"
-                        onPointerDown={(e) => handleStartColResize("location", e)}
-                        onDoubleClick={handleResetColWidths}
-                        onKeyDown={(e) => handleColResizeKeyDown("location", e)}
-                        className="group/resizer absolute top-0 right-1 flex h-full w-3 cursor-col-resize touch-none items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
-                      >
-                        <span className={`w-[2px] rounded-full transition-all ${resizingCol === "location" ? "h-5 bg-indigo-600" : "h-3.5 bg-slate-200 group-hover/resizer:h-5 group-hover/resizer:bg-indigo-500"}`} />
-                      </div>
-                    </th>
-                    <th className="sticky top-0 z-10 border-b border-slate-200 bg-white py-2.5 pr-4 font-medium select-none">
-                      <span className="block truncate">Encounter</span>
-                      <div
-                        role="separator"
-                        aria-orientation="vertical"
-                        aria-label="Resize Encounter column"
-                        aria-valuenow={Math.round(colWidths.encounter)}
-                        tabIndex={0}
-                        title="Drag to resize · Double-click to reset"
-                        onPointerDown={(e) => handleStartColResize("encounter", e)}
-                        onDoubleClick={handleResetColWidths}
-                        onKeyDown={(e) => handleColResizeKeyDown("encounter", e)}
-                        className="group/resizer absolute top-0 right-1 flex h-full w-3 cursor-col-resize touch-none items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
-                      >
-                        <span className={`w-[2px] rounded-full transition-all ${resizingCol === "encounter" ? "h-5 bg-indigo-600" : "h-3.5 bg-slate-200 group-hover/resizer:h-5 group-hover/resizer:bg-indigo-500"}`} />
-                      </div>
-                    </th>
-                    <th className={`sticky top-0 z-10 border-b border-slate-200 bg-white py-2.5 font-medium select-none ${isCompact ? "pr-3 sm:pr-4" : "pr-4 sm:pr-5"}`}><span className="block truncate">Status</span></th>
-                  </tr>
-                </thead>
-                <tbody className="[&_td]:border-b [&_td]:border-slate-100 [&_tr:last-child_td]:border-b-0">
-                  {displayedRowViews.length === 0 ? (
-                    <tr><td colSpan={3} className="py-8 text-center text-sm text-slate-500">{emptyMessage}</td></tr>
-                  ) : displayedRowViews.map((v) => (
                     <EncounterRow key={v.row.locationId} view={v} variant="desktop" isCompact={isCompact} callbacks={rowCallbacks} />
                   ))}
                 </tbody>
               </table>
             </div>
           )}
-      </Card>
-      )}
+      </section>
 
       {evolveTarget && (
         <Suspense fallback={null}>

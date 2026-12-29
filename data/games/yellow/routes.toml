@@ -106,16 +106,28 @@ nearby = [
   { location_id = "kanto-route-3", direction = "West" },
   { location_id = "kanto-route-4", direction = "East" },
 ]
+
+[[mt-moon.trainer_sections]]
+id = "1f"
+name = "1F"
+story_order = 10
 trainer_ids = [
   "bug-catcher-1-mt-moon-1f",
   "lass-1-mt-moon-1f",
-  "rocket-1-mt-moon-b2f",
   "super-nerd-1-mt-moon-1f",
   "bug-catcher-2-mt-moon-1f",
   "lass-2-mt-moon-1f",
-  "rocket-2-mt-moon-b2f",
   "youngster-1-mt-moon-1f",
   "hiker-1-mt-moon-1f",
+]
+
+[[mt-moon.trainer_sections]]
+id = "b2f"
+name = "B2F"
+story_order = 10.2
+trainer_ids = [
+  "rocket-1-mt-moon-b2f",
+  "rocket-2-mt-moon-b2f",
   "rocket-3-mt-moon-b2f",
   "super-nerd-2-mt-moon-1f",
   "rocket-j-j-mt-moon-b2f",
@@ -286,22 +298,34 @@ nearby = [
   { location_id = "kanto-route-10", direction = "North" },
   { location_id = "lavender-town", direction = "South" },
 ]
+
+[[rock-tunnel.trainer_sections]]
+id = "1f"
+name = "1F"
+story_order = 22
 trainer_ids = [
+  "hiker-3-mt-moon-1f",
+  "hiker-4-mt-moon-1f",
+  "hiker-5-mt-moon-1f",
   "pokemaniac-1-mt-moon-1f",
+  "jr-trainer-3-mt-moon-1f",
+  "jr-trainer-4-mt-moon-1f",
+  "jr-trainer-5-mt-moon-1f",
+]
+
+[[rock-tunnel.trainer_sections]]
+id = "b1f"
+name = "B1F"
+story_order = 22.2
+trainer_ids = [
+  "jr-trainer-2-mt-moon-b1f",
   "pokemaniac-2-mt-moon-b1f",
   "jr-trainer-1-mt-moon-b1f",
   "pokemaniac-3-mt-moon-b1f",
   "hiker-1-mt-moon-b1f",
   "hiker-2-mt-moon-b1f",
-  "hiker-3-mt-moon-1f",
-  "hiker-4-mt-moon-1f",
-  "hiker-5-mt-moon-1f",
-  "jr-trainer-2-mt-moon-b1f",
   "hiker-6-mt-moon-b1f",
   "pokemaniac-4-mt-moon-b1f",
-  "jr-trainer-3-mt-moon-1f",
-  "jr-trainer-4-mt-moon-1f",
-  "jr-trainer-5-mt-moon-1f",
 ]
 
 [lavender-town]
@@ -320,24 +344,64 @@ story_order = 24
 nearby = [
   { location_id = "lavender-town", direction = "West" },
 ]
+
+[[pokemon-tower.trainer_sections]]
+id = "2f"
+name = "2F (Rival)"
+story_order = 24
 trainer_ids = [
   "rival-4-jolteon-pokemon-tower",
+  "rival-4-flareon-pokemon-tower",
+  "rival-4-vaporeon-pokemon-tower",
+]
+
+[[pokemon-tower.trainer_sections]]
+id = "3f"
+name = "3F"
+story_order = 24.1
+trainer_ids = [
   "channeler-1-pokemon-tower-3f",
   "channeler-2-pokemon-tower-3f",
   "channeler-3-pokemon-tower-3f",
+]
+
+[[pokemon-tower.trainer_sections]]
+id = "4f"
+name = "4F"
+story_order = 24.2
+trainer_ids = [
   "channeler-4-pokemon-tower-4f",
   "channeler-5-pokemon-tower-4f",
   "channeler-6-pokemon-tower-4f",
+]
+
+[[pokemon-tower.trainer_sections]]
+id = "5f"
+name = "5F"
+story_order = 24.3
+trainer_ids = [
   "channeler-7-pokemon-tower-5f",
   "channeler-8-pokemon-tower-5f",
   "channeler-9-pokemon-tower-5f",
   "channeler-10-pokemon-tower-5f",
+]
+
+[[pokemon-tower.trainer_sections]]
+id = "6f"
+name = "6F"
+story_order = 24.4
+trainer_ids = [
   "channeler-11-pokemon-tower-6f",
   "channeler-12-pokemon-tower-6f",
   "channeler-13-pokemon-tower-6f",
+]
+
+[[pokemon-tower.trainer_sections]]
+id = "7f"
+name = "7F"
+story_order = 24.5
+trainer_ids = [
   "rocket-j-j-3-pokemon-tower-7f",
-  "rival-4-flareon-pokemon-tower",
-  "rival-4-vaporeon-pokemon-tower",
 ]
 
 [kanto-route-8]
@@ -631,11 +695,37 @@ story_order = 43
 nearby = [
   { location_id = "cinnabar-island", direction = "East" },
 ]
+
+[[pokemon-mansion.trainer_sections]]
+id = "1f"
+name = "1F"
+story_order = 43
+trainer_ids = [
+  "scientist-2-pokemon-mansion-1f",
+]
+
+[[pokemon-mansion.trainer_sections]]
+id = "2f"
+name = "2F"
+story_order = 43.1
+trainer_ids = [
+  "burglar-2-pokemon-mansion-2f",
+]
+
+[[pokemon-mansion.trainer_sections]]
+id = "3f"
+name = "3F"
+story_order = 43.2
 trainer_ids = [
   "burglar-1-pokemon-mansion-3f",
-  "burglar-2-pokemon-mansion-2f",
   "scientist-1-pokemon-mansion-3f",
-  "scientist-2-pokemon-mansion-1f",
+]
+
+[[pokemon-mansion.trainer_sections]]
+id = "b1f"
+name = "B1F"
+story_order = 43.3
+trainer_ids = [
   "burglar-3-pokemon-mansion-b1f",
   "scientist-3-pokemon-mansion-b1f",
 ]
@@ -646,16 +736,28 @@ nearby = [
   { location_id = "cinnabar-island", direction = "South" },
   { location_id = "pallet-town", direction = "North" },
 ]
+
+[[kanto-sea-route-21.trainer_sections]]
+id = "south"
+name = "South (Cinnabar)"
+story_order = 44
 trainer_ids = [
+  "fisherman-4-r21",
+  "swimmer-4-r21",
+  "swimmer-3-r21",
+  "swimmer-2-r21",
+  "fisherman-3-r21",
+]
+
+[[kanto-sea-route-21.trainer_sections]]
+id = "north"
+name = "North (Pallet)"
+story_order = 44.2
+trainer_ids = [
+  "swimmer-1-r21",
+  "cue-ball-1-r21",
   "fisherman-1-r21",
   "fisherman-2-r21",
-  "cue-ball-1-r21",
-  "swimmer-1-r21",
-  "fisherman-3-r21",
-  "swimmer-2-r21",
-  "swimmer-3-r21",
-  "swimmer-4-r21",
-  "fisherman-4-r21",
 ]
 
 [kanto-route-23]
@@ -671,15 +773,34 @@ nearby = [
   { location_id = "kanto-route-23", direction = "South" },
   { location_id = "indigo-plateau", direction = "North" },
 ]
+
+[[kanto-victory-road-2.trainer_sections]]
+id = "1f"
+name = "1F"
+story_order = 46
 trainer_ids = [
   "cooltrainer-1-vr-1f",
   "cooltrainer-2-vr-1f",
+]
+
+[[kanto-victory-road-2.trainer_sections]]
+id = "2f"
+name = "2F"
+story_order = 46.2
+trainer_ids = [
   "blackbelt-1-vr-2f",
   "juggler-1-vr-2f",
   "tamer-1-vr-2f",
   "juggler-2-vr-2f",
-  "cooltrainer-3-vr-3f",
   "pokemaniac-1-vr-2f",
+]
+
+[[kanto-victory-road-2.trainer_sections]]
+id = "3f"
+name = "3F"
+story_order = 46.4
+trainer_ids = [
+  "cooltrainer-3-vr-3f",
   "cooltrainer-4-vr-3f",
   "cooltrainer-5-vr-3f",
   "cooltrainer-6-vr-3f",
@@ -694,14 +815,26 @@ nearby = [
 ]
 
 # Post-game optional location
+
+[[indigo-plateau.trainer_sections]]
+id = "elite-four"
+name = "Elite Four"
+story_order = 47
 trainer_ids = [
   "elite-four-lorelei",
   "elite-four-bruno",
   "elite-four-agatha",
   "elite-four-lance",
+]
+
+[[indigo-plateau.trainer_sections]]
+id = "champion"
+name = "Champion Blue"
+story_order = 47.2
+trainer_ids = [
   "rival-champ-vaporeon-e4",
-  "champion-blue",
   "rival-champ-flareon-e4",
+  "champion-blue",
 ]
 
 [cerulean-cave]
@@ -711,20 +844,47 @@ nearby = [
 ]
 [ss-anne]
 name = "S.S. Anne"
+story_order = 17.5
 is_encounter_area = false
+
+[[ss-anne.trainer_sections]]
+id = "1f"
+name = "1F"
+story_order = 17.5
 trainer_ids = [
   "lass-1-ss-anne-1f",
   "youngster-ss-anne-1f",
   "gentleman-1-ss-anne-1f",
   "gentleman-2-ss-anne-1f",
+]
+
+[[ss-anne.trainer_sections]]
+id = "b1f"
+name = "B1F"
+story_order = 17.55
+trainer_ids = [
   "sailor-1-ss-anne-b1f",
   "sailor-2-ss-anne-b1f",
   "sailor-3-ss-anne-b1f",
   "sailor-4-ss-anne-b1f",
   "fisherman-1-ss-anne-b1f",
   "sailor-5-ss-anne-b1f",
+]
+
+[[ss-anne.trainer_sections]]
+id = "deck"
+name = "Deck"
+story_order = 17.6
+trainer_ids = [
   "sailor-6-ss-anne-3f",
   "sailor-7-ss-anne-3f",
+]
+
+[[ss-anne.trainer_sections]]
+id = "2f"
+name = "2F & Rival"
+story_order = 17.65
+trainer_ids = [
   "fisherman-2-ss-anne-2f",
   "gentleman-3-ss-anne-2f",
   "gentleman-4-ss-anne-2f",
@@ -734,39 +894,86 @@ trainer_ids = [
 
 [rocket-hideout]
 name = "Rocket Hideout"
+story_order = 27.3
 is_encounter_area = false
+
+[[rocket-hideout.trainer_sections]]
+id = "b1f"
+name = "Game Corner & B1F"
+story_order = 27.3
 trainer_ids = [
   "rocket-1-game-corner",
   "rocket-1-rh-b1f",
   "rocket-2-rh-b1f",
-  "rocket-3-rh-b2f",
-  "rocket-4-rh-b3f",
-  "rocket-5-rh-b3f",
-  "rocket-6-rh-b4f",
   "rocket-7-rh-b1f",
   "rocket-8-rh-b1f",
-  "rocket-j-j-rh-b4f",
   "rocket-9-rh-b1f",
+]
+
+[[rocket-hideout.trainer_sections]]
+id = "b2f"
+name = "B2F"
+story_order = 27.35
+trainer_ids = [
+  "rocket-3-rh-b2f",
+]
+
+[[rocket-hideout.trainer_sections]]
+id = "b3f"
+name = "B3F"
+story_order = 27.4
+trainer_ids = [
+  "rocket-4-rh-b3f",
+  "rocket-5-rh-b3f",
+]
+
+[[rocket-hideout.trainer_sections]]
+id = "b4f"
+name = "B4F"
+story_order = 27.45
+trainer_ids = [
+  "rocket-6-rh-b4f",
+  "rocket-j-j-rh-b4f",
   "giovanni-1-rocket-hideout",
 ]
 
 [silph-co]
 name = "Silph Co."
+story_order = 28.4
 is_encounter_area = false
+
+[[silph-co.trainer_sections]]
+id = "2f-3f"
+name = "2F – 3F"
+story_order = 28.4
 trainer_ids = [
-  "rocket-1-silph-co-5f",
   "rocket-2-silph-co-2f",
   "scientist-1-silph-co-2f",
   "rocket-3-siph-co-2f",
   "scientist-2-silph-co-2f",
   "rocket-4-siph-co-3f",
   "scientist-3-silph-co-3f",
+]
+
+[[silph-co.trainer_sections]]
+id = "4f-5f"
+name = "4F – 5F"
+story_order = 28.42
+trainer_ids = [
   "rocket-4-siph-co-4f",
   "rocket-5-siph-co-4f",
   "scientist-4-silph-co-4f",
+  "rocket-1-silph-co-5f",
+  "scientist-4-silph-co-5f",
   "rocket-6-siph-co-5f",
   "juggler-1-silph-co-5f",
-  "scientist-4-silph-co-5f",
+]
+
+[[silph-co.trainer_sections]]
+id = "6f-7f"
+name = "6F – 7F"
+story_order = 28.44
+trainer_ids = [
   "rocket-7-siph-co-6f",
   "scientist-5-silph-co-6f",
   "rocket-8-siph-co-6f",
@@ -776,22 +983,44 @@ trainer_ids = [
   "rocket-12-siph-co-7f",
   "scientist-silph-co-7f",
   "scientist-6-silph-co-7f",
+]
+
+[[silph-co.trainer_sections]]
+id = "8f-10f"
+name = "8F – 10F"
+story_order = 28.46
+trainer_ids = [
   "rocket-silph-co-8f",
   "rocket-13-siph-co-9f",
   "rocket-14-siph-co-9f",
   "scientist-7-silph-co-9f",
   "scientist-8-silph-co-10f",
   "rocket-15-siph-co-10f",
-  "rocket-16-siph-co-11f",
-  "rocket-j-j-4-silph-co",
+]
+
+[[silph-co.trainer_sections]]
+id = "7f-rival"
+name = "7F (Rival)"
+story_order = 28.48
+trainer_ids = [
   "rival-5-vaporeon-silph-co",
   "rival-5-jolteon-silph-co",
   "rival-5-flareon-silph-co",
+]
+
+[[silph-co.trainer_sections]]
+id = "11f"
+name = "11F"
+story_order = 28.5
+trainer_ids = [
+  "rocket-16-siph-co-11f",
+  "rocket-j-j-4-silph-co",
   "giovanni-2-silph-co",
 ]
 
 [pewter-gym]
 name = "Pewter Gym"
+story_order = 8.5
 is_encounter_area = false
 trainer_ids = [
   "jr-trainer-pewter-gym",
@@ -800,6 +1029,7 @@ trainer_ids = [
 
 [cerulean-gym]
 name = "Cerulean Gym"
+story_order = 12.5
 is_encounter_area = false
 trainer_ids = [
   "swimmer-cerulean-gym",
@@ -809,6 +1039,7 @@ trainer_ids = [
 
 [vermilion-gym]
 name = "Vermilion Gym"
+story_order = 17.8
 is_encounter_area = false
 trainer_ids = [
   "sailor-vermilion-gym",
@@ -819,6 +1050,7 @@ trainer_ids = [
 
 [celadon-gym]
 name = "Celadon Gym"
+story_order = 27.6
 is_encounter_area = false
 trainer_ids = [
   "lass-1-celadon-gym",
@@ -833,6 +1065,7 @@ trainer_ids = [
 
 [fuchsia-gym]
 name = "Fuchsia Gym"
+story_order = 36.5
 is_encounter_area = false
 trainer_ids = [
   "juggler-1-fuchsia-gym",
@@ -846,6 +1079,7 @@ trainer_ids = [
 
 [saffron-gym]
 name = "Saffron Gym"
+story_order = 28.6
 is_encounter_area = false
 trainer_ids = [
   "psychic-se-saffron-gym",
@@ -860,6 +1094,7 @@ trainer_ids = [
 
 [cinnabar-gym]
 name = "Cinnabar Gym"
+story_order = 43.5
 is_encounter_area = false
 trainer_ids = [
   "burglar-1-cinnabar-gym",
@@ -874,6 +1109,7 @@ trainer_ids = [
 
 [viridian-gym]
 name = "Viridian Gym"
+story_order = 44.5
 is_encounter_area = false
 trainer_ids = [
   "tamer-1-viridian-gym",
@@ -889,6 +1125,7 @@ trainer_ids = [
 
 [fighting-dojo]
 name = "Fighting Dojo"
+story_order = 28.2
 is_encounter_area = false
 trainer_ids = [
   "black-belt-1-fighting-dojo",
@@ -900,6 +1137,7 @@ trainer_ids = [
 
 [kanto-route-22-rematch]
 name = "Route 22 (Pre-League)"
+story_order = 44.8
 is_encounter_area = false
 trainer_ids = [
   "rival-6-vaporeon-r22",

@@ -100,6 +100,7 @@ trade = [
 
 [santalune-gym]
 name = "Santalune Gym"
+story_order = 8.5
 is_encounter_area = false
 trainer_ids = [
   "youngster-david",
@@ -170,6 +171,7 @@ trade = [
 
 [sycamore-pokemon-lab]
 name = "Sycamore Pokémon Lab"
+story_order = 11.2
 is_encounter_area = false
 trainer_ids = [
   "sycamore-1-lumiose",
@@ -177,6 +179,7 @@ trainer_ids = [
 
 [lumiose-gym]
 name = "Lumiose Gym"
+story_order = 33.5
 is_encounter_area = false
 trainer_ids = [
   "schoolboy-finnian",
@@ -190,6 +193,7 @@ trainer_ids = [
 
 [lysandre-cafe]
 name = "Lysandre Café"
+story_order = 43.8
 is_encounter_area = false
 trainer_ids = [
   "grunt-1-lysandre-cafe",
@@ -198,6 +202,7 @@ trainer_ids = [
 
 [lumiose-restaurants]
 name = "Lumiose Restaurants"
+story_order = 56
 is_encounter_area = false
 trainer_ids = [
   "chef-roger",
@@ -214,6 +219,7 @@ trainer_ids = [
 
 [lumiose-looker-bureau]
 name = "Lumiose City (Post-Game / Looker)"
+story_order = 57
 is_encounter_area = false
 trainer_ids = [
   "lumiose-gang-member-eris",
@@ -388,6 +394,7 @@ trade = [
 
 [cyllage-gym]
 name = "Cyllage Gym"
+story_order = 22.5
 is_encounter_area = false
 trainer_ids = [
   "rising-star-didier",
@@ -445,17 +452,29 @@ nearby = [
   { location_id = "kalos-route-11", direction = "West" },
   { location_id = "shalour-city", direction = "East" },
 ]
+
+[[reflection-cave.trainer_sections]]
+id = "1f-b1f"
+name = "1F–B1F"
+story_order = 26
 trainer_ids = [
+  "hiker-dunstan",
+  "psychic-franz",
+  "ace-trainer-monique",
   "backpacker-lane",
   "battle-girl-hedvig",
-  "ace-trainer-monique",
+  "ace-trainer-emil",
+]
+
+[[reflection-cave.trainer_sections]]
+id = "b2f-b3f"
+name = "B2F–B3F"
+story_order = 26.2
+trainer_ids = [
   "tourist-monami",
-  "black-belt-igor",
-  "psychic-franz",
   "tourist-haruto",
   "honeymooners-yuu-ami",
-  "ace-trainer-emil",
-  "hiker-dunstan",
+  "black-belt-igor",
 ]
 
 [shalour-city]
@@ -468,6 +487,7 @@ nearby = [
 
 [shalour-gym]
 name = "Shalour Gym"
+story_order = 28.5
 is_encounter_area = false
 trainer_ids = [
   "roller-skater-kate",
@@ -534,6 +554,7 @@ trainer_ids = [
 
 [coumarine-gym]
 name = "Coumarine Gym"
+story_order = 31.5
 is_encounter_area = false
 trainer_ids = [
   "pokemon-ranger-chaise",
@@ -599,6 +620,7 @@ nearby = [
 
 [laverre-gym]
 name = "Laverre Gym"
+story_order = 35.5
 is_encounter_area = false
 trainer_ids = [
   "furisode-girl-blossom",
@@ -691,19 +713,31 @@ nearby = [
 [frost-cavern]
 story_order = 41
 nearby = [{ location_id = "dendemille-town", direction = "South" }]
+
+[[frost-cavern.trainer_sections]]
+id = "main"
+name = "Main Cavern (1F–2F)"
+story_order = 41
 trainer_ids = [
+  "hiker-alain",
+  "hiker-delmon",
+  "ace-trainer-neil",
+  "battle-girl-kinsey",
+  "black-belt-alonzo",
   "hiker-ross",
   "artist-salvador",
-  "ace-trainer-cordelia",
-  "ace-trainer-neil",
-  "hiker-delmon",
-  "brains-brawn-eoin-wolf",
-  "battle-girl-kinsey",
-  "hiker-alain",
-  "black-belt-alonzo",
-  "black-belt-kenji",
   "hiker-brent",
+  "brains-brawn-eoin-wolf",
+  "ace-trainer-cordelia",
+  "black-belt-kenji",
   "battle-girl-gabrielle",
+]
+
+[[frost-cavern.trainer_sections]]
+id = "flare"
+name = "Team Flare Encounter"
+story_order = 41.3
+trainer_ids = [
   "grunt-1-frost-cavern",
   "mable-1-frost-cavern",
 ]
@@ -736,6 +770,7 @@ trainer_ids = [
 
 [anistar-gym]
 name = "Anistar Gym"
+story_order = 43.5
 is_encounter_area = false
 trainer_ids = [
   "psychic-paschal",
@@ -770,6 +805,7 @@ trainer_ids = [
 
 [lysandre-labs-postgame]
 name = "Lysandre Labs (Post-Game)"
+story_order = 58
 is_encounter_area = false
 trainer_ids = [
   "lumiose-gang-member-eris-2",
@@ -817,19 +853,31 @@ trainer_ids = [
 [terminus-cave]
 story_order = 47
 nearby = [{ location_id = "kalos-route-18", direction = "West" }]
+
+[[terminus-cave.trainer_sections]]
+id = "upper"
+name = "Upper Caverns (1F–B1F)"
+story_order = 47
 trainer_ids = [
+  "hiker-lorenzo",
+  "hiker-mason",
   "worker-narek",
-  "hiker-aaron",
-  "worker-dimitri",
   "hiker-bergin",
   "battle-girl-andrea",
   "black-belt-gunnar",
-  "black-belt-ricardo",
-  "rangers-fern-lee",
-  "worker-yusif",
   "battle-girl-hailey",
-  "hiker-lorenzo",
-  "hiker-mason",
+]
+
+[[terminus-cave.trainer_sections]]
+id = "lower"
+name = "Deep Caverns (B2F)"
+story_order = 47.2
+trainer_ids = [
+  "hiker-aaron",
+  "worker-dimitri",
+  "worker-yusif",
+  "rangers-fern-lee",
+  "black-belt-ricardo",
 ]
 
 [couriway-town]
@@ -881,6 +929,7 @@ trade = [
 
 [snowbelle-gym]
 name = "Snowbelle Gym"
+story_order = 51.5
 is_encounter_area = false
 trainer_ids = [
   "ace-trainer-imelda",
@@ -932,33 +981,52 @@ nearby = [
   { location_id = "kalos-route-22", direction = "South" },
   { location_id = "kalos-pokemon-league", direction = "North" },
 ]
+
+[[kalos-victory-road.trainer_sections]]
+id = "caves-1-2"
+name = "Caves 1–2"
+story_order = 54
 trainer_ids = [
-  "ace-trainer-robbie",
-  "ace-trainer-alanza",
-  "ace-trainer-bence",
-  "black-belt-markus",
-  "battle-girl-veronique",
-  "backpacker-farid",
-  "battle-girl-sigrid",
-  "black-belt-ander",
-  "psychic-william",
-  "brains-brawn-arman-hugo",
-  "fairy-tale-girl-corinne",
-  "hex-maniac-raziah",
-  "pokemon-ranger-petra",
-  "veteran-inga",
-  "pokemon-ranger-ralf",
-  "veteran-gerard",
-  "artist-vincent",
-  "ace-trainer-michele",
+  "veteran-guy",
   "hiker-corwin",
+  "fairy-tale-girl-corinne",
+  "ace-trainer-robbie",
+  "ace-trainer-bence",
+  "pokemon-ranger-petra",
+  "battle-girl-veronique",
+  "black-belt-ander",
+  "ace-trainer-michele",
+]
+
+[[kalos-victory-road.trainer_sections]]
+id = "ruins"
+name = "Exterior Ruins & Rival"
+story_order = 54.2
+trainer_ids = [
+  "veteran-gilles",
+  "backpacker-farid",
+  "psychic-william",
+  "hex-maniac-raziah",
+  "artist-vincent",
+  "veteran-gerard",
   "veteran-timeo",
   "veteran-catrina",
-  "veteran-gilles",
-  "veteran-guy",
   "rival-5-chespin-victory-road",
   "rival-5-fennekin-victory-road",
   "rival-5-froakie-victory-road",
+]
+
+[[kalos-victory-road.trainer_sections]]
+id = "final-caves"
+name = "Caves 3–4 (Final Ascent)"
+story_order = 54.4
+trainer_ids = [
+  "pokemon-ranger-ralf",
+  "brains-brawn-arman-hugo",
+  "ace-trainer-alanza",
+  "black-belt-markus",
+  "battle-girl-sigrid",
+  "veteran-inga",
 ]
 
 [kalos-pokemon-league]
@@ -978,6 +1046,7 @@ trainer_ids = [
 
 [kiloude-city]
 name = "Kiloude City"
+story_order = 59
 is_encounter_area = false
 trainer_ids = [
   "ace-trainer-anton",

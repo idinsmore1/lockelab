@@ -74,6 +74,7 @@ trainer_ids = [
 
 [striaton-gym]
 name = "Striaton Gym"
+story_order = 6.5
 is_encounter_area = false
 trainer_ids = [
   "waiter-maxwell",
@@ -154,6 +155,7 @@ trade = [
 
 [nacrene-gym]
 name = "Nacrene Gym"
+story_order = 10.5
 is_encounter_area = false
 trainer_ids = [
   "school-kid-carter",
@@ -168,25 +170,37 @@ nearby = [
   { location_id = "nacrene-city", direction = "East" },
   { location_id = "skyarrow-bridge", direction = "West" },
 ]
+
+[[pinwheel-forest.trainer_sections]]
+id = "outside"
+name = "Outside (Pre-Lenora)"
+story_order = 10.2
 trainer_ids = [
-  "nurse-shery",
   "preschooler-juliet",
-  "preschooler-homer",
   "youngster-keita",
+  "preschooler-homer",
   "youngster-zachary",
+  "nurse-shery",
   "battle-girl-lee",
   "twins-mayo-may",
-  "school-kid-sammy",
+]
+
+[[pinwheel-forest.trainer_sections]]
+id = "inside"
+name = "Inside (Post-Lenora)"
+story_order = 11
+trainer_ids = [
   "lass-eva",
   "school-kid-millie",
+  "school-kid-sammy",
   "grunt-1-pinwheel-forest",
   "grunt-2-pinwheel-forest",
+  "grunt-3-pinwheel-forest",
+  "grunt-4-pinwheel-forest",
   "pokemon-ranger-forrest",
   "pokemon-ranger-audra",
   "pokemon-ranger-irene",
-  "grunt-3-pinwheel-forest",
   "pokemon-ranger-miguel",
-  "grunt-4-pinwheel-forest",
 ]
 
 [skyarrow-bridge]
@@ -214,6 +228,7 @@ trainer_ids = [
 
 [castelia-gym]
 name = "Castelia Gym"
+story_order = 13.6
 is_encounter_area = false
 trainer_ids = [
   "harlequin-jack",
@@ -225,6 +240,7 @@ trainer_ids = [
 
 [castelia-battle-company]
 name = "Battle Company"
+story_order = 13.2
 is_encounter_area = false
 trainer_ids = [
   "clerk-ingrid",
@@ -241,6 +257,7 @@ trainer_ids = [
 
 [castelia-dancers]
 name = "Castelia City (Dancers)"
+story_order = 13.4
 is_encounter_area = false
 trainer_ids = [
   "dancer-mickey",
@@ -281,12 +298,24 @@ nearby = [
   { location_id = "unova-route-4", direction = "East" },
   { location_id = "relic-castle", direction = "North" },
 ]
+
+[[desert-resort.trainer_sections]]
+id = "entrance"
+name = "Entrance"
+story_order = 15
 trainer_ids = [
   "backpacker-nate",
-  "psychic-cybil",
   "backpacker-elaine",
-  "pokemon-ranger-mylene",
+]
+
+[[desert-resort.trainer_sections]]
+id = "inner"
+name = "Main (Inner)"
+story_order = 15.2
+trainer_ids = [
+  "psychic-cybil",
   "psychic-gaven",
+  "pokemon-ranger-mylene",
 ]
 
 [[desert-resort.areas]]
@@ -329,6 +358,7 @@ trainer_ids = [
 
 [relic-castle-plasma]
 name = "Relic Castle (Team Plasma)"
+story_order = 36.5
 is_encounter_area = false
 trainer_ids = [
   "grunt-1-relic-castle-b1f",
@@ -356,6 +386,7 @@ trainer_ids = [
 
 [nimbasa-gym]
 name = "Nimbasa Gym"
+story_order = 17.5
 is_encounter_area = false
 trainer_ids = [
   "lady-magnolia",
@@ -425,6 +456,7 @@ trade = [
 
 [driftveil-gym]
 name = "Driftveil Gym"
+story_order = 23.5
 is_encounter_area = false
 trainer_ids = [
   "worker-felix",
@@ -472,20 +504,39 @@ nearby = [
   { location_id = "unova-route-6", direction = "East" },
   { location_id = "mistralton-city", direction = "West" },
 ]
+
+[[chargestone-cave.trainer_sections]]
+id = "1f"
+name = "1F"
+story_order = 25
 trainer_ids = [
-  "n-4-chargestone-cave",
-  "ace-trainer-jared",
   "hiker-hardy",
   "doctor-wayne",
   "grunt-2-chargestone-cave",
   "grunt-3-chargestone-cave",
   "grunt-4-chargestone-cave",
+]
+
+[[chargestone-cave.trainer_sections]]
+id = "b1f"
+name = "B1F"
+story_order = 25.2
+trainer_ids = [
   "grunt-5-chargestone-cave",
   "grunt-6-chargestone-cave",
-  "ace-trainer-allison",
   "ace-trainer-stella",
+  "ace-trainer-allison",
+]
+
+[[chargestone-cave.trainer_sections]]
+id = "b2f"
+name = "B2F"
+story_order = 25.4
+trainer_ids = [
   "grunt-7-chargestone-cave",
   "ace-trainer-corky",
+  "ace-trainer-jared",
+  "n-4-chargestone-cave",
 ]
 
 [mistralton-city]
@@ -499,6 +550,7 @@ nearby = [
 
 [mistralton-gym]
 name = "Mistralton Gym"
+story_order = 28.5
 is_encounter_area = false
 trainer_ids = [
   "worker-cliff",
@@ -536,18 +588,37 @@ trade = [
 [celestial-tower]
 story_order = 28
 nearby = [{ location_id = "unova-route-7", direction = "West" }]
+
+[[celestial-tower.trainer_sections]]
+id = "2f"
+name = "2F"
+story_order = 28
 trainer_ids = [
   "psychic-doreen",
   "lass-kara",
   "pokefan-jude",
+]
+
+[[celestial-tower.trainer_sections]]
+id = "3f"
+name = "3F"
+story_order = 28.1
+trainer_ids = [
   "pokefan-georgia",
-  "psychic-belle",
   "psychic-micki",
   "psychic-lin",
-  "psychic-bryce",
+  "psychic-belle",
+]
+
+[[celestial-tower.trainer_sections]]
+id = "4f"
+name = "4F"
+story_order = 28.2
+trainer_ids = [
   "nurse-sachiko",
-  "ace-trainer-beckett",
+  "psychic-bryce",
   "ace-trainer-kassandra",
+  "ace-trainer-beckett",
 ]
 
 [twist-mountain]
@@ -585,6 +656,7 @@ nearby = [
 
 [icirrus-gym]
 name = "Icirrus Gym"
+story_order = 35.5
 is_encounter_area = false
 trainer_ids = [
   "black-belt-grant",
@@ -599,12 +671,24 @@ trainer_ids = [
 [dragonspiral-tower]
 story_order = 36
 nearby = [{ location_id = "icirrus-city", direction = "South" }]
+
+[[dragonspiral-tower.trainer_sections]]
+id = "4f"
+name = "4F"
+story_order = 36
 trainer_ids = [
   "grunt-1-dragonspiral-tower-4f",
   "grunt-2-dragonspiral-tower-4f",
   "grunt-3-dragonspiral-tower-4f",
   "grunt-4-dragonspiral-tower-4f",
   "grunt-5-dragonspiral-tower-4f",
+]
+
+[[dragonspiral-tower.trainer_sections]]
+id = "6f"
+name = "6F"
+story_order = 36.2
+trainer_ids = [
   "grunt-6-dragonspiral-tower-6f",
   "grunt-7-dragonspiral-tower-6f",
   "grunt-8-dragonspiral-tower-6f",
@@ -668,6 +752,7 @@ nearby = [
 
 [opelucid-gym]
 name = "Opelucid Gym"
+story_order = 41.5
 is_encounter_area = false
 trainer_ids = [
   "ace-trainer-webster",
@@ -716,14 +801,26 @@ nearby = [
   { location_id = "unova-route-10", direction = "South" },
   { location_id = "unova-pokemon-league", direction = "North" },
 ]
+
+[[unova-victory-road.trainer_sections]]
+id = "lower"
+name = "Lower Floors"
+story_order = 44
+trainer_ids = [
+  "black-belt-tyrone",
+  "doctor-logan",
+  "ace-trainer-cathy",
+  "ace-trainer-david",
+]
+
+[[unova-victory-road.trainer_sections]]
+id = "upper"
+name = "Upper Floors & Exit"
+story_order = 44.3
 trainer_ids = [
   "ace-trainer-shanta",
   "ace-trainer-dwayne",
   "veteran-tiffany",
-  "black-belt-tyrone",
-  "ace-trainer-cathy",
-  "doctor-logan",
-  "ace-trainer-david",
   "veteran-martell",
 ]
 
@@ -744,6 +841,7 @@ trainer_ids = [
 
 [unova-pokemon-league-rematch]
 name = "Pokémon League (Rematch)"
+story_order = 60
 is_encounter_area = false
 trainer_ids = [
   "shauntal-2",

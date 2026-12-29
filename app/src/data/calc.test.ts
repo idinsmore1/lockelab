@@ -1911,4 +1911,81 @@ describe("modifier stage accuracy (bughunt: Primal Armor, Frostbite, Gen 5+ spee
     expect(drVsGarchomp.minDamage).toBe(40);
     expect(drVsGarchomp.maxDamage).toBe(40);
   });
+
+  it("supports selecting hit counts for variable multi-hit moves and respects Skill Link / Loaded Dice / fixed moves", () => {
+    const radRed = loadTestBundle("radical-red");
+    const grotle: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(renegadeDemoBundle, "grotle", 19),
+      ability: "overgrow",
+      nature: "hardy",
+      heldItem: "miracle-seed",
+      moves: ["bullet-seed", "double-kick"],
+    };
+    const bellossom: CalcPokemonState = {
+      ...buildCalcStateFromPokemon(renegadeDemoBundle, "bellossom", 25),
+      nature: "relaxed",
+    };
+
+    const base = calculateMatchup(renegadeDemoBundle, grotle, bellossom);
+    const bulletDefault = base.playerMoves[0];
+    expect(bulletDefault.hits).toBe(3);
+    expect(bulletDefault.minHits).toBe(2);
+    expect(bulletDefault.maxHits).toBe(5);
+    // Fixed 2-hit move has no selectable hit range
+    const doubleKick = base.playerMoves[1];
+    expect(doubleKick.hits).toBe(2);
+    expect(doubleKick.minHits).toBeUndefined();
+    expect(doubleKick.maxHits).toBeUndefined();
+
+    // Exact 2-hit vs 5-hit scaling for Bullet Seed
+    const hit2 = calculateMatchup(renegadeDemoBundle, grotle, bellossom, {
+      ...DEFAULT_FIELD_STATE,
+      playerHits: [2, null, null, null],
+    }).playerMoves[0];
+    const hit5 = calculateMatchup(renegadeDemoBundle, grotle, bellossom, {
+      ...DEFAULT_FIELD_STATE,
+      playerHits: [5, null, null, null],
+    }).playerMoves[0];
+    expect(hit2.hits).toBe(2);
+    expect(hit5.hits).toBe(5);
+    expect(hit5.maxDamage).toBeGreaterThan(bulletDefault.maxDamage);
+    expect(hit2.maxDamage).toBeLessThan(bulletDefault.maxDamage);
+
+    // Skill Link locks [2, 5] moves to 5 hits and omits minHits/maxHits
+    const skillLink = calculateMatchup(
+      renegadeDemoBundle,
+      { ...grotle, ability: "skill-link" },
+      bellossom,
+      { ...DEFAULT_FIELD_STATE, playerHits: [2, null, null, null] },
+    ).playerMoves[0];
+    expect(skillLink.hits).toBe(5);
+    expect(skillLink.minHits).toBeUndefined();
+    expect(skillLink.maxHits).toBeUndefined();
+
+    // Loaded Dice narrows [2, 5] moves to 4–5 hits and defaults to 4
+    const loadedDice = calculateMatchup(
+      radRed,
+      { ...grotle, heldItem: "loaded-dice", moves: ["bullet-seed", "population-bomb", "triple-axel"] },
+      bellossom,
+    );
+    expect(loadedDice.playerMoves[0].minHits).toBe(4);
+    expect(loadedDice.playerMoves[0].maxHits).toBe(5);
+    expect(loadedDice.playerMoves[0].hits).toBe(4);
+
+    // Population Bomb (1–10) and Triple Axel (1–3) expose variable hit ranges
+    expect(loadedDice.playerMoves[1].minHits).toBe(1);
+    expect(loadedDice.playerMoves[1].maxHits).toBe(10);
+    expect(loadedDice.playerMoves[2].minHits).toBe(1);
+    expect(loadedDice.playerMoves[2].maxHits).toBe(3);
+
+    const pop1 = calculateMatchup(
+      radRed,
+      { ...grotle, heldItem: null, moves: ["population-bomb"] },
+      bellossom,
+      { ...DEFAULT_FIELD_STATE, playerHits: [1, null, null, null] },
+    ).playerMoves[0];
+    expect(pop1.hits).toBe(1);
+    expect(pop1.minHits).toBe(1);
+    expect(pop1.maxHits).toBe(10);
+  });
 });

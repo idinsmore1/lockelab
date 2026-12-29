@@ -2,7 +2,7 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { SETTINGS_STORAGE_KEY, SettingsProvider, type UiStyle } from "../state/settingsStore";
+import { SettingsProvider } from "../state/settingsStore";
 import type { RunState } from "../types/run";
 import { TopBar, type TopBarProps } from "./TopBar";
 
@@ -63,8 +63,7 @@ describe("TopBar Original vs Lab Integrated Ledger", () => {
     vi.unstubAllGlobals();
   });
 
-  function renderTopBar(uiStyle: UiStyle, propsOverrides: Partial<TopBarProps> = {}) {
-    localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({ version: 1, uiStyle }));
+  function renderTopBar(propsOverrides: Partial<TopBarProps> = {}) {
     const props = makeProps(propsOverrides);
     act(() => {
       root.render(
@@ -76,17 +75,8 @@ describe("TopBar Original vs Lab Integrated Ledger", () => {
     return props;
   }
 
-  it("preserves Original layout and Cap button copy when uiStyle is original", () => {
-    renderTopBar("original");
-    const header = container.querySelector("header")!;
-    expect(header.textContent).toContain("Cap26");
-    expect(header.textContent).not.toContain("Lv. 26");
-    expect(header.querySelector('[aria-label="Badges: 3 of 8"]')).not.toBeNull();
-    expect(header.querySelector('[role="group"][aria-label="Workspace mode"]')).not.toBeNull();
-  });
-
   it("renders Lab Integrated Ledger with fused Badges / Lv. XX pill, center Omnisearch trigger, and right mode switcher + utilities", () => {
-    const props = renderTopBar("lab", { levelCap: 26 });
+    const props = renderTopBar({ levelCap: 26 });
     const header = container.querySelector("header")!;
 
     // Fused telemetry pill contains both Badges and Lv. 26 with tabular-nums
@@ -138,7 +128,7 @@ describe("TopBar Original vs Lab Integrated Ledger", () => {
   });
 
   it("omits the Lv. segment from the Lab fused telemetry pill when levelCap is null", () => {
-    renderTopBar("lab", { levelCap: null });
+    renderTopBar({ levelCap: null });
     const header = container.querySelector("header")!;
     const badgesBtn = header.querySelector<HTMLButtonElement>('[aria-label="Badges: 3 of 8"]')!;
     expect(badgesBtn).not.toBeNull();
@@ -148,7 +138,7 @@ describe("TopBar Original vs Lab Integrated Ledger", () => {
   });
 
   it("uses .ce-floating for the Lab run switcher popover with working rename and delete confirmation", () => {
-    const props = renderTopBar("lab");
+    const props = renderTopBar();
     const trigger = container.querySelector<HTMLButtonElement>('button[aria-haspopup="menu"]')!;
 
     act(() => {

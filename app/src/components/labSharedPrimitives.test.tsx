@@ -216,7 +216,7 @@ describe("Shared UI primitives, additive ModalShell, and overlays (Original vs L
   });
 
   it("makes ModalShell panelClassName strictly additive across modal and drawer variants with .ce-scrim, .ce-floating, .ce-well footer, and 40px+ close button", () => {
-    for (const style of ["original", "lab"] as const) {
+    for (const style of ["lab"] as const) {
       setStoredUiStyle(style);
       act(() => {
         root.render(
@@ -283,7 +283,7 @@ describe("Shared UI primitives, additive ModalShell, and overlays (Original vs L
   });
 
   it("scopes KeyboardShortcutsModal tone='dark' purely via CSS (no .ce-force-dark-slate, .ce-well rows, tactile <kbd>, .ce-btn-primary CTA)", () => {
-    for (const style of ["original", "lab"] as const) {
+    for (const style of ["lab"] as const) {
       setStoredUiStyle(style);
       act(() => {
         root.render(

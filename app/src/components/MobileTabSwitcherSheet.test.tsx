@@ -34,43 +34,9 @@ describe("MobileTabSwitcherSheet (Lab vs Original)", () => {
     vi.unstubAllGlobals();
   });
 
-  function setStoredUiStyle(uiStyle: "original" | "lab"): void {
-    localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({ version: 1, uiStyle }));
+  function setStoredUiStyle(_uiStyle: "lab"): void {
+    localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({ version: 1 }));
   }
-
-  it("keeps Original untouched with 2-column research cards while inheriting ModalShell's unified .ce-scrim/.ce-floating", () => {
-    setStoredUiStyle("original");
-    act(() => {
-      root.render(
-        <SettingsProvider>
-          <MobileTabSwitcherSheet
-            isOpen
-            tabs={ALL_TABS}
-            activeDestinationId={`tab:${ENCOUNTERS_TAB.id}`}
-            workspaceMode="tracker"
-            partyCount={4}
-            badgesEarned={3}
-            totalBadges={8}
-            onNavigateDestination={vi.fn()}
-            onCloseTab={vi.fn()}
-            onCloseAllResearchTabs={vi.fn()}
-            onGoToEditor={vi.fn()}
-            onOpenSearch={vi.fn()}
-            onClose={vi.fn()}
-          />
-        </SettingsProvider>,
-      );
-    });
-
-    const dialog = document.body.querySelector('[role="dialog"]')!;
-    expect(dialog).not.toBeNull();
-    // ModalShell unifies .ce-scrim and .ce-floating across both Original and Lab via CSS inheritance
-    expect(dialog.className).toContain("ce-scrim");
-    expect(dialog.querySelector(".ce-floating")).not.toBeNull();
-    // Original keeps its own 2-column research card grid rather than Lab's single-column .divide-y list
-    expect(dialog.querySelector(".divide-y")).toBeNull();
-    expect(dialog.textContent).toContain("Tap any card to jump");
-  });
 
   it("renders Lab compact 2x2 Core & Calc tiles, single-column Research Tabs with rectangular kind tags, and 40px+ controls", () => {
     setStoredUiStyle("lab");

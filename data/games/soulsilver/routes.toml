@@ -86,6 +86,7 @@ trade = [
 
 [violet-gym]
 name = "Violet Gym"
+story_order = 9.5
 is_encounter_area = false
 trainer_ids = [
   "bird-keeper-abe",
@@ -96,10 +97,22 @@ trainer_ids = [
 [sprout-tower]
 story_order = 9
 nearby = [{ location_id = "violet-city", direction = "South" }]
+
+[[sprout-tower.trainer_sections]]
+id = "2f"
+name = "2F"
+story_order = 9
 trainer_ids = [
   "sage-nico",
   "sage-chow",
   "sage-edmond",
+]
+
+[[sprout-tower.trainer_sections]]
+id = "3f"
+name = "3F (Elder Li)"
+story_order = 9.2
+trainer_ids = [
   "sage-jin",
   "sage-neal",
   "sage-troy",
@@ -259,12 +272,25 @@ surf = [
 
 [union-cave-b2f]
 name = "Union Cave (Surf / B2F)"
+story_order = 29.5
 is_encounter_area = false
+
+[[union-cave-b2f.trainer_sections]]
+id = "b1f"
+name = "B1F (Surf)"
+story_order = 29.5
 trainer_ids = [
   "hiker-leonard",
   "hiker-phillip",
   "poke-maniac-andrew",
   "poke-maniac-calvin",
+]
+
+[[union-cave-b2f.trainer_sections]]
+id = "b2f"
+name = "B2F (Lapras Chamber)"
+story_order = 29.6
+trainer_ids = [
   "ace-trainer-nick",
   "ace-trainer-gwen",
   "ace-trainer-emma",
@@ -297,6 +323,7 @@ trainer_ids = [
 
 [azalea-gym]
 name = "Azalea Gym"
+story_order = 15.5
 is_encounter_area = false
 trainer_ids = [
   "bug-catcher-al",
@@ -361,6 +388,7 @@ trade = [
 
 [goldenrod-gym]
 name = "Goldenrod Gym"
+story_order = 18.5
 is_encounter_area = false
 trainer_ids = [
   "beauty-victoria",
@@ -444,6 +472,7 @@ trainer_ids = [
 
 [ecruteak-gym]
 name = "Ecruteak Gym"
+story_order = 24.5
 is_encounter_area = false
 trainer_ids = [
   "medium-georgina",
@@ -455,6 +484,7 @@ trainer_ids = [
 
 [ecruteak-dance-theater]
 name = "Ecruteak Dance Theater"
+story_order = 46.5
 is_encounter_area = false
 trainer_ids = [
   "kimono-girl-zuki",
@@ -467,12 +497,24 @@ trainer_ids = [
 [burned-tower]
 story_order = 24
 nearby = [{ location_id = "ecruteak-city", direction = "South" }]
+
+[[burned-tower.trainer_sections]]
+id = "1f"
+name = "1F"
+story_order = 24
+trainer_ids = [
+  "firebreather-ned",
+  "firebreather-richard",
+]
+
+[[burned-tower.trainer_sections]]
+id = "rival"
+name = "1F (Rival)"
+story_order = 24.2
 trainer_ids = [
   "rival-3-chikorita-burned-tower",
   "rival-3-cyndaquil-burned-tower",
   "rival-3-totodile-burned-tower",
-  "firebreather-ned",
-  "firebreather-richard",
 ]
 
 [johto-route-38]
@@ -520,6 +562,7 @@ trade = [
 
 [olivine-gym]
 name = "Olivine Gym"
+story_order = 34.5
 is_encounter_area = false
 trainer_ids = [
   "leader-jasmine",
@@ -617,6 +660,7 @@ gift = [
 
 [cianwood-gym]
 name = "Cianwood Gym"
+story_order = 31.5
 is_encounter_area = false
 trainer_ids = [
   "black-belt-yoshi",
@@ -666,9 +710,21 @@ trainer_ids = [
 [mt-mortar]
 story_order = 36
 nearby = [{ location_id = "johto-route-42", direction = "South" }]
+
+[[mt-mortar.trainer_sections]]
+id = "1f"
+name = "1F / Lower"
+story_order = 36
 trainer_ids = [
   "poke-maniac-harrison",
   "super-nerd-markus",
+]
+
+[[mt-mortar.trainer_sections]]
+id = "b1f"
+name = "B1F / Upper (Karate King)"
+story_order = 44.5
+trainer_ids = [
   "super-nerd-hugh",
   "black-belt-kiyo",
 ]
@@ -686,6 +742,7 @@ nearby = [
 
 [mahogany-gym]
 name = "Mahogany Gym"
+story_order = 40.5
 is_encounter_area = false
 trainer_ids = [
   "skier-diana",
@@ -726,19 +783,45 @@ name = "Team Rocket HQ"
 story_order = 40
 is_encounter_area = true
 nearby = [{ location_id = "mahogany-town", direction = "North" }]
+
+[[team-rocket-hq.trainer_sections]]
+id = "b1f"
+name = "B1F"
+story_order = 40
 trainer_ids = [
   "grunt-1-alarm-trhq",
   "grunt-2-alarm-trhq",
   "grunt-3-trhq-b1f",
   "scientist-greg",
+]
+
+[[team-rocket-hq.trainer_sections]]
+id = "b2f"
+name = "B2F"
+story_order = 40.1
+trainer_ids = [
   "grunt-4-trhq-b2f",
   "grunt-5-trhq-b2f",
   "grunt-6-trhq-b2f",
+]
+
+[[team-rocket-hq.trainer_sections]]
+id = "b3f"
+name = "B3F"
+story_order = 40.2
+trainer_ids = [
   "scientist-ross",
   "grunt-7-trhq-b3f",
   "scientist-mitch",
   "grunt-8-trhq-b3f",
   "petrel-1-team-rocket-hq",
+]
+
+[[team-rocket-hq.trainer_sections]]
+id = "generator"
+name = "B2F (Generator Room)"
+story_order = 40.3
+trainer_ids = [
   "ariana-1-team-rocket-hq",
 ]
 
@@ -764,11 +847,24 @@ trainer_ids = [
 
 [goldenrod-underground-takeover]
 name = "Goldenrod Tunnel (Rocket Takeover)"
+story_order = 42.3
 is_encounter_area = false
+
+[[goldenrod-underground-takeover.trainer_sections]]
+id = "rival"
+name = "Basement (Rival)"
+story_order = 42.3
 trainer_ids = [
   "rival-4-chikorita-goldenrod-tunnel",
   "rival-4-cyndaquil-goldenrod-tunnel",
   "rival-4-totodile-goldenrod-tunnel",
+]
+
+[[goldenrod-underground-takeover.trainer_sections]]
+id = "warehouse"
+name = "Underground Warehouse"
+story_order = 42.4
+trainer_ids = [
   "grunt-1-underground",
   "grunt-2-underground",
   "grunt-3-underground",
@@ -785,18 +881,44 @@ name = "Goldenrod Radio Tower"
 story_order = 42
 is_encounter_area = false
 nearby = [{ location_id = "goldenrod-city", direction = "South" }]
+
+[[goldenrod-radio-tower.trainer_sections]]
+id = "1f-2f"
+name = "1F – 2F"
+story_order = 42
 trainer_ids = [
   "grunt-1-rt-1f",
   "grunt-2-rt-2f",
   "grunt-3-rt-2f",
   "grunt-4-rt-2f",
   "grunt-5-rt-2f",
+]
+
+[[goldenrod-radio-tower.trainer_sections]]
+id = "3f-4f"
+name = "3F – 4F"
+story_order = 42.1
+trainer_ids = [
   "grunt-6-rt-3f",
   "scientist-garett",
   "grunt-7-rt-3f",
   "grunt-8-rt-4f",
   "scientist-trenton",
+]
+
+[[goldenrod-radio-tower.trainer_sections]]
+id = "5f-director"
+name = "5F (Imposter Director)"
+story_order = 42.2
+trainer_ids = [
   "petrel-2-radio-tower",
+]
+
+[[goldenrod-radio-tower.trainer_sections]]
+id = "3f-5f-card-key"
+name = "3F – 5F (Card Key & Executives)"
+story_order = 42.5
+trainer_ids = [
   "grunt-10-rt-3f",
   "grunt-9-rt-4f",
   "proton-2-radio-tower",
@@ -842,6 +964,7 @@ trade = [
 
 [blackthorn-gym]
 name = "Blackthorn Gym"
+story_order = 45.5
 is_encounter_area = false
 trainer_ids = [
   "ace-trainer-paulo",
@@ -960,6 +1083,7 @@ trainer_ids = [
 
 [indigo-plateau-rematch]
 name = "Indigo Plateau (Rematch)"
+story_order = 97
 is_encounter_area = false
 trainer_ids = [
   "e4-will-r2",
@@ -981,6 +1105,7 @@ nearby = [
 
 [vermilion-gym]
 name = "Vermilion Gym"
+story_order = 56.5
 is_encounter_area = false
 trainer_ids = [
   "juggler-horton",
@@ -1018,6 +1143,7 @@ trade = [
 
 [saffron-gym]
 name = "Saffron Gym"
+story_order = 58.5
 is_encounter_area = false
 trainer_ids = [
   "medium-rebecca",
@@ -1046,6 +1172,7 @@ nearby = [
 
 [cerulean-gym]
 name = "Cerulean Gym"
+story_order = 62.5
 is_encounter_area = false
 trainer_ids = [
   "sailor-parker",
@@ -1166,6 +1293,7 @@ gift = [
 
 [celadon-gym]
 name = "Celadon Gym"
+story_order = 69.5
 is_encounter_area = false
 trainer_ids = [
   "jo-zoe",
@@ -1224,6 +1352,7 @@ nearby = [
 
 [fuchsia-gym]
 name = "Fuchsia Gym"
+story_order = 73.5
 is_encounter_area = false
 trainer_ids = [
   "picknicker-cindy",
@@ -1377,6 +1506,7 @@ trade = [
 
 [pewter-gym]
 name = "Pewter Gym"
+story_order = 82.5
 is_encounter_area = false
 trainer_ids = [
   "camper-jerry",
@@ -1473,6 +1603,7 @@ trainer_ids = [
 
 [cinnabar-gym]
 name = "Cinnabar Gym (Seafoam Islands)"
+story_order = 88.5
 is_encounter_area = false
 trainer_ids = [
   "scientist-lowell",
@@ -1545,6 +1676,7 @@ trainer_ids = [
 
 [viridian-gym]
 name = "Viridian Gym"
+story_order = 93.5
 is_encounter_area = false
 trainer_ids = [
   "ace-trainer-arabella",
@@ -1613,21 +1745,49 @@ is_encounter_area = false
 
 [lighthouse]
 name = "Lighthouse"
+story_order = 28.5
 is_encounter_area = false
+
+[[lighthouse.trainer_sections]]
+id = "2f"
+name = "2F"
+story_order = 28.5
 trainer_ids = [
   "gentleman-alfred",
   "sailor-huey",
+]
+
+[[lighthouse.trainer_sections]]
+id = "3f"
+name = "3F"
+story_order = 28.6
+trainer_ids = [
   "bird-keeper-theo",
-  "sailor-kent",
-  "bird-keeper-denis",
   "gentleman-preston",
-  "lass-connie",
   "sailor-terrel",
+]
+
+[[lighthouse.trainer_sections]]
+id = "4f"
+name = "4F"
+story_order = 28.7
+trainer_ids = [
+  "lass-connie",
+  "sailor-kent",
+]
+
+[[lighthouse.trainer_sections]]
+id = "5f"
+name = "5F"
+story_order = 28.8
+trainer_ids = [
+  "bird-keeper-denis",
   "sailor-roberto",
 ]
 
 [ss-aqua]
 name = "S.S. Aqua"
+story_order = 55.5
 is_encounter_area = false
 trainer_ids = [
   "firebreather-lyle",

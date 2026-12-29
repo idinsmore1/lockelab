@@ -92,6 +92,21 @@ def validate_bundle_integrity(bundle: b.GameBundle) -> None:
                     chk("pokemon", enc.pokemon_id, f"{ow} {lbl} ({m})")
         for tid in loc.trainer_ids:
             chk("trainer", tid, ow)
+        seen_sec_ids: set[str] = set()
+        seen_sec_trainers: dict[str, str] = {}
+        for sec in loc.trainer_sections:
+            sow = f"{ow} trainer_section '{sec.id}'"
+            if sec.id in seen_sec_ids:
+                errors.append(f"Duplicate trainer_section id '{sec.id}' in {ow}")
+            seen_sec_ids.add(sec.id)
+            for tid in sec.trainer_ids:
+                chk("trainer", tid, sow)
+                if tid in seen_sec_trainers:
+                    errors.append(
+                        f"Trainer '{tid}' listed in multiple trainer_sections "
+                        f"('{seen_sec_trainers[tid]}' and '{sec.id}') in {ow}"
+                    )
+                seen_sec_trainers[tid] = sec.id
     seen: dict[str, dict[int, str]] = {"boss_order": {}, "badge_number": {}}
     for tid, tr in bundle.trainers.items():
         ow = f"Trainer '{tid}'"
@@ -221,6 +236,10 @@ def build_game_bundle(game_id: str, *, games_dir: Path, csv_dir: Path) -> b.Game
             ov.setdefault("areas", [])
         elif lb is not None and lp.areas is not None:
             ov.setdefault("encounters", {})
+        if lb is not None and lp.trainer_ids is not None and lp.trainer_sections is None:
+            ov.setdefault("trainer_sections", [])
+        elif lb is not None and lp.trainer_sections is not None and lp.trainer_ids is None:
+            ov.setdefault("trainer_ids", [])
         base_d = {"name": humanize_slug(slug)} if lb is None else lb.model_dump()
         loc = b.LocationEntry.model_validate({**base_d, **ov})
         if lp.encounters_add:
@@ -244,11 +263,34 @@ def build_game_bundle(game_id: str, *, games_dir: Path, csv_dir: Path) -> b.Game
             loc.nearby = [nb for nb in loc.nearby if nb.location_id not in deleted_locs]
     trainers = {s: b.TrainerEntry.model_validate(tp.model_dump()) for s, tp in cfg.trainers.items()}
     for ls, loc in locations.items():
-        loc.trainer_ids = [t for t in loc.trainer_ids
-                           if t not in trainers or trainers[t].location_id in (None, ls)]
+        if loc.trainer_sections:
+            for sec in loc.trainer_sections:
+                sec.trainer_ids = [
+                    t for t in sec.trainer_ids
+                    if t not in trainers or trainers[t].location_id in (None, ls)
+                ]
+            loc.trainer_sections = [sec for sec in loc.trainer_sections if sec.trainer_ids]
+        sec_tids = [t for sec in loc.trainer_sections for t in sec.trainer_ids]
+        if sec_tids:
+            seen_t = set(sec_tids)
+            extra = [
+                t for t in loc.trainer_ids
+                if t not in seen_t and (t not in trainers or trainers[t].location_id in (None, ls))
+            ]
+            loc.trainer_ids = [*sec_tids, *extra]
+        else:
+            loc.trainer_ids = [
+                t for t in loc.trainer_ids
+                if t not in trainers or trainers[t].location_id in (None, ls)
+            ]
         for ts_slug, tr in trainers.items():
             if tr.location_id == ls and ts_slug not in loc.trainer_ids:
                 loc.trainer_ids.append(ts_slug)
+        if loc.trainer_sections and len(loc.trainer_ids) > len(sec_tids):
+            sec_set = set(sec_tids)
+            unassigned = [t for t in loc.trainer_ids if t not in sec_set]
+            if unassigned:
+                loc.trainer_sections[-1].trainer_ids.extend(unassigned)
         for ts_slug in loc.trainer_ids:
             if (tr2 := trainers.get(ts_slug)) is not None and tr2.location_id is None:
                 tr2.location_id = ls
@@ -318,6 +360,8 @@ def serialize_v2_bundle(bundle: b.GameBundle) -> dict[str, Any]:
             nb=[nb.location_id if nb.direction is None else [nb.location_id, nb.direction]
                 for nb in loc.nearby] or None,
             enc=_enc(loc.encounters) or None, tr=loc.trainer_ids or None,
+            ts=[_trim([sec.id, sec.name, sec.trainer_ids, sec.story_order], 3, (None,))
+                for sec in loc.trainer_sections] or None,
             ar=[[a.id, a.name, _enc(a.encounters)] for a in loc.areas] or None)
             for s, loc in bundle.locations.items()},
         "trainers": {s: _nn(n=tr.name, tc=tr.trainer_class or None, loc=tr.location_id,

@@ -439,8 +439,6 @@ describe("SaveEditorWorkspace linked write interactions", () => {
       dexIndex: yellowDex,
       run: testRun,
       acceptedSave: makeAcceptedSave(),
-      levelCap: null,
-      levelCapTrainerName: null,
       canUseNativePicker: true,
       canWriteLinkedFile: true,
       linkedFileName: "yellow.sav",
@@ -477,7 +475,9 @@ describe("SaveEditorWorkspace linked write interactions", () => {
         renderWith(props);
       },
       openExportDialog: () => {
-        const btn = findButton(container, "Export .sav");
+        const btn = Array.from(container.querySelectorAll("button")).find((b) =>
+          b.textContent?.includes("Export .sav"),
+        );
         expect(btn).toBeDefined();
         act(() => {
           btn?.click();
@@ -501,9 +501,9 @@ describe("SaveEditorWorkspace linked write interactions", () => {
       linkedFileName: "main",
       draftControllerRef,
     });
-    act(() => findButton(container, "Trainer & Badges")!.click());
+    act(() => findButton(container, "Trainer")!.click());
     act(() => findButton(container, "Max")!.click());
-    expect(container.textContent).toContain("1 pending edit");
+    expect(container.querySelector('aside[aria-label="Live Patch & Safety"]')?.textContent).toContain("Live Patch1");
     return { ...workspace, draftControllerRef };
   }
 
@@ -992,8 +992,6 @@ describe("SaveEditorWorkspace linked write interactions", () => {
         },
       },
       acceptedSave: null,
-      levelCap: null,
-      levelCapTrainerName: null,
       canUseNativePicker: true,
       canWriteLinkedFile: true,
       linkedFileName: "yellow.sav",
@@ -1084,12 +1082,12 @@ describe("SaveEditorWorkspace linked write interactions", () => {
 
     // Make a real edit so the bytes written to disk differ from rev 1.
     act(() => {
-      findButton(container, "Trainer & Badges")?.click();
+      findButton(container, "Trainer")?.click();
     });
     act(() => {
       findButton(container, "Max")?.click();
     });
-    expect(container.textContent).toContain("1 pending edit");
+    expect(container.querySelector('aside[aria-label="Live Patch & Safety"]')?.textContent).toContain("Live Patch1");
 
     const dialog = openExportDialog();
     act(() => {
@@ -1281,12 +1279,12 @@ describe("SaveEditorWorkspace linked write interactions", () => {
     });
 
     act(() => {
-      findButton(container, "Trainer & Badges")?.click();
+      findButton(container, "Trainer")?.click();
     });
     act(() => {
       findButton(container, "Max")?.click();
     });
-    expect(container.textContent).toContain("1 pending edit");
+    expect(container.querySelector('aside[aria-label="Live Patch & Safety"]')?.textContent).toContain("Live Patch1");
 
     const dialog2 = second.openExportDialog();
     act(() => {
@@ -1780,8 +1778,6 @@ describe("SaveEditorWorkspace async identity and revision re-validation", () => 
       dexIndex: yellowDex,
       run: testRun, // No lastSave yet when the picker opens
       acceptedSave: null,
-      levelCap: null,
-      levelCapTrainerName: null,
       canUseNativePicker: true,
       canWriteLinkedFile: false,
       linkedFileName: null,
@@ -1877,8 +1873,6 @@ describe("SaveEditorWorkspace async identity and revision re-validation", () => 
       dexIndex: yellowDex,
       run: testRun,
       acceptedSave: null,
-      levelCap: null,
-      levelCapTrainerName: null,
       canUseNativePicker: true,
       canWriteLinkedFile: true,
       linkedFileName: "yellow.sav",
@@ -2020,8 +2014,6 @@ describe("SaveEditorWorkspace async identity and revision re-validation", () => 
             dexIndex={emeraldDex}
             run={emeraldRunWithGoldLastSave}
             acceptedSave={null}
-            levelCap={null}
-            levelCapTrainerName={null}
             canUseNativePicker
             canWriteLinkedFile
             linkedFileName="gold.sav"
@@ -2132,8 +2124,6 @@ describe("Lab Surgical Workbench Save Editor workspace (#64)", () => {
             dexIndex={emeraldDex}
             run={run}
             acceptedSave={accepted}
-            levelCap={25}
-            levelCapTrainerName="Wattson"
             canUseNativePicker
             canWriteLinkedFile
             linkedFileName="emerald.sav"
@@ -2203,7 +2193,7 @@ describe("Lab Surgical Workbench Save Editor workspace (#64)", () => {
     expect(rail?.textContent).toContain("Verify & Export .sav");
   });
 
-  it("renders horizontal Party/Boxes/Grave strip with dirty dot, 2-col Specimen Desk, non-wrapping Evolve/Edge Cap/Shiny actions without Deposit/Grave clutter, and clears edged EXP on manual level change", async () => {
+  it("renders horizontal Party/Boxes/Grave strip with dirty dot, 2-col Specimen Desk, non-wrapping Evolve/Edge Level/Shiny actions without Deposit/Grave clutter, and clears edged EXP on manual level change", async () => {
     const { emeraldBundle } = await mountLabEmerald();
 
     // Horizontal roster strip
@@ -2235,34 +2225,53 @@ describe("Lab Surgical Workbench Save Editor workspace (#64)", () => {
     expect(twoColGrid).not.toBeNull();
     expect(twoColGrid?.querySelectorAll(".lg\\:col-span-6").length).toBe(2);
 
-    // Edge Cap (25) sets EXP to expForLevel(26, growthRate) - 1 and lights up dirty-dot
-    const edgeBtn = findButton(container, "Edge Cap (25)");
+    // Edge Level sets EXP to expForLevel(level + 1, growthRate) - 1 for the current level and lights up dirty-dot
+    const edgeBtn = findButton(container, "Edge Level");
     expect(edgeBtn).toBeDefined();
     expect(edgeBtn?.disabled).toBe(false);
+    const parsed = parseSaveBuffer(gba("emerald").slice().buffer, "emerald.sav");
+    const firstMon = parsed.party[0];
+    const spEntry = Object.values(emeraldBundle.pokemon).find((p) => p.species_id === firstMon.speciesNationalId);
+    const growthRate = spEntry?.growth_rate ?? "medium";
+    const initialLevel = firstMon.level ?? 1;
+    const expectedInitialEdged = edgeExpForLevel(initialLevel, growthRate);
     act(() => {
       edgeBtn!.click();
     });
     expect(edgeBtn?.disabled).toBe(true);
     expect(container.querySelector('[data-testid="dirty-dot"]')).not.toBeNull();
 
-    const parsed = parseSaveBuffer(gba("emerald").slice().buffer, "emerald.sav");
-    const firstMon = parsed.party[0];
-    const spEntry = Object.values(emeraldBundle.pokemon).find((p) => p.species_id === firstMon.speciesNationalId);
-    const expectedEdged = edgeExpForLevel(25, spEntry?.growth_rate ?? "medium");
     const rail = container.querySelector('aside[aria-label="Live Patch & Safety"]');
-    expect(rail?.textContent).toContain(`${expectedEdged.toLocaleString()} · edged`);
+    expect(rail?.textContent).toContain(`${expectedInitialEdged.toLocaleString()} (edged to Lv ${initialLevel})`);
 
-    // Manual level edit clears the edged EXP override
+    // Manual level edit clears the edged EXP override and re-enables Edge Level for the new level
     const lvInput = container.querySelector<HTMLInputElement>("#save-ed-level");
     expect(lvInput).not.toBeNull();
-    act(() => {
-      const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
-      setter.call(lvInput, "26");
-      lvInput!.dispatchEvent(new Event("input", { bubbles: true }));
-      lvInput!.dispatchEvent(new Event("change", { bubbles: true }));
-    });
+    const setLevel = (value: string) => {
+      act(() => {
+        const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
+        setter.call(lvInput, value);
+        lvInput!.dispatchEvent(new Event("input", { bubbles: true }));
+        lvInput!.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+    };
+    setLevel("26");
     expect(rail?.textContent).toContain("→ Lv 26");
     expect(rail?.textContent).not.toContain("edged");
+    expect(edgeBtn?.disabled).toBe(false);
+
+    // Clicking Edge Level after adjusting level edges to 1 short of Lv 27
+    const expectedLv26Edged = edgeExpForLevel(26, growthRate);
+    act(() => {
+      edgeBtn!.click();
+    });
+    expect(edgeBtn?.disabled).toBe(true);
+    expect(rail?.textContent).toContain(`Lv 26 (EXP ${expectedLv26Edged.toLocaleString()} · edged)`);
+
+    // At Lv 100, Edge Level is disabled because there is no next level
+    setLevel("100");
+    expect(edgeBtn?.disabled).toBe(true);
+    expect(edgeBtn?.getAttribute("title")).toContain("max level");
   });
 
   it("renders 2-pane Bag & QoL with subtitle-free +50 quick-injects + steppers, 2-col Trainer & Badges, and .ce-floating Verified Save Patch Preview modal", async () => {

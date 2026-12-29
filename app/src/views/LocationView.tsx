@@ -6,7 +6,7 @@ import { PokeBallIcon } from "../components/tabIcons";
 import { TrainerOverworldIcon } from "../components/TrainerSprite";
 import { FOCUS_RING, NotFoundCard } from "../components/ui";
 import {
-  filterTrainersForStarter, formatTrainerDisplayName,
+  filterTrainersForStarter, formatTrainerDisplayName, formatTrainerSectionTitle,
   getLocationEncounterAreas, getRunStarterRootSlug, getTrainerStarterVariant, type DerivedDexIndex,
 } from "../data/dex";
 import {
@@ -47,6 +47,14 @@ interface TrainerRowItem {
   trainer: TrainerEntry;
   label: string;
   isBeaten: boolean;
+}
+
+interface TrainerSectionGroup {
+  id: string;
+  name: string;
+  title: string;
+  visibleTrainerIds: string[];
+  trainers: TrainerRowItem[];
 }
 
 function formatTrainerLevelRange(trainers: TrainerRowItem[]): string | null {
@@ -165,12 +173,13 @@ function TrainerTeamLinks({ party, bundle, onOpenTab }: { party: TrainerEntry["p
 }
 
 function TrainerGauntletStrip({
-  locationName, trainers, visibleTrainerIds, showRivalHint, isOpen, isCompact, bundle,
+  locationName, trainers, visibleTrainerIds, sections, showRivalHint, isOpen, isCompact, bundle,
   onToggleOpen, onToggleTrainerBeaten, onMarkAllDefeated, onOpenTab, onOpenCalcForRoute,
 }: {
   locationName: string;
   trainers: TrainerRowItem[];
   visibleTrainerIds: string[];
+  sections?: TrainerSectionGroup[];
   showRivalHint: boolean;
   isOpen: boolean;
   isCompact: boolean;
@@ -181,11 +190,61 @@ function TrainerGauntletStrip({
   onOpenTab: OpenTabFn;
   onOpenCalcForRoute?: (locationName: string, trainerIds: string[], startTrainerId?: string) => void;
 }): ReactElement {
+  const isMultiSection = Boolean(sections && sections.length >= 2);
   const total = trainers.length;
   const beatenCount = trainers.filter((t) => t.isBeaten).length;
   const remaining = total - beatenCount;
   const lvRange = formatTrainerLevelRange(trainers);
   const pct = total > 0 ? Math.round((beatenCount / total) * 100) : 0;
+  const primarySection = isMultiSection
+    ? (sections!.find((s) => s.trainers.some((t) => !t.isBeaten)) ?? sections![0])
+    : null;
+
+  const renderTrainerRow = (
+    { id, trainer, label, isBeaten }: TrainerRowItem,
+    queueTitle: string,
+    queueIds: string[],
+  ): ReactElement => (
+    <div
+      key={id}
+      className={`flex flex-col gap-2 px-3.5 transition hover:bg-slate-50/70 lab:hover:bg-[var(--ce-well)]/60 sm:flex-row sm:items-center sm:justify-between sm:gap-3 ${
+        isCompact ? "py-2" : "py-2.5"
+      } ${isBeaten ? "opacity-75" : ""}`}
+    >
+      <div className="flex min-w-0 flex-1 items-start gap-2.5 sm:items-center">
+        <div className="shrink-0 pt-0.5 sm:pt-0">
+          <TrainerOverworldIcon meta={bundle.meta} trainer={trainer} />
+        </div>
+        <div className="min-w-0 flex-1">
+          <button
+            type="button"
+            onClick={() => onOpenTab("trainer", id, label)}
+            className={`${LINK_CLS} block max-w-full truncate text-left text-sm font-semibold ${isBeaten ? "line-through opacity-80" : ""}`}
+          >
+            {label}
+          </button>
+          <div className="mt-0.5 text-xs leading-relaxed text-slate-600 lab:text-[var(--ce-text-muted)]">
+            <TrainerTeamLinks party={trainer.party} bundle={bundle} onOpenTab={onOpenTab} />
+          </div>
+        </div>
+      </div>
+
+      <div className="flex shrink-0 items-center gap-2 pl-8 sm:pl-0">
+        <BeatenToggleButton resetKey={id} isBeaten={isBeaten} onToggle={(next) => onToggleTrainerBeaten(id, next)} variant="calc" />
+        {onOpenCalcForRoute && (
+          <button
+            type="button"
+            onClick={() => onOpenCalcForRoute(queueTitle, queueIds, id)}
+            title="Calc starting from this trainer"
+            className={`ce-btn-secondary min-h-[28px] cursor-pointer gap-1 rounded-md px-2.5 py-1 text-xs font-medium hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700 lab:hover:border-[var(--ce-accent-border)] lab:hover:bg-[var(--ce-accent-soft)] lab:hover:text-[var(--ce-accent-text)] sm:min-h-0 ${FOCUS_RING}`}
+          >
+            <Calculator className="h-3.5 w-3.5 text-indigo-600 lab:text-[var(--ce-accent-text)]" aria-hidden="true" />
+            <span>Calc</span>
+          </button>
+        )}
+      </div>
+    </div>
+  );
 
   return (
     <section aria-label="Trainers" className="ce-sheet overflow-hidden">
@@ -209,21 +268,43 @@ function TrainerGauntletStrip({
               <span className="text-sm font-bold text-slate-900 lab:text-[var(--ce-text)]">
                 {total} {total === 1 ? "Trainer" : "Trainers"}
               </span>
-              {lvRange && (
-                <span className="text-xs font-medium text-slate-500 tabular-nums lab:text-[var(--ce-text-muted)]">{lvRange}</span>
+              {(isMultiSection || lvRange) && (
+                <span className="text-xs font-medium text-slate-500 tabular-nums lab:text-[var(--ce-text-muted)]">
+                  {isMultiSection
+                    ? `${sections!.length} sections${lvRange ? ` · ${lvRange}` : ""}`
+                    : lvRange}
+                </span>
               )}
               {total <= 12 ? (
                 <span className="inline-flex items-center gap-1" aria-hidden="true">
-                  {trainers.map((t) => (
-                    <span
-                      key={t.id}
-                      className={`h-2 w-2 rounded-[2px] border transition ${
-                        t.isBeaten
-                          ? "border-emerald-500 bg-emerald-500"
-                          : "border-slate-300 bg-slate-100 lab:border-[var(--ce-border)] lab:bg-[var(--ce-well)]"
-                      }`}
-                    />
-                  ))}
+                  {isMultiSection
+                    ? sections!.map((sec, secIdx) => (
+                      <Fragment key={sec.id}>
+                        {secIdx > 0 && (
+                          <span className="mx-0.5 h-2.5 w-px bg-slate-300 lab:bg-[var(--ce-border)]" />
+                        )}
+                        {sec.trainers.map((t) => (
+                          <span
+                            key={t.id}
+                            className={`h-2 w-2 rounded-[2px] border transition ${
+                              t.isBeaten
+                                ? "border-emerald-500 bg-emerald-500"
+                                : "border-slate-300 bg-slate-100 lab:border-[var(--ce-border)] lab:bg-[var(--ce-well)]"
+                            }`}
+                          />
+                        ))}
+                      </Fragment>
+                    ))
+                    : trainers.map((t) => (
+                      <span
+                        key={t.id}
+                        className={`h-2 w-2 rounded-[2px] border transition ${
+                          t.isBeaten
+                            ? "border-emerald-500 bg-emerald-500"
+                            : "border-slate-300 bg-slate-100 lab:border-[var(--ce-border)] lab:bg-[var(--ce-well)]"
+                        }`}
+                      />
+                    ))}
                 </span>
               ) : (
                 <span className="inline-flex h-1.5 w-16 overflow-hidden rounded-xs bg-slate-100 lab:bg-[var(--ce-well)]" aria-hidden="true">
@@ -231,11 +312,6 @@ function TrainerGauntletStrip({
                 </span>
               )}
             </div>
-            {remaining > 0 && (
-              <div className="text-xs text-slate-500 tabular-nums lab:text-[var(--ce-text-muted)]">
-                {beatenCount}/{total} defeated
-              </div>
-            )}
           </div>
 
           <span className="ml-1 shrink-0 text-slate-400 lab:text-[var(--ce-text-muted)]">
@@ -244,15 +320,27 @@ function TrainerGauntletStrip({
         </button>
 
         {onOpenCalcForRoute && (
-          <button
-            type="button"
-            onClick={() => onOpenCalcForRoute(locationName, visibleTrainerIds)}
-            className={`ce-btn-primary min-h-[34px] shrink-0 cursor-pointer gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold sm:min-h-0 ${FOCUS_RING}`}
-          >
-            <Calculator className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span className="hidden sm:inline">Calc all ({visibleTrainerIds.length})</span>
-            <span className="sm:hidden">Calc ({visibleTrainerIds.length})</span>
-          </button>
+          primarySection ? (
+            <button
+              type="button"
+              onClick={() => onOpenCalcForRoute(primarySection.title, primarySection.visibleTrainerIds)}
+              className={`ce-btn-primary min-h-[34px] shrink-0 cursor-pointer gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold sm:min-h-0 ${FOCUS_RING}`}
+            >
+              <Calculator className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span className="hidden sm:inline">Calc {primarySection.name} ({primarySection.visibleTrainerIds.length})</span>
+              <span className="sm:hidden">Calc ({primarySection.visibleTrainerIds.length})</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => onOpenCalcForRoute(locationName, visibleTrainerIds)}
+              className={`ce-btn-primary min-h-[34px] shrink-0 cursor-pointer gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold sm:min-h-0 ${FOCUS_RING}`}
+            >
+              <Calculator className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span className="hidden sm:inline">Calc all ({visibleTrainerIds.length})</span>
+              <span className="sm:hidden">Calc ({visibleTrainerIds.length})</span>
+            </button>
+          )
         )}
       </div>
 
@@ -279,49 +367,58 @@ function TrainerGauntletStrip({
             </button>
           </div>
 
-          <div className="divide-y divide-slate-100 lab:divide-[var(--ce-border)]">
-            {trainers.map(({ id, trainer, label, isBeaten }) => (
-              <div
-                key={id}
-                className={`flex flex-col gap-2 px-3.5 transition hover:bg-slate-50/70 lab:hover:bg-[var(--ce-well)]/60 sm:flex-row sm:items-center sm:justify-between sm:gap-3 ${
-                  isCompact ? "py-2" : "py-2.5"
-                } ${isBeaten ? "opacity-75" : ""}`}
-              >
-                <div className="flex min-w-0 flex-1 items-start gap-2.5 sm:items-center">
-                  <div className="shrink-0 pt-0.5 sm:pt-0">
-                    <TrainerOverworldIcon meta={bundle.meta} trainer={trainer} />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <button
-                      type="button"
-                      onClick={() => onOpenTab("trainer", id, label)}
-                      className={`${LINK_CLS} block max-w-full truncate text-left text-sm font-semibold ${isBeaten ? "line-through opacity-80" : ""}`}
-                    >
-                      {label}
-                    </button>
-                    <div className="mt-0.5 text-xs leading-relaxed text-slate-600 lab:text-[var(--ce-text-muted)]">
-                      <TrainerTeamLinks party={trainer.party} bundle={bundle} onOpenTab={onOpenTab} />
+          {isMultiSection ? (
+            <div>
+              {sections!.map((sec, secIdx) => {
+                const secTotal = sec.trainers.length;
+                const secBeaten = sec.trainers.filter((t) => t.isBeaten).length;
+                const secRemaining = secTotal - secBeaten;
+                const secLvRange = formatTrainerLevelRange(sec.trainers);
+                return (
+                  <div
+                    key={sec.id}
+                    className={secIdx > 0 ? "border-t border-slate-200 lab:border-[var(--ce-border)]" : ""}
+                  >
+                    <div className="ce-well flex flex-wrap items-center justify-between gap-2 rounded-none border-0 border-b px-3.5 py-2 text-xs">
+                      <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+                        <span className="font-bold text-slate-900 lab:text-[var(--ce-text)]">{sec.name}</span>
+                        {secLvRange && (
+                          <span className="inline-flex items-center rounded-md border border-slate-200 bg-white px-1.5 py-0.5 text-[11px] font-medium text-slate-600 tabular-nums lab:border-[var(--ce-border)] lab:bg-[var(--ce-surface)] lab:text-[var(--ce-text-muted)]">
+                            {secLvRange}
+                          </span>
+                        )}
+                        <span className={`text-[11px] tabular-nums ${
+                          secRemaining === 0
+                            ? "font-semibold text-emerald-700 lab:dark:text-emerald-300"
+                            : "text-slate-500 lab:text-[var(--ce-text-muted)]"
+                        }`}>
+                          {secRemaining === 0 ? "All defeated" : `${secBeaten}/${secTotal} defeated`}
+                        </span>
+                      </div>
+
+                      {onOpenCalcForRoute && (
+                        <button
+                          type="button"
+                          onClick={() => onOpenCalcForRoute(sec.title, sec.visibleTrainerIds)}
+                          className={`ce-btn-primary min-h-[30px] shrink-0 cursor-pointer gap-1 rounded-md px-2.5 py-1 text-xs font-semibold sm:min-h-0 ${FOCUS_RING}`}
+                        >
+                          <Calculator className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                          <span>Calc {sec.name} ({sec.visibleTrainerIds.length})</span>
+                        </button>
+                      )}
+                    </div>
+                    <div className="divide-y divide-slate-100 lab:divide-[var(--ce-border)]">
+                      {sec.trainers.map((item) => renderTrainerRow(item, sec.title, sec.visibleTrainerIds))}
                     </div>
                   </div>
-                </div>
-
-                <div className="flex shrink-0 items-center gap-2 pl-8 sm:pl-0">
-                  <BeatenToggleButton resetKey={id} isBeaten={isBeaten} onToggle={(next) => onToggleTrainerBeaten(id, next)} variant="calc" />
-                  {onOpenCalcForRoute && (
-                    <button
-                      type="button"
-                      onClick={() => onOpenCalcForRoute(locationName, visibleTrainerIds, id)}
-                      title="Calc starting from this trainer"
-                      className={`ce-btn-secondary min-h-[28px] cursor-pointer gap-1 rounded-md px-2.5 py-1 text-xs font-medium hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700 lab:hover:border-[var(--ce-accent-border)] lab:hover:bg-[var(--ce-accent-soft)] lab:hover:text-[var(--ce-accent-text)] sm:min-h-0 ${FOCUS_RING}`}
-                    >
-                      <Calculator className="h-3.5 w-3.5 text-indigo-600 lab:text-[var(--ce-accent-text)]" aria-hidden="true" />
-                      <span>Calc</span>
-                    </button>
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="divide-y divide-slate-100 lab:divide-[var(--ce-border)]">
+              {trainers.map((item) => renderTrainerRow(item, locationName, visibleTrainerIds))}
+            </div>
+          )}
         </div>
       )}
     </section>
@@ -599,9 +696,27 @@ function LocationViewImpl({ bundle, dexIndex, run, locationId, onOpenTab, onOpen
   const rivalCount = starterRoot === null
     ? visibleTrainerIds.filter((id) => bundle.trainers[id] && getTrainerStarterVariant(id, bundle.trainers[id], bundle) !== null).length
     : 0;
+  const toTrainerRowItem = (id: string): TrainerRowItem | null =>
+    bundle.trainers[id]
+      ? { id, trainer: bundle.trainers[id], label: formatTrainerDisplayName(bundle.trainers[id]), isBeaten: Boolean(run.beatenTrainers[id]?.beaten) }
+      : null;
   const trainers: TrainerRowItem[] = visibleTrainerIds
-    .map((id) => (bundle.trainers[id] ? { id, trainer: bundle.trainers[id], label: formatTrainerDisplayName(bundle.trainers[id]), isBeaten: Boolean(run.beatenTrainers[id]?.beaten) } : null))
+    .map(toTrainerRowItem)
     .filter((x): x is TrainerRowItem => x !== null);
+  const visibleSections: TrainerSectionGroup[] = (location.trainer_sections ?? [])
+    .map((sec): TrainerSectionGroup | null => {
+      const secVisibleIds = filterTrainersForStarter(bundle, dexIndex, run, sec.trainer_ids);
+      const secTrainers = secVisibleIds.map(toTrainerRowItem).filter((x): x is TrainerRowItem => x !== null);
+      if (secTrainers.length === 0) return null;
+      return {
+        id: sec.id,
+        name: sec.name,
+        title: formatTrainerSectionTitle(location.name, sec.name),
+        visibleTrainerIds: secTrainers.map((t) => t.id),
+        trainers: secTrainers,
+      };
+    })
+    .filter((x): x is TrainerSectionGroup => x !== null);
   const undefeatedTrainers = trainers.filter((t) => !t.isBeaten);
   const handleMarkAllDefeated = () => {
     for (const t of undefeatedTrainers) onToggleTrainerBeaten(t.id, true);
@@ -644,6 +759,7 @@ function LocationViewImpl({ bundle, dexIndex, run, locationId, onOpenTab, onOpen
           locationName={location.name}
           trainers={trainers}
           visibleTrainerIds={visibleTrainerIds}
+          sections={visibleSections.length >= 2 ? visibleSections : undefined}
           showRivalHint={starterRoot === null && rivalCount > 1}
           isOpen={trainersOpen}
           isCompact={isCompact}

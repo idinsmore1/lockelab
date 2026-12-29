@@ -136,14 +136,21 @@ class LocationAreaEntry(_Strict):
     name: str
     encounters: dict[str, list[EncounterEntry]] = Field(default_factory=dict)
 
+class TrainerSectionEntry(_Strict):
+    id: str
+    name: str
+    story_order: float | int | None = None
+    trainer_ids: list[str] = Field(default_factory=list)
+
 class LocationEntry(_Strict):
     name: str
-    story_order: int | None = None
+    story_order: float | int | None = None
     is_encounter_area: bool = True
     nearby: list[NearbyLocation] = Field(default_factory=list)
     encounters: dict[str, list[EncounterEntry]] = Field(default_factory=dict)
     areas: list[LocationAreaEntry] = Field(default_factory=list)
     trainer_ids: list[str] = Field(default_factory=list)
+    trainer_sections: list[TrainerSectionEntry] = Field(default_factory=list)
 
 class TrainerPokemon(_Strict):
     pokemon_id: str
@@ -163,7 +170,7 @@ class TrainerEntry(_Strict):
     is_boss: bool = False
     boss_category: BossCategory | None = None
     boss_order: int | None = None
-    story_order: int | None = None
+    story_order: float | int | None = None
     badge_number: int | None = None
     level_cap: int | None = None
     specialty_type: str | None = None

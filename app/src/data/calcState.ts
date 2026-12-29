@@ -12,7 +12,7 @@ export const ZERO_BOOSTS: CalcBoosts = { attack: 0, defense: 0, sp_atk: 0, sp_de
 export interface CalcPokemonState {
   pokemonSlug: string; label: string; level: number; ability: string | null; nature: string | null;
   heldItem: string | null; moves: string[]; ivs: StatSpread; evs: StatSpread; boosts: CalcBoosts;
-  status: CalcStatus; curHpPercent: number; abilityOn?: boolean; useZ?: boolean;
+  status: CalcStatus; curHpPercent: number; curHp?: number; abilityOn?: boolean; useZ?: boolean;
 }
 export interface CalcSideField {
   isReflect: boolean; isLightScreen: boolean; isAuroraVeil: boolean; isHelpingHand: boolean;
@@ -25,21 +25,25 @@ export const DEFAULT_SIDE_FIELD: CalcSideField = {
 };
 export type MoveCritTuple = [boolean, boolean, boolean, boolean];
 export const NO_CRITS: MoveCritTuple = [false, false, false, false];
+export type MoveHitsTuple = [number | null, number | null, number | null, number | null];
+export const DEFAULT_MOVE_HITS: MoveHitsTuple = [null, null, null, null];
 export interface CalcFieldState {
   gameType: "Singles" | "Doubles"; weather: CalcWeather; terrain: CalcTerrain;
   isGravity: boolean; isCrit: boolean; playerCrits: MoveCritTuple; opponentCrits: MoveCritTuple;
+  playerHits?: MoveHitsTuple; opponentHits?: MoveHitsTuple;
   playerSide: CalcSideField; opponentSide: CalcSideField;
 }
 export const DEFAULT_FIELD_STATE: CalcFieldState = {
   gameType: "Singles", weather: "", terrain: "None", isGravity: false, isCrit: false,
   playerCrits: [...NO_CRITS], opponentCrits: [...NO_CRITS],
+  playerHits: [...DEFAULT_MOVE_HITS], opponentHits: [...DEFAULT_MOVE_HITS],
   playerSide: { ...DEFAULT_SIDE_FIELD }, opponentSide: { ...DEFAULT_SIDE_FIELD },
 };
 export interface MoveCalcResult {
   slotIndex: number; moveSlug: string; moveName: string; moveType: string; category: MoveCategory;
   isCrit: boolean; minDamage: number; maxDamage: number; minPercent: number; maxPercent: number;
   defenderMaxHp: number; rolls: number[]; koText: string; fullDesc: string;
-  recoilText?: string; recoveryText?: string; hits?: number;
+  recoilText?: string; recoveryText?: string; hits?: number; minHits?: number; maxHits?: number;
 }
 export interface MatchupCalcResult {
   playerMoves: MoveCalcResult[]; opponentMoves: MoveCalcResult[];

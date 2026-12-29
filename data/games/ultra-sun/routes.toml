@@ -22,13 +22,25 @@ nearby = [
   { location_id = "hauoli-city", direction = "West" },
   { location_id = "melemele-sea", direction = "South" },
 ]
+
+[[alola-route-1.trainer_sections]]
+id = "main"
+name = "Main"
+story_order = 2
 trainer_ids = [
-  "rival-hau-1-rowlet",
-  "rival-hau-1-litten",
-  "rival-hau-1-popplio",
   "lass-audrey",
   "youngster-jimmy",
   "preschooler-oliver",
+  "rival-hau-1-rowlet",
+  "rival-hau-1-litten",
+  "rival-hau-1-popplio",
+]
+
+[[alola-route-1.trainer_sections]]
+id = "outskirts"
+name = "Hau'oli Outskirts"
+story_order = 4
+trainer_ids = [
   "youngster-kevin",
   "lass-madison",
   "swimmer-natasha",
@@ -97,18 +109,30 @@ nearby = [
   { location_id = "verdant-cavern", direction = "North" },
   { location_id = "alola-route-3", direction = "East" },
 ]
+
+[[alola-route-2.trainer_sections]]
+id = "south"
+name = "South"
+story_order = 7
 trainer_ids = [
+  "preschooler-malia",
   "beauty-krystal",
   "surfer-carlton",
-  "gentleman-stanley",
   "lass-isabella",
-  "pokemon-breeder-jay",
   "office-worker-jeremy",
   "pokemon-breeder-ikue",
-  "preschooler-malia",
-  "preschooler-kaleb",
+  "gentleman-stanley",
+  "pokemon-breeder-jay",
+]
+
+[[alola-route-2.trainer_sections]]
+id = "north"
+name = "North / Optional"
+story_order = 9
+trainer_ids = [
   "gentleman-reginald",
   "youth-athlete-deedra",
+  "preschooler-kaleb",
 ]
 
 [alola-route-2.encounters_add]
@@ -144,11 +168,23 @@ nearby = [
   { location_id = "kalae-bay", direction = "South" },
   { location_id = "iki-town", direction = "South" },
 ]
+
+[[alola-route-3.trainer_sections]]
+id = "north"
+name = "North (Main Path)"
+story_order = 11
 trainer_ids = [
   "rising-star-ian",
   "rising-star-tatiana",
   "actor-meredith",
   "rising-star-joshua",
+]
+
+[[alola-route-3.trainer_sections]]
+id = "south"
+name = "South (Route Bosses)"
+story_order = 11.5
+trainer_ids = [
   "ace-trainer-makana",
   "black-belt-francis",
 ]
@@ -330,14 +366,26 @@ trade = [
 [brooklet-hill]
 story_order = 25
 nearby = [{ location_id = "alola-route-5", direction = "East" }]
+
+[[brooklet-hill.trainer_sections]]
+id = "trial"
+name = "Main & Trial"
+story_order = 25
 trainer_ids = [
   "fisherman-herbert",
   "backpacker-mikiko",
   "fisherman-carl",
   "fisherman-ernest",
   "fisherman-hal",
-  "lass-lisa",
   "totem-araquanid",
+]
+
+[[brooklet-hill.trainer_sections]]
+id = "water"
+name = "Water / Return Visit"
+story_order = 36.5
+trainer_ids = [
+  "lass-lisa",
 ]
 
 [alola-route-6]
@@ -858,26 +906,38 @@ nearby = [
   { location_id = "ancient-poni-path", direction = "South" },
   { location_id = "altar-of-the-sunne", direction = "North" },
 ]
+
+[[vast-poni-canyon.trainer_sections]]
+id = "lower"
+name = "Entrance & Lower Caves"
+story_order = 66
 trainer_ids = [
-  "dulse-4-vast-poni-cavern",
-  "veteran-harry",
   "backpacker-perdy",
-  "ace-trainer-kent-aimee",
   "hiker-zachary",
-  "veteran-lynn",
-  "ace-trainer-junko",
   "scientist-ikaika",
   "punk-girl-anna",
   "punk-guy-adam",
-  "black-belt-curtis",
   "grunt-vast-poni-cavern",
+  "veteran-harry",
+  "ace-trainer-kent-aimee",
+  "black-belt-curtis",
   "black-belt-terry",
   "surfer-joshah",
+]
+
+[[vast-poni-canyon.trainer_sections]]
+id = "upper-trial"
+name = "Upper Caves & Dragon Trial"
+story_order = 66.4
+trainer_ids = [
+  "ace-trainer-junko",
   "ace-trainer-hiroshi",
+  "veteran-lynn",
   "veteran-heather",
   "veteran-eric",
-  "kommo-os-trial",
   "youngster-kenway",
+  "dulse-4-vast-poni-cavern",
+  "kommo-os-trial",
   "totem-kommo-o",
 ]
 
@@ -923,20 +983,32 @@ nearby = [
   { location_id = "tapu-village", direction = "South" },
   { location_id = "alola-pokemon-league", direction = "North" },
 ]
+
+[[mount-lanakila.trainer_sections]]
+id = "lower"
+name = "Base & Lower Cave"
+story_order = 71
 trainer_ids = [
-  "gladion-3-mount-lanakila",
+  "worker-ovid",
   "ace-trainer-seth",
   "ace-trainer-kailee",
-  "veteran-alonsa",
-  "worker-ovid",
   "black-belt-allon-eimar",
   "black-belt-craig-jason",
   "backpacker-peren",
-  "veteran-ella",
   "collector-minty",
   "hiker-anuhea",
+]
+
+[[mount-lanakila.trainer_sections]]
+id = "upper"
+name = "Upper Cave & Gladion"
+story_order = 71.3
+trainer_ids = [
+  "veteran-alonsa",
   "ace-trainer-jada",
   "veteran-breon-kaimana",
+  "veteran-ella",
+  "gladion-3-mount-lanakila",
 ]
 
 [alola-pokemon-league]
@@ -944,14 +1016,33 @@ name = "Pokémon League"
 story_order = 72
 is_encounter_area = false
 nearby = [{ location_id = "mount-lanakila", direction = "South" }]
+
+[[alola-pokemon-league.trainer_sections]]
+id = "elite-four"
+name = "Elite Four"
+story_order = 72
 trainer_ids = [
-  "elite-four-acerola",
-  "elite-four-olivia",
-  "elite-four-kahili",
   "elite-four-molayne",
+  "elite-four-olivia",
+  "elite-four-acerola",
+  "elite-four-kahili",
+]
+
+[[alola-pokemon-league.trainer_sections]]
+id = "champion"
+name = "Champion Hau"
+story_order = 72.1
+trainer_ids = [
   "hau-champ-rowlet",
-  "champion-hau",
   "hau-champ-popplio",
+  "champion-hau",
+]
+
+[[alola-pokemon-league.trainer_sections]]
+id = "rematch"
+name = "Post-Game Rematch"
+story_order = 78.5
+trainer_ids = [
   "elite-four-molayne-rematch",
 ]
 
@@ -1068,6 +1159,7 @@ nearby = [{ location_id = "ulaula-meadow", direction = "South" }]
 
 [iki-town-grand-trial]
 name = "Iki Town (Grand Trial)"
+story_order = 12
 is_encounter_area = false
 trainer_ids = [
   "kahuna-hala",
@@ -1075,6 +1167,7 @@ trainer_ids = [
 
 [battle-buffet]
 name = "Battle Buffet"
+story_order = 72.8
 is_encounter_area = false
 trainer_ids = [
   "ace-trainer-tori",
@@ -1096,6 +1189,7 @@ trainer_ids = [
 
 [kantonian-gym]
 name = "Kantonian Gym"
+story_order = 41.5
 is_encounter_area = false
 trainer_ids = [
   "kantonian-gym-lee",
@@ -1114,6 +1208,7 @@ trainer_ids = [
 
 [malie-city-grand-trial]
 name = "Malie City (Grand Trial)"
+story_order = 58.7
 is_encounter_area = false
 trainer_ids = [
   "kahuna-nanu",
@@ -1121,6 +1216,7 @@ trainer_ids = [
 
 [shady-house]
 name = "Shady House"
+story_order = 58.3
 is_encounter_area = false
 trainer_ids = [
   "grunt-1-shady-house",
@@ -1135,6 +1231,7 @@ trainer_ids = [
 
 [minas-trial]
 name = "Mina's Trial"
+story_order = 69.5
 is_encounter_area = false
 trainer_ids = [
   "captain-mina",
@@ -1147,6 +1244,7 @@ trainer_ids = [
 
 [poni-grand-trial]
 name = "Poni Island (Grand Trial)"
+story_order = 70
 is_encounter_area = false
 trainer_ids = [
   "kahuna-hapu",
@@ -1154,6 +1252,7 @@ trainer_ids = [
 
 [alola-title-defense]
 name = "Pokémon League (Title Defense)"
+story_order = 72.5
 is_encounter_area = false
 trainer_ids = [
   "pokemon-trainer-lillie",
@@ -1163,6 +1262,7 @@ trainer_ids = [
 
 [battle-tree]
 name = "Battle Tree"
+story_order = 81
 is_encounter_area = false
 nearby = [{ location_id = "poni-gauntlet", direction = "South" }]
 trainer_ids = [
@@ -1172,6 +1272,7 @@ trainer_ids = [
 
 [alola-eevee-users]
 name = "Eevee Users (Post-Game)"
+story_order = 73.5
 is_encounter_area = false
 trainer_ids = [
   "glaceon-user-rea",
@@ -1186,6 +1287,7 @@ trainer_ids = [
 
 [alola-postgame-battles]
 name = "Alola Post-Game Battles"
+story_order = 80
 is_encounter_area = false
 trainer_ids = [
   "black-belt-duane",

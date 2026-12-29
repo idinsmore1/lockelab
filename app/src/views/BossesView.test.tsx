@@ -3,11 +3,20 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getBossRoleMeta, getBossSpineColor } from "../components/BossesSection";
+import { POKEMONDB_TYPE_COLORS } from "../components/TypeBadge";
 import { buildDerivedDexIndex } from "../data/dex";
 import { loadTestBundle } from "../data/testBundle";
 import { createNewRun } from "../state/runStore";
-import { SETTINGS_STORAGE_KEY, SettingsProvider, type UiStyle } from "../state/settingsStore";
-import { BossesView, type BossesViewProps } from "./BossesView";
+import { SETTINGS_STORAGE_KEY, SettingsProvider } from "../state/settingsStore";
+import {
+  BOSSES_RAIL_WIDTH_STORAGE_KEY,
+  BossesView,
+  DEFAULT_RAIL_WIDTH,
+  MIN_RAIL_WIDTH,
+  getBossRailMode,
+  getTypePipStyle,
+  type BossesViewProps,
+} from "./BossesView";
 
 const platinumBundle = loadTestBundle("platinum");
 const platinumIndex = buildDerivedDexIndex(platinumBundle);
@@ -63,13 +72,12 @@ describe("BossesView Original vs Lab Split Gauntlet", () => {
   });
 
   function renderBosses(
-    uiStyle: UiStyle,
     overrides: Partial<BossesViewProps> = {},
     settingsExtra: Record<string, unknown> = {},
   ) {
     localStorage.setItem(
       SETTINGS_STORAGE_KEY,
-      JSON.stringify({ version: 1, uiStyle, showLeagueBosses: true, showStoryBattles: true, ...settingsExtra }),
+      JSON.stringify({ version: 1, showLeagueBosses: true, showStoryBattles: true, ...settingsExtra }),
     );
     const run = overrides.run ?? createNewRun(platinumBundle.meta.id, "Platinum Boss Test", ["level-caps"]);
     const props: BossesViewProps = {
@@ -94,14 +102,8 @@ describe("BossesView Original vs Lab Split Gauntlet", () => {
     return props;
   }
 
-  it("keeps Original BossesView with OPPONENT PARTY eyebrow label", () => {
-    renderBosses("original");
-    expect(container.textContent).toContain("Opponent Party (");
-    expect(container.querySelector("aside.ce-sheet")).toBeNull();
-  });
-
   it("renders Lab Split Gauntlet rail with folded progress/filters, role markers, type-only spines/badges, and no OPPONENT PARTY eyebrow", () => {
-    const props = renderBosses("lab");
+    const props = renderBosses();
 
     const rail = container.querySelector("aside.ce-sheet")!;
     expect(rail).not.toBeNull();
@@ -145,6 +147,7 @@ describe("BossesView Original vs Lab Split Gauntlet", () => {
     const desk = container.querySelector('section[aria-label*="prep desk"]')!;
     expect(desk).not.toBeNull();
     expect(desk.className).toContain("ce-sheet");
+    expect(desk.className).toContain("flex-1");
     expect(desk.querySelector(".ce-well")).not.toBeNull();
     // Redundant OPPONENT PARTY eyebrow is omitted in Lab
     expect(desk.textContent?.toUpperCase()).not.toContain("OPPONENT PARTY");
@@ -175,5 +178,70 @@ describe("BossesView Original vs Lab Split Gauntlet", () => {
       wipedBtn.click();
     });
     expect(props.onWipedHere).toHaveBeenCalled();
+  });
+
+  it("maps rail width thresholds and splits dual-type party pips diagonally (top-left -> bottom-right)", () => {
+    expect(getBossRailMode(72)).toBe("icon");
+    expect(getBossRailMode(119)).toBe("icon");
+    expect(getBossRailMode(120)).toBe("compact");
+    expect(getBossRailMode(239)).toBe("compact");
+    expect(getBossRailMode(240)).toBe("standard");
+    expect(getBossRailMode(419)).toBe("standard");
+    expect(getBossRailMode(420)).toBe("wide");
+
+    const monoStyle = getTypePipStyle(["grass"]);
+    expect(monoStyle.backgroundColor).toBe(POKEMONDB_TYPE_COLORS.grass);
+    expect(monoStyle.backgroundImage).toBeUndefined();
+
+    const dualStyle = getTypePipStyle(["grass", "poison"]);
+    expect(dualStyle.backgroundColor).toBe(POKEMONDB_TYPE_COLORS.grass);
+    expect(dualStyle.backgroundImage).toBe(
+      `linear-gradient(135deg, ${POKEMONDB_TYPE_COLORS.grass} 0% 49%, ${POKEMONDB_TYPE_COLORS.poison} 51% 100%)`,
+    );
+  });
+
+  it("resizes the split divider via keyboard/double-click, persists width, and renders diagonal dual-type pips in wide mode", () => {
+    renderBosses();
+
+    const rail = container.querySelector<HTMLElement>("aside.ce-sheet")!;
+    const separator = container.querySelector<HTMLElement>('[role="separator"]')!;
+    expect(separator).not.toBeNull();
+    expect(separator.getAttribute("aria-orientation")).toBe("vertical");
+    expect(separator.getAttribute("aria-valuenow")).toBe(String(DEFAULT_RAIL_WIDTH));
+    expect(rail.getAttribute("data-rail-mode")).toBe("standard");
+    expect(rail.querySelectorAll("[data-party-type-pip]").length).toBe(0);
+
+    // Home collapses to icon strip
+    act(() => {
+      separator.dispatchEvent(new KeyboardEvent("keydown", { key: "Home", bubbles: true }));
+    });
+    expect(rail.getAttribute("data-rail-mode")).toBe("icon");
+    expect(separator.getAttribute("aria-valuenow")).toBe(String(MIN_RAIL_WIDTH));
+    expect(localStorage.getItem(BOSSES_RAIL_WIDTH_STORAGE_KEY)).toBe(String(MIN_RAIL_WIDTH));
+
+    // End expands to wide mode with party type color pips instead of "# mon"
+    act(() => {
+      separator.dispatchEvent(new KeyboardEvent("keydown", { key: "End", bubbles: true }));
+    });
+    expect(rail.getAttribute("data-rail-mode")).toBe("wide");
+    expect(rail.textContent).not.toMatch(/\b\d+\s+mon\b/i);
+
+    const pips = Array.from(rail.querySelectorAll<HTMLSpanElement>("[data-party-type-pip]"));
+    expect(pips.length).toBeGreaterThan(0);
+
+    // Platinum Gardenia has Roserade (Grass / Poison) -> diagonal linear-gradient(135deg, ...)
+    const roseradePip = pips.find((el) => el.title.includes("Roserade"));
+    expect(roseradePip).toBeDefined();
+    expect(roseradePip!.style.backgroundImage).toContain("135deg");
+    expect(roseradePip!.style.backgroundImage).toContain(POKEMONDB_TYPE_COLORS.grass);
+    expect(roseradePip!.style.backgroundImage).toContain(POKEMONDB_TYPE_COLORS.poison);
+
+    // Double-click resets back to default balanced split
+    act(() => {
+      separator.dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
+    });
+    expect(rail.getAttribute("data-rail-mode")).toBe("standard");
+    expect(separator.getAttribute("aria-valuenow")).toBe(String(DEFAULT_RAIL_WIDTH));
+    expect(localStorage.getItem(BOSSES_RAIL_WIDTH_STORAGE_KEY)).toBe(String(DEFAULT_RAIL_WIDTH));
   });
 });

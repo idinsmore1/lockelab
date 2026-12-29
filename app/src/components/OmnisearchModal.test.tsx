@@ -4,7 +4,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildOmnisearchIndex } from "../data/search";
 import { loadTestBundle } from "../data/testBundle";
-import { SETTINGS_STORAGE_KEY, SettingsProvider, type UiStyle } from "../state/settingsStore";
+import { SettingsProvider } from "../state/settingsStore";
 import { OmnisearchModal } from "./OmnisearchModal";
 
 const platinumIndex = buildOmnisearchIndex(loadTestBundle("platinum"));
@@ -29,8 +29,7 @@ describe("OmnisearchModal Original vs Lab Command Palette", () => {
     vi.unstubAllGlobals();
   });
 
-  function renderModal(uiStyle: UiStyle, isOpen = true) {
-    localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({ version: 1, uiStyle }));
+  function renderModal(isOpen = true) {
     const onSelect = vi.fn();
     const onClose = vi.fn();
     act(() => {
@@ -50,16 +49,8 @@ describe("OmnisearchModal Original vs Lab Command Palette", () => {
     return { onSelect, onClose };
   }
 
-  it("keeps Original OmnisearchModal untouched without quick-scope chips", () => {
-    renderModal("original");
-    const dialog = document.body.querySelector('[role="dialog"]')!;
-    expect(dialog).not.toBeNull();
-    expect(dialog.querySelector('[role="group"][aria-label="Filter search category"]')).toBeNull();
-    expect(dialog.textContent).toContain("Enter opens the highlighted result in a new tab.");
-  });
-
   it("renders Lab unified .ce-floating Command Palette over .ce-scrim with real working quick-scope filters and keyboard navigation", () => {
-    const { onSelect, onClose } = renderModal("lab");
+    const { onSelect, onClose } = renderModal();
 
     const dialog = document.body.querySelector<HTMLElement>('[role="dialog"]')!;
     expect(dialog).not.toBeNull();

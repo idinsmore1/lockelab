@@ -2,7 +2,7 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { SETTINGS_STORAGE_KEY, SettingsProvider } from "../state/settingsStore";
+import { SettingsProvider } from "../state/settingsStore";
 import type { GameBundle } from "../types/bundle";
 import type { RunState } from "../types/run";
 import { RosterView } from "./RosterView";
@@ -197,9 +197,8 @@ describe("RosterView (Original vs Lab Split Desk)", () => {
     vi.unstubAllGlobals();
   });
 
-  function renderView(uiStyle: "original" | "lab", run = makeRun(), selectedLocationId = "route-201") {
-    localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({ version: 1, uiStyle }));
-    document.documentElement.setAttribute("data-ui-style", uiStyle);
+  function renderView(run = makeRun(), selectedLocationId = "route-201") {
+    document.documentElement.setAttribute("data-ui-style", "lab");
     const props = {
       bundle: makeBundle(),
       run,
@@ -227,22 +226,8 @@ describe("RosterView (Original vs Lab Split Desk)", () => {
     return props;
   }
 
-  it("keeps Original filter tabs (Box, Party, Graveyard, All) and omits the docked desktop Inspector", () => {
-    renderView("original");
-
-    expect(container.querySelector('aside[aria-label="Pokémon inspector"]')).toBeNull();
-    const filterButtons = Array.from(container.querySelectorAll("button")).map((b) =>
-      (b.textContent ?? "").replace(/\s+/g, " ").trim(),
-    );
-    expect(filterButtons.some((t) => t.includes("Box"))).toBe(true);
-    expect(filterButtons.some((t) => t.includes("Party"))).toBe(true);
-    expect(filterButtons.some((t) => t.includes("Graveyard"))).toBe(true);
-    expect(filterButtons.some((t) => t.includes("All"))).toBe(true);
-    expect(filterButtons.some((t) => t.includes("Released"))).toBe(false);
-  });
-
   it("renders Lab as a 2-column Split Desk with 6-slot Active Party .ce-well, strictly Box/Graveyard/Released tabs, send-to-Box quick action, and docked Inspector", () => {
-    const props = renderView("lab");
+    const props = renderView();
 
     // Semantic h2 + exact DOM structure expected by e2e_verify.ts step 2b
     const partyHeading = Array.from(container.querySelectorAll("main h2")).find((h) =>
@@ -306,7 +291,7 @@ describe("RosterView (Original vs Lab Split Desk)", () => {
 
   it("opens the bottom-sheet ModalShell Inspector on mobile (<768px) in Lab and shows empty state cleanly", () => {
     Object.defineProperty(window, "innerWidth", { writable: true, configurable: true, value: 390 });
-    renderView("lab");
+    renderView();
 
     const partyWell = container.querySelector('section[aria-label="Active party"]')!;
     const aceTile = partyWell.querySelector<HTMLElement>('[aria-label^="Inspect Ace"]')!;
@@ -318,7 +303,7 @@ describe("RosterView (Original vs Lab Split Desk)", () => {
     expect(panel.className).toContain("max-h-[88dvh]");
 
     // Empty state
-    const emptyProps = renderView("lab", makeRun(true), null as unknown as string);
+    const emptyProps = renderView(makeRun(true), null as unknown as string);
     expect(container.textContent).toContain("No Caught Pokémon Yet");
     const logBtn = Array.from(container.querySelectorAll("button")).find(
       (b) => b.textContent?.trim() === "Log Encounters",

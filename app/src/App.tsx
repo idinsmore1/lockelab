@@ -1,8 +1,8 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentType, type ReactElement, type ReactNode } from "react";
 import { flushSync } from "react-dom";
-import { RotateCcw, X } from "lucide-react";
+import { RefreshCw, RotateCcw, X } from "lucide-react";
 import { BattlePrepStickyNote } from "./components/BattlePrepStickyNote";
-import type { CalcTrainerQueue } from "./components/DamageCalcWorkspace";
+import type { CalcResyncAction, CalcTrainerQueue } from "./components/DamageCalcWorkspace";
 import type { EndRunCleanupOptions } from "./components/EndRunModal";
 import { ErrorBoundary, ViewErrorFallback } from "./components/ErrorBoundary";
 import { Footer } from "./components/Footer";
@@ -235,6 +235,22 @@ export function WorkspaceShell({
   const [upNextNotice, setUpNextNotice] = useState<UpNextBossNotice | null>(null);
   const [calcTarget, setCalcTarget] = useState<{ trainerId: string | null; partyIndex?: number; trainerQueue?: CalcTrainerQueue | null }>({ trainerId: null });
   const [calcPlayerRequest, setCalcPlayerRequest] = useState<{ locationId: string; nonce: number } | null>(null);
+  const [calcResyncAction, setCalcResyncAction] = useState<CalcResyncAction | null>(null);
+  const handleCalcResyncActionChange = useCallback((next: CalcResyncAction | null) => {
+    setCalcResyncAction((prev) => {
+      if (prev === next) return prev;
+      if (
+        prev &&
+        next &&
+        prev.label === next.label &&
+        prev.title === next.title &&
+        prev.hasMismatch === next.hasMismatch
+      ) {
+        return { ...next };
+      }
+      return next;
+    });
+  }, []);
   const [selectedRosterLocationId, setSelectedRosterLocationId] = useState<string | null>(null);
   const [rosterInspectorRequest, setRosterInspectorRequest] = useState<{ locationId: string; nonce: number } | null>(null);
   const [focusedBossRequest, setFocusedBossRequest] = useState<{ trainerId: string; seq: number } | null>(null);
@@ -1118,6 +1134,7 @@ export function WorkspaceShell({
                 <>
                   <RunWorkspaceHeader
                     tabKind={activeTab.kind}
+                    gameMeta={bundle.meta}
                     dexIndex={dexIndex}
                     run={activeRun}
                     badgesEarned={badgesEarned}
@@ -1148,6 +1165,21 @@ export function WorkspaceShell({
                   <SaveMonitorBar
                     {...saveMonitorProps}
                     className={showAttentionSaveMonitor ? "" : "hidden md:block"}
+                    extraAction={calcResyncAction ? (
+                      <button
+                        type="button"
+                        onClick={calcResyncAction.onResync}
+                        title={calcResyncAction.title}
+                        className={`inline-flex cursor-pointer items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-medium transition ${FOCUS_RING} ${
+                          calcResyncAction.hasMismatch
+                            ? "border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100 dark:border-amber-400/40 dark:bg-amber-500/15 dark:text-amber-200 dark:hover:bg-amber-500/25"
+                            : "border-slate-200 bg-white/90 text-slate-700 hover:bg-white"
+                        }`}
+                      >
+                        <RefreshCw className="h-3 w-3 shrink-0" aria-hidden="true" />
+                        <span>{calcResyncAction.label}</span>
+                      </button>
+                    ) : undefined}
                   />
                 )}
                 <DamageCalcWorkspace
@@ -1157,6 +1189,8 @@ export function WorkspaceShell({
                   trainerQueue={calcTarget.trainerQueue ?? null} onActivateTrainerQueue={handleActivateTrainerQueue}
                   onClearTrainerQueue={handleClearTrainerQueue} onToggleTrainerBeaten={handleToggleTrainerBeaten}
                   onPinCalcNote={handlePinCalcNote}
+                  resyncInMonitorBar={Boolean(saveMonitor.enabled || linkedFileName || saveMonitor.pendingCandidate)}
+                  onResyncActionChange={handleCalcResyncActionChange}
                   onOpenTab={handleOpenTabAndReturnToTracker}
                 />
               </Suspense>
@@ -1181,8 +1215,6 @@ export function WorkspaceShell({
                   isActive={workspaceMode === "editor"}
                   acceptedSave={acceptedSave}
                   cloudSave={cloudSave}
-                  levelCap={levelCapInfo?.cap ?? null}
-                  levelCapTrainerName={levelCapInfo ? formatTrainerDisplayName(levelCapInfo.trainer) : null}
                   canUseNativePicker={canUseNativePicker}
                   canWriteLinkedFile={canWriteLinkedFile}
                   linkedFileName={linkedFileName}

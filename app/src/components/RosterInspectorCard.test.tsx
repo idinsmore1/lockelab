@@ -6,6 +6,7 @@ import { SETTINGS_STORAGE_KEY, SettingsProvider } from "../state/settingsStore";
 import type { GameBundle } from "../types/bundle";
 import type { RunState } from "../types/run";
 import { RosterInspectorCard } from "./RosterInspectorCard";
+import { getBstBadgeClass } from "./ui";
 
 function makeBundle(): GameBundle {
   return {
@@ -400,5 +401,27 @@ describe("RosterInspectorCard (Lab & Original coexistence)", () => {
     )!;
     act(() => saveNoteBtn.click());
     expect(deadProps.onSetPokemonStatus).toHaveBeenCalledWith("route-201", "dead", "Fell to Roark");
+  });
+
+  it("color-codes the BST badge using BST tier cutoffs with readable contrast text", () => {
+    expect(getBstBadgeClass(299)).toBe("border-black/15 bg-red-600 text-white");
+    expect(getBstBadgeClass(300)).toBe("border-black/15 bg-orange-500 text-[#0f172a]");
+    expect(getBstBadgeClass(349)).toBe("border-black/15 bg-orange-500 text-[#0f172a]");
+    expect(getBstBadgeClass(350)).toBe("border-black/15 bg-amber-400 text-[#0f172a]");
+    expect(getBstBadgeClass(449)).toBe("border-black/15 bg-amber-400 text-[#0f172a]");
+    expect(getBstBadgeClass(450)).toBe("border-black/15 bg-lime-500 text-[#0f172a]");
+    expect(getBstBadgeClass(499)).toBe("border-black/15 bg-lime-500 text-[#0f172a]");
+    expect(getBstBadgeClass(500)).toBe("border-black/15 bg-emerald-500 text-[#0f172a]");
+    expect(getBstBadgeClass(599)).toBe("border-black/15 bg-emerald-500 text-[#0f172a]");
+    expect(getBstBadgeClass(600)).toBe("border-black/15 bg-cyan-500 text-[#0f172a]");
+
+    renderInspector("lab", makeRun());
+    const bstBadge = Array.from(container.querySelectorAll("span")).find(
+      (s) => s.textContent?.trim() === "BST 245",
+    )!;
+    expect(bstBadge).not.toBeUndefined();
+    expect(bstBadge.className).toContain("bg-red-600");
+    expect(bstBadge.className).toContain("text-white");
+    expect(bstBadge.className).not.toContain("rounded-full");
   });
 });

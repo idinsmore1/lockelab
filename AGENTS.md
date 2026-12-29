@@ -171,7 +171,7 @@ what you ran and its actual output. If you skipped something, say so.
   - **Moderate** (a feature in one area, pipeline or TOML schema changes, larger UI work):
     `gemini-4-neon` medium, then `gpt-6.3-astra` medium, then `claude-opus-5-5` medium.
   - **Small** (isolated UI tweaks, copy, single-game data fixes, adding tests):
-    `gemini-4-hydrogen` high, then `gpt-6.3-astra` low, then `claude-sonnet-5-5` medium.
+    `gemini-4-helium` high, then `gpt-6.3-astra` low, then `claude-sonnet-5-5` medium.
 - When unsure of the tier, pick the higher one.
 - **Exception for security reviews:** When the owner asks for a security review, Claude leads:
   `claude-fable-5-2` high orchestrates and `claude-opus-5-5` high does the review.

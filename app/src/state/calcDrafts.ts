@@ -75,6 +75,7 @@ function sanitizeCalcPokemonState(raw: unknown): CalcPokemonState | null {
     boosts: sanitizeBoosts(raw.boosts),
     status,
     curHpPercent,
+    ...(typeof raw.curHp === "number" && Number.isFinite(raw.curHp) && raw.curHp >= 1 ? { curHp: Math.trunc(raw.curHp) } : {}),
     ...(typeof raw.abilityOn === "boolean" ? { abilityOn: raw.abilityOn } : {}),
     ...(typeof raw.useZ === "boolean" ? { useZ: raw.useZ } : {}),
   };

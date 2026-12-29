@@ -341,3 +341,95 @@ def test_encounters_add_preserves_pokeapi_tables_and_does_not_leak_into_replaced
     rnb = build_game_bundle("run-and-bun", games_dir=GAMES_DIR, csv_dir=CSV_DIR)
     assert "trade" not in rnb.locations["rustboro-city"].encounters
     assert "trade" not in rnb.locations["fortree-city"].encounters
+
+
+def test_trainer_sections_derive_trainer_ids_and_serialize_v2(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from lockelab.builder import serialize_v2_bundle
+
+    games_dir = tmp_path / "games"
+    parent_dir = games_dir / "base-game"
+    child_dir = games_dir / "child-game"
+    parent_dir.mkdir(parents=True)
+    child_dir.mkdir(parents=True)
+
+    (parent_dir / "game.toml").write_text(
+        '[game]\nid = "base-game"\nname = "Base"\n'
+        '[game.pokeapi]\nversion = "platinum"\nversion_group = "platinum"\n'
+        'generation = 4\nregion = "sinnoh"\n'
+        '[game.sprites]\nurl_template = "u/{id}"\nfallback_url_template = "f/{id}"\n',
+        encoding="utf-8",
+    )
+    (parent_dir / "routes.toml").write_text(
+        """
+[route-204]
+name = "Route 204"
+story_order = 12
+
+[[route-204.trainer_sections]]
+id = "south"
+name = "South"
+story_order = 12
+trainer_ids = ["lass-sarah", "youngster-tyler"]
+
+[[route-204.trainer_sections]]
+id = "north"
+name = "North"
+story_order = 13.5
+trainer_ids = ["aroma-lady-taylor"]
+""",
+        encoding="utf-8",
+    )
+    (parent_dir / "trainers.toml").write_text(
+        """
+[lass-sarah]
+name = "Sarah"
+trainer_class = "Lass"
+
+[youngster-tyler]
+name = "Tyler"
+trainer_class = "Youngster"
+
+[aroma-lady-taylor]
+name = "Taylor"
+trainer_class = "Aroma Lady"
+""",
+        encoding="utf-8",
+    )
+
+    monkeypatch.setattr(
+        "lockelab.builder.extract_game_data",
+        lambda _csv_dir, _binding: ExtractedPokeApiData(
+            pokemon={}, moves={}, abilities={}, types={}, items={}, natures={}, locations={}
+        ),
+    )
+
+    bundle = build_game_bundle("base-game", games_dir=games_dir, csv_dir=tmp_path)
+    r204 = bundle.locations["route-204"]
+    assert r204.trainer_ids == ["lass-sarah", "youngster-tyler", "aroma-lady-taylor"]
+    assert len(r204.trainer_sections) == 2
+    assert r204.trainer_sections[0].story_order == 12
+    assert r204.trainer_sections[1].story_order == 13.5
+    assert bundle.trainers["lass-sarah"].location_id == "route-204"
+    assert bundle.trainers["aroma-lady-taylor"].location_id == "route-204"
+
+    v2 = serialize_v2_bundle(bundle)
+    assert v2["locations"]["route-204"]["ts"] == [
+        ["south", "South", ["lass-sarah", "youngster-tyler"], 12],
+        ["north", "North", ["aroma-lady-taylor"], 13.5],
+    ]
+
+    # Child overriding trainer_ids clears inherited trainer_sections cleanly
+    (child_dir / "game.toml").write_text(
+        '[game]\nid = "child-game"\nname = "Child"\nextends = "base-game"\n',
+        encoding="utf-8",
+    )
+    (child_dir / "routes.toml").write_text(
+        '[route-204]\ntrainer_ids = ["aroma-lady-taylor"]\n',
+        encoding="utf-8",
+    )
+    child_bundle = build_game_bundle("child-game", games_dir=games_dir, csv_dir=tmp_path)
+    assert child_bundle.locations["route-204"].trainer_sections == []
+    assert child_bundle.locations["route-204"].trainer_ids == ["aroma-lady-taylor"]
+
