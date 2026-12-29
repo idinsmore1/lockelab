@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.3.0](https://github.com/idinsmore1/lockelab/compare/v1.2.0...v1.3.0) (2026-12-29)
+
+
+### Features
+
+* **calc,data,ui:** split routes into ordered trainer sections and polish calc/UI ([cc9c2a5](https://github.com/idinsmore1/lockelab/commit/cc9c2a5fb63c85731d98ec46c04fb932db4af6e0)), refs [#73](https://github.com/idinsmore1/lockelab/issues/73)
+* **calc:** streamline calc UI, roll ledger layouts, and multi-hit selector ([97bfced](https://github.com/idinsmore1/lockelab/commit/97bfcedfa3e203c3fcbf3590d6f0b9b86a89bb2f))
+* **release:** prepare v1.3.0 release notes ([07342f4](https://github.com/idinsmore1/lockelab/commit/07342f4b847377598d6b00274821ea8042af447b))
+* **ui:** improve tracker layout, BST badge, and Save Editor Edge Level ([c2b6c36](https://github.com/idinsmore1/lockelab/commit/c2b6c36c2385974b7c2f5e8d9ee41355308ac5d4))
+
 ## [1.2.0](https://github.com/idinsmore1/lockelab/compare/v1.1.0...v1.2.0) (2026-12-28)
 
 
