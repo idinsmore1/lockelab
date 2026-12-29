@@ -80,7 +80,7 @@ export async function verifyCloudEditor(
         await waitFor('document.body.innerText.includes("Cloud save loaded")',"Current cloud file");
       }
       await click(direct ? "Editor" : "Open in Editor");
-      await click("Trainer & Badges");
+      await click("Trainer");
       await waitFor('Array.from(document.querySelectorAll("label")).some(l=>l.textContent.includes("Money") && l.querySelector("input")?.value==="4200")',"Restored money");
       assert.equal(await evaluate(count),1);
       const preference = `localStorage.getItem(JSON.stringify(["lockelab-backup", (await (await fetch("/api/auth/session")).json()).accountId, "test-run"]))`;
@@ -205,7 +205,7 @@ export async function verifyCloudEditor(
     await waitFor("document.body && !document.documentElement.dataset.beforeReload", "Reload after reconnect");
     await waitFor(watching, "Persistent link after reload");
     await click("Editor");
-    await click("Trainer & Badges");
+    await click("Trainer");
     await waitFor('Array.from(document.querySelectorAll("label")).some(l=>l.textContent.includes("Money") && l.querySelector("input")?.value==="4200")',"Linked money");
     // Real browser file writes -> monitor -> editor -> Worker -> independent session.
     const remote = '(async () => (await fetch("/api/runs/test-run")).json())()';
@@ -234,7 +234,7 @@ export async function verifyCloudEditor(
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(input, "4300");
       input.dispatchEvent(new Event("input", { bubbles:true }));
     })()`);
-    await click("Export .sav");
+    await click("Verify & Export .sav");
     await waitFor(
       `[...document.querySelectorAll("button")].some(b => b.textContent.trim() === "Write to Linked File" && b.disabled)`,
       "Write to Linked File requires emulator-closed acknowledgement",
