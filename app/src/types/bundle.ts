@@ -40,10 +40,14 @@ export interface EncounterEntry {
   pokemon_id: string; min_level: number; max_level: number; rate: number; conditions: string[];
 }
 export interface LocationAreaEntry { id: string; name: string; encounters: Record<string, EncounterEntry[]>; }
+export interface TrainerSectionEntry {
+  id: string; name: string; story_order: number | null; trainer_ids: string[];
+}
 export interface LocationEntry {
   name: string; story_order: number | null; is_encounter_area: boolean;
   nearby: NearbyLocation[]; encounters: Record<string, EncounterEntry[]>;
   areas?: LocationAreaEntry[]; trainer_ids: string[];
+  trainer_sections?: TrainerSectionEntry[];
 }
 export interface TrainerPokemon {
   pokemon_id: string; level: number; ability: string | null; held_item: string | null;
@@ -86,7 +90,8 @@ export interface GameBundleV2 {
   natures: Record<string, [string, (string | null)?, (string | null)?]>;
   locations: Record<string, {
     n: string; so?: number; ea?: 0; nb?: Array<string | [string, string]>;
-    enc?: Record<string, V2EncTuple[]>; ar?: Array<[string, string, Record<string, V2EncTuple[]>]>; tr?: string[];
+    enc?: Record<string, V2EncTuple[]>; ar?: Array<[string, string, Record<string, V2EncTuple[]>]>;
+    tr?: string[]; ts?: Array<[string, string, string[], (number | null)?]>;
   }>;
   trainers: Record<string, {
     n: string; tc?: string; loc?: string; bf?: "doubles" | "multi"; b?: 1;

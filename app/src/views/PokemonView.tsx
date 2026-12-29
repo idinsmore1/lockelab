@@ -1001,7 +1001,7 @@ function PokemonViewImpl({ bundle, dexIndex, run, pokemonSlug, onOpenTab, onOpen
                   <div className="flex flex-wrap items-center gap-2"><h3 className="text-lg font-bold text-slate-900">{selectedMove.name}</h3><TypeBadge type={selectedMove.type} onClick={() => onOpenTab("type", selectedMove.type, bundle.types[selectedMove.type]?.name ?? toTitle(selectedMove.type))} /><CategoryBadge category={selectedMove.category} /></div>
                   <p className="mt-2 text-sm leading-relaxed text-slate-600">{selectedMove.short_effect || "No description available."}</p>
                   <div className="mt-4 border-t border-slate-200/80 pt-3.5"><MetaGrid items={moveMeta} colsClass="grid-cols-2 gap-x-4 gap-y-3" valueClass="text-sm" /></div>
-                  <div className="mt-4 border-t border-slate-200/80 pt-3"><p className="text-xs text-slate-500">Values shown are for {bundle.meta.name}.</p><button type="button" onClick={() => onOpenTab("move", selectedRow.moveSlug, selectedMove.name)} className="mt-2 inline-flex cursor-pointer items-center text-sm font-medium text-indigo-700 hover:text-indigo-900">View all learners →</button></div>
+                  <div className="mt-4 border-t border-slate-200/80 pt-3"><button type="button" onClick={() => onOpenTab("move", selectedRow.moveSlug, selectedMove.name)} className="inline-flex cursor-pointer items-center text-sm font-medium text-indigo-700 hover:text-indigo-900">View all learners →</button></div>
                 </div>
               ) : <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-4 text-sm text-slate-500">Select a move from the table to inspect its details.</div>}
             </div>

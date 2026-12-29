@@ -78,10 +78,22 @@ nearby = [
   { location_id = "rustboro-city", direction = "North" },
   { location_id = "hoenn-route-105", direction = "South" },
 ]
+
+[[hoenn-route-104.trainer_sections]]
+id = "south"
+name = "South"
+story_order = 8
 trainer_ids = [
   "youngster-billy",
-  "rich-boy-winston",
   "lady-cindy",
+]
+
+[[hoenn-route-104.trainer_sections]]
+id = "north"
+name = "North"
+story_order = 9.5
+trainer_ids = [
+  "rich-boy-winston",
   "lass-haley",
   "twins-gina-mia",
   "fisherman-ivan",
@@ -247,15 +259,27 @@ nearby = [
   { location_id = "new-mauville", direction = "East" },
   { location_id = "mauville-city", direction = "North" },
 ]
+
+[[hoenn-route-110.trainer_sections]]
+id = "main"
+name = "Main (Lower Road)"
+story_order = 22
 trainer_ids = [
   "pokefan-isabel",
   "youngster-timmy",
-  "rival-2-mudkip-r110",
-  "rival-2-treecko-r110",
-  "rival-2-torchic-r110",
   "collector-edwin",
   "psychic-edward",
   "fisherman-dale",
+  "rival-2-mudkip-r110",
+  "rival-2-treecko-r110",
+  "rival-2-torchic-r110",
+]
+
+[[hoenn-route-110.trainer_sections]]
+id = "cycling-road"
+name = "Cycling Road"
+story_order = 23.5
+trainer_ids = [
   "triathlete-jacob",
   "triathlete-jasmine",
   "triathlete-benjamin",
@@ -307,13 +331,32 @@ nearby = [
   { location_id = "hoenn-route-112", direction = "West" },
   { location_id = "hoenn-route-113", direction = "North" },
 ]
+
+[[hoenn-route-111.trainer_sections]]
+id = "south"
+name = "South"
+story_order = 26
 trainer_ids = [
   "interviewer-gabby-ty-1",
   "picnicker-irene",
   "camper-travis",
+]
+
+[[hoenn-route-111.trainer_sections]]
+id = "north"
+name = "North"
+story_order = 28.5
+trainer_ids = [
   "cooltrainer-wilton",
   "cooltrainer-brooke",
   "black-belt-daisuke",
+]
+
+[[hoenn-route-111.trainer_sections]]
+id = "desert"
+name = "Desert (Go-Goggles)"
+story_order = 35.8
+trainer_ids = [
   "camper-cliff",
   "picnicker-heidi",
   "camper-drew",
@@ -321,6 +364,7 @@ trainer_ids = [
   "picnicker-becky",
   "interviewer-gabby-ty-6",
 ]
+
 [hoenn-route-112]
 story_order = 27
 nearby = [
@@ -431,10 +475,22 @@ nearby = [
   { location_id = "meteor-falls", direction = "North" },
   { location_id = "rustboro-city", direction = "South" },
 ]
+
+[[hoenn-route-115.trainer_sections]]
+id = "south"
+name = "South"
+story_order = 32.5
 trainer_ids = [
   "battle-girl-cyndy",
   "black-belt-nob",
   "collector-hector",
+]
+
+[[hoenn-route-115.trainer_sections]]
+id = "north"
+name = "North (Surf)"
+story_order = 36.8
+trainer_ids = [
   "black-belt-koichi",
   "expert-timothy",
 ]
@@ -467,6 +523,11 @@ nearby = [
   { location_id = "hoenn-route-118", direction = "South" },
   { location_id = "fortree-city", direction = "East" },
 ]
+
+[[hoenn-route-119.trainer_sections]]
+id = "south"
+name = "South / Lower"
+story_order = 39
 trainer_ids = [
   "bug-catcher-kent",
   "bug-maniac-donald",
@@ -478,13 +539,20 @@ trainer_ids = [
   "pokemon-ranger-catherine",
   "pokemon-ranger-jackson",
   "bird-keeper-phil",
+]
+
+[[hoenn-route-119.trainer_sections]]
+id = "north"
+name = "North / Upper"
+story_order = 39.7
+trainer_ids = [
   "bird-keeper-hugh",
   "ninja-boy-takashi",
+  "ninja-boy-yasu",
+  "ninja-boy-hideo",
   "rival-3-mudkip-r119",
   "rival-3-torchic-r119",
   "rival-3-treecko-r119",
-  "ninja-boy-yasu",
-  "ninja-boy-hideo",
 ]
 
 [fortree-city]
@@ -553,15 +621,28 @@ nearby = [
 [mt-pyre]
 story_order = 45
 nearby = [{ location_id = "hoenn-route-122", direction = "Outside" }]
+
+[[mt-pyre.trainer_sections]]
+id = "interior-lower"
+name = "Interior (2F–3F)"
+story_order = 45
 trainer_ids = [
   "pokemaniac-mark",
   "young-couple-dez-luke",
   "psychic-kayla",
   "psychic-william",
+]
+
+[[mt-pyre.trainer_sections]]
+id = "interior-upper"
+name = "Interior (4F–6F)"
+story_order = 45.2
+trainer_ids = [
   "black-belt-atsushi",
   "hex-maniac-tasha",
   "hex-maniac-valerie",
 ]
+
 [hoenn-route-123]
 story_order = 46
 nearby = [
@@ -821,15 +902,34 @@ nearby = [{ location_id = "hoenn-route-120", direction = "East" }]
 [hoenn-victory-road]
 story_order = 69
 nearby = [{ location_id = "ever-grande-city", direction = "North" }]
+
+[[hoenn-victory-road.trainer_sections]]
+id = "1f"
+name = "1F"
+story_order = 69
 trainer_ids = [
   "cooltrainer-hope",
   "cooltrainer-albert",
+  "cooltrainer-edgar",
+]
+
+[[hoenn-victory-road.trainer_sections]]
+id = "b1f"
+name = "B1F"
+story_order = 69.2
+trainer_ids = [
   "cooltrainer-samuel",
   "cooltrainer-julie",
   "cooltrainer-owen",
   "cooltrainer-caroline",
-  "cooltrainer-edgar",
   "cooltrainer-michelle",
+]
+
+[[hoenn-victory-road.trainer_sections]]
+id = "b2f"
+name = "B2F & Exit"
+story_order = 69.4
+trainer_ids = [
   "cooltrainer-vito",
   "cooltrainer-shannon",
   "wally-2-victory-road",
@@ -864,6 +964,7 @@ nearby = [{ location_id = "lilycove-city", direction = "Ferry" }]
 
 [weather-institute]
 name = "Weather Institute"
+story_order = 39.4
 is_encounter_area = false
 trainer_ids = [
   "magma-grunt-1-weather-institute",
@@ -875,6 +976,7 @@ trainer_ids = [
 
 [trick-house]
 name = "Trick House"
+story_order = 22.5
 is_encounter_area = false
 trainer_ids = [
   "lass-sally",
@@ -902,6 +1004,7 @@ trainer_ids = [
 
 [ss-tidal]
 name = "S.S. Tidal"
+story_order = 71.5
 is_encounter_area = false
 trainer_ids = [
   "young-couple-lea-jed",
@@ -916,6 +1019,7 @@ trainer_ids = [
 
 [rustboro-gym]
 name = "Rustboro Gym"
+story_order = 10.5
 is_encounter_area = false
 trainer_ids = [
   "youngster-josh",
@@ -925,6 +1029,7 @@ trainer_ids = [
 
 [dewford-gym]
 name = "Dewford Gym"
+story_order = 15.5
 is_encounter_area = false
 trainer_ids = [
   "battle-girl-laura",
@@ -935,6 +1040,7 @@ trainer_ids = [
 
 [mauville-gym]
 name = "Mauville Gym"
+story_order = 25.5
 is_encounter_area = false
 trainer_ids = [
   "guitarist-kirk",
@@ -946,6 +1052,7 @@ trainer_ids = [
 
 [lavaridge-gym]
 name = "Lavaridge Gym"
+story_order = 35.5
 is_encounter_area = false
 trainer_ids = [
   "kindler-cole",
@@ -958,6 +1065,7 @@ trainer_ids = [
 
 [petalburg-gym]
 name = "Petalburg Gym"
+story_order = 36.5
 is_encounter_area = false
 trainer_ids = [
   "cooltrainer-mary",
@@ -972,6 +1080,7 @@ trainer_ids = [
 
 [fortree-gym]
 name = "Fortree Gym"
+story_order = 40.5
 is_encounter_area = false
 trainer_ids = [
   "bird-keeper-jared",
@@ -983,6 +1092,7 @@ trainer_ids = [
 
 [mossdeep-gym]
 name = "Mossdeep Gym"
+story_order = 52.5
 is_encounter_area = false
 trainer_ids = [
   "psychic-preston",
@@ -996,6 +1106,7 @@ trainer_ids = [
 
 [sootopolis-gym]
 name = "Sootopolis Gym"
+story_order = 58.5
 is_encounter_area = false
 trainer_ids = [
   "beauty-tiffany",
@@ -1011,6 +1122,7 @@ trainer_ids = [
 
 [slateport-oceanic-museum]
 name = "Oceanic Museum"
+story_order = 21.5
 is_encounter_area = false
 trainer_ids = [
   "magma-grunt-slateport-meseum",
@@ -1019,6 +1131,7 @@ trainer_ids = [
 
 [winstrate-house]
 name = "Winstrate Family House"
+story_order = 26.1
 is_encounter_area = false
 trainer_ids = [
   "winstrate-victor",
@@ -1029,6 +1142,7 @@ trainer_ids = [
 
 [mt-pyre-summit]
 name = "Mt. Pyre Summit"
+story_order = 45.5
 is_encounter_area = false
 trainer_ids = [
   "magma-grunt-1-mt-pyre",
@@ -1038,6 +1152,7 @@ trainer_ids = [
 
 [mt-chimney-post-raid]
 name = "Mt. Chimney (Post-Raid)"
+story_order = 33.5
 is_encounter_area = false
 trainer_ids = [
   "beauty-shirley",

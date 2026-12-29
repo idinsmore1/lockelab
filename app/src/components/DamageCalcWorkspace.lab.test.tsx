@@ -199,10 +199,11 @@ describe("DamageCalcWorkspace — Lab Classic (#62)", () => {
     expect(ledger).not.toBeNull();
     expect(ledger!.className).toContain("ce-sheet");
 
-    // Shared header contains Speed Check (accessible full text + compact mobile span)
+    // Shared header contains Speed Check (accessible full text + compact mobile span); redundant HP labels removed from header & columns
     expect(ledger!.textContent).toContain("Speed Check:");
     expect(ledger!.textContent).toMatch(/Spe\s+\d+/);
-    expect(ledger!.textContent).toMatch(/HP\s+\d+/);
+    expect(ledger!.firstElementChild!.textContent).not.toMatch(/\bHP\b/);
+    expect(ledger!.textContent).not.toContain("Target HP:");
 
     // Inline proportional damage bars (min fill + max range + 50% tick)
     const damageBars = ledger!.querySelectorAll('[data-testid="damage-bar"]');

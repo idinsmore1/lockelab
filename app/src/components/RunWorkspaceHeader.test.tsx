@@ -42,6 +42,7 @@ describe("RunWorkspaceHeader Original vs Lab", () => {
     const levelCapInfo = getActiveLevelCapInfo(platinumBundle, platinumIndex, run);
     const props: RunWorkspaceHeaderProps = {
       tabKind: "run",
+      gameMeta: platinumBundle.meta,
       dexIndex: platinumIndex,
       run,
       badgesEarned: getBadgesEarned(platinumIndex, run.beatenTrainers),
@@ -88,6 +89,8 @@ describe("RunWorkspaceHeader Original vs Lab", () => {
     expect(nextBtn.textContent).toContain("Up Next");
     expect(nextBtn.textContent).toContain(`Lv. ${props.levelCapInfo!.cap}`);
     expect(nextBtn.textContent).not.toContain("Cap ");
+    const spriteImg = nextBtn.querySelector<HTMLImageElement>('img[alt*="portrait"]');
+    expect(spriteImg).not.toBeNull();
 
     // Clicking Up Next dispatches the boss trainer id and display name
     act(() => {

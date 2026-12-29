@@ -93,9 +93,21 @@ nearby = [
   { location_id = "sinnoh-route-203", direction = "West" },
   { location_id = "oreburgh-city", direction = "East" },
 ]
+
+[[oreburgh-gate.trainer_sections]]
+id = "1f"
+name = "1F"
+story_order = 9
 trainer_ids = [
   "camper-curtis",
   "picknicker-diana",
+]
+
+[[oreburgh-gate.trainer_sections]]
+id = "b1f"
+name = "B1F"
+story_order = 44.8
+trainer_ids = [
   "veteran-grant",
 ]
 
@@ -139,10 +151,22 @@ nearby = [
   { location_id = "ravaged-path", direction = "North" },
   { location_id = "floaroma-town", direction = "North" },
 ]
+
+[[sinnoh-route-204.trainer_sections]]
+id = "south"
+name = "South"
+story_order = 12
 trainer_ids = [
   "lass-sarah",
   "youngster-tyler",
   "lass-samantha",
+]
+
+[[sinnoh-route-204.trainer_sections]]
+id = "north"
+name = "North"
+story_order = 13.5
+trainer_ids = [
   "aroma-lady-taylor",
   "bug-catcher-brandon",
   "twins-liv-liz",
@@ -191,6 +215,11 @@ nearby = [
   { location_id = "eterna-city", direction = "East" },
   { location_id = "fuego-ironworks", direction = "North" },
 ]
+
+[[sinnoh-route-205.trainer_sections]]
+id = "south"
+name = "South"
+story_order = 17
 trainer_ids = [
   "camper-jacob",
   "hiker-daniel",
@@ -200,6 +229,13 @@ trainer_ids = [
   "hiker-nicholas",
   "battle-girl-kelsey",
   "picknicker-karina",
+]
+
+[[sinnoh-route-205.trainer_sections]]
+id = "north"
+name = "North"
+story_order = 18.5
+trainer_ids = [
   "fisherman-joseph",
   "fisherma-andrew",
   "fisherman-zachary",
@@ -246,10 +282,22 @@ nearby = [
   { location_id = "mt-coronet", direction = "East" },
   { location_id = "celestic-town", direction = "East" },
 ]
+
+[[sinnoh-route-211.trainer_sections]]
+id = "west"
+name = "West"
+story_order = 21
 trainer_ids = [
   "ninja-boy-zach",
   "hiker-louis",
   "bird-keeper-alexandra",
+]
+
+[[sinnoh-route-211.trainer_sections]]
+id = "east"
+name = "East"
+story_order = 43.8
+trainer_ids = [
   "black-belt-sean",
   "bird-keeper-katherine",
   "ruin-maniac-harry",
@@ -316,14 +364,33 @@ nearby = [
   { location_id = "sinnoh-route-216", direction = "North" },
   { location_id = "spear-pillar", direction = "North" },
 ]
+
+[[mt-coronet.trainer_sections]]
+id = "3f-4f"
+name = "3F–4F"
+story_order = 57.5
 trainer_ids = [
   "grunt-1-mt-cornet-3f",
   "grunt-2-mt-cornet-3f",
   "grunt-3-mt-cornet-4f",
   "grunt-4-mt-cornet-4f",
+]
+
+[[mt-coronet.trainer_sections]]
+id = "tunnel"
+name = "Tunnel"
+story_order = 57.6
+trainer_ids = [
   "grunt-5-mt-cornet-tunnel",
   "grunt-6-mt-cornet-tunnel",
   "grunt-7-mt-cornet-tunnel",
+]
+
+[[mt-coronet.trainer_sections]]
+id = "5f-6f"
+name = "5F–6F"
+story_order = 57.7
+trainer_ids = [
   "grunt-8-mt-cornet-5f",
   "grunt-9-mt-cornet-5f",
   "grunt-10-mt-cornet-6f",
@@ -378,11 +445,30 @@ trainer_ids = [
 [lost-tower]
 story_order = 29
 nearby = [{ location_id = "sinnoh-route-209", direction = "West" }]
+
+[[lost-tower.trainer_sections]]
+id = "2f"
+name = "2F"
+story_order = 29
 trainer_ids = [
   "youngster-oliver",
   "roughneck-kirby",
+]
+
+[[lost-tower.trainer_sections]]
+id = "3f"
+name = "3F"
+story_order = 29.1
+trainer_ids = [
   "pokefan-leonard",
   "pokefan-rebekah",
+]
+
+[[lost-tower.trainer_sections]]
+id = "4f"
+name = "4F"
+story_order = 29.2
+trainer_ids = [
   "beth-bob",
   "mike-nat",
 ]
@@ -411,6 +497,11 @@ nearby = [
   { location_id = "sinnoh-route-215", direction = "East" },
   { location_id = "celestic-town", direction = "West" },
 ]
+
+[[sinnoh-route-210.trainer_sections]]
+id = "south"
+name = "South"
+story_order = 32
 trainer_ids = [
   "jogger-wyatt",
   "rancho-marco",
@@ -421,6 +512,13 @@ trainer_ids = [
   "waitress-kati",
   "collector-fernando",
   "collector-edwin",
+]
+
+[[sinnoh-route-210.trainer_sections]]
+id = "north"
+name = "North"
+story_order = 43.5
+trainer_ids = [
   "ninja-boy-fabian",
   "ninja-boy-brennan",
   "ninja-boy-bruce",
@@ -537,6 +635,11 @@ nearby = [
   { location_id = "trophy-garden", direction = "North" },
   { location_id = "hearthome-city", direction = "North" },
 ]
+
+[[sinnoh-route-212.trainer_sections]]
+id = "south"
+name = "South"
+story_order = 42
 trainer_ids = [
   "ranger-jeffery",
   "ranger-allison",
@@ -550,6 +653,13 @@ trainer_ids = [
   "ranger-taylor",
   "scientist-shaun",
   "lady-sabrina",
+]
+
+[[sinnoh-route-212.trainer_sections]]
+id = "north"
+name = "North"
+story_order = 42.5
+trainer_ids = [
   "policeman-bobby",
   "policeman-alex",
   "policeman-dylan",
@@ -601,11 +711,23 @@ trainer_ids = [
 [iron-island]
 story_order = 51
 nearby = [{ location_id = "canalave-city", direction = "East" }]
+
+[[iron-island.trainer_sections]]
+id = "b1f"
+name = "B1F"
+story_order = 51
 trainer_ids = [
   "camper-lawrence",
   "picknicker-summer",
   "worker-willy",
   "worker-braden",
+]
+
+[[iron-island.trainer_sections]]
+id = "b2f-riley"
+name = "B2F (with Riley)"
+story_order = 51.5
+trainer_ids = [
   "hiker-damon",
   "hiker-maurice",
   "black-belt-kendal",
@@ -754,16 +876,35 @@ nearby = [
   { location_id = "sinnoh-pokemon-league", direction = "North" },
   { location_id = "sinnoh-route-224", direction = "East" },
 ]
+
+[[sinnoh-victory-road.trainer_sections]]
+id = "1f"
+name = "1F"
+story_order = 62
 trainer_ids = [
   "psychic-bryce",
   "bird-keeper-hana",
   "ace-trainer-mariah",
+]
+
+[[sinnoh-victory-road.trainer_sections]]
+id = "2f"
+name = "2F"
+story_order = 62.1
+trainer_ids = [
   "ace-trainer-omar",
   "ace-trainer-sydney",
   "veteran-clayton",
   "al-kay",
   "black-belt-miles",
   "psychic-valencia",
+]
+
+[[sinnoh-victory-road.trainer_sections]]
+id = "b1f"
+name = "B1F"
+story_order = 62.2
+trainer_ids = [
   "jo-pat",
   "ace-trainer-henry",
   "dragon-tamer-ondrej",
@@ -1070,6 +1211,7 @@ nearby = [
 
 [oreburgh-gym]
 name = "Oreburgh Gym"
+story_order = 11.5
 is_encounter_area = false
 trainer_ids = [
   "youngster-jonathon",
@@ -1079,6 +1221,7 @@ trainer_ids = [
 
 [eterna-gym]
 name = "Eterna Gym"
+story_order = 20.2
 is_encounter_area = false
 trainer_ids = [
   "lass-caroline",
@@ -1090,6 +1233,7 @@ trainer_ids = [
 
 [tg-eterna-bldg]
 name = "Team Galactic Eterna Building"
+story_order = 20.5
 is_encounter_area = false
 trainer_ids = [
   "grunt-1-tgeb-1f",
@@ -1103,6 +1247,7 @@ trainer_ids = [
 
 [hearthome-gym]
 name = "Hearthome Gym"
+story_order = 44.5
 is_encounter_area = false
 trainer_ids = [
   "youngster-donny",
@@ -1118,6 +1263,7 @@ trainer_ids = [
 
 [veilstone-gym]
 name = "Veilstone Gym"
+story_order = 34.5
 is_encounter_area = false
 trainer_ids = [
   "black-belt-darren",
@@ -1129,6 +1275,7 @@ trainer_ids = [
 
 [galactic-hq]
 name = "Team Galactic HQ"
+story_order = 57.2
 is_encounter_area = false
 trainer_ids = [
   "grunt-1-galactic-warehouse",
@@ -1149,6 +1296,7 @@ trainer_ids = [
 
 [pastoria-gym]
 name = "Pastoria Gym"
+story_order = 40.5
 is_encounter_area = false
 trainer_ids = [
   "tuber-jacky",
@@ -1162,6 +1310,7 @@ trainer_ids = [
 
 [canalave-gym]
 name = "Canalave Gym"
+story_order = 50.5
 is_encounter_area = false
 trainer_ids = [
   "black-belt-ricky",
@@ -1176,6 +1325,7 @@ trainer_ids = [
 
 [snowpoint-gym]
 name = "Snowpoint Gym"
+story_order = 56.5
 is_encounter_area = false
 trainer_ids = [
   "ace-trainer-anton",
@@ -1189,6 +1339,7 @@ trainer_ids = [
 
 [sunyshore-gym]
 name = "Sunyshore Gym"
+story_order = 60.5
 is_encounter_area = false
 trainer_ids = [
   "school-kid-tiera",
@@ -1204,6 +1355,7 @@ trainer_ids = [
 
 [trainers-school]
 name = "Trainers' School"
+story_order = 7.5
 is_encounter_area = false
 trainer_ids = [
   "school-kid-christine",
@@ -1212,6 +1364,7 @@ trainer_ids = [
 
 [pokemon-league-entrance]
 name = "Pokémon League Entrance"
+story_order = 62.5
 is_encounter_area = false
 trainer_ids = [
   "rival-5-chimchar-pokemon-league",

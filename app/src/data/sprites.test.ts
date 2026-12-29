@@ -422,4 +422,46 @@ describe("multi-generation trainer sprite resolution", () => {
     expect(getDualTrainerSpriteUrls({ generation: 7 }, { name: "Faba & Aether Employee" })?.map(u => u.primary))
       .toEqual([showdown("faba"), showdown("aetheremployee")]);
   });
+
+  it("uses actual Showdown sprite variants for Gen 4 classes and named trainers", () => {
+    const showdown = (slug: string) => `https://play.pokemonshowdown.com/sprites/trainers/${slug}.png`;
+    const pt = { generation: 4, region: "sinnoh", id: "platinum" };
+
+    // Classes with no -gen4 sprite on Showdown must resolve directly to their unversioned PNG
+    expect(
+      getTrainerSpriteUrls(pt, { name: "Taylor", trainer_class: "Aroma Lady", is_boss: false, badge_number: null })?.primary,
+    ).toBe(showdown("aromalady"));
+    expect(
+      getTrainerOverworldSpriteUrls(pt, { name: "Taylor", trainer_class: "Aroma Lady", is_boss: false, badge_number: null })?.fallback,
+    ).toBe(showdown("aromalady"));
+
+    // Classes that only have -gen4dp (no -gen4) must use -gen4dp directly
+    expect(
+      getTrainerSpriteUrls(pt, { name: "Brandon", trainer_class: "Bug Catcher", is_boss: false, badge_number: null })?.primary,
+    ).toBe(showdown("bugcatcher-gen4dp"));
+    expect(
+      getTrainerSpriteUrls(pt, { name: "Cyndy", trainer_class: "Beauty", is_boss: false, badge_number: null })?.primary,
+    ).toBe(showdown("beauty-gen4dp"));
+    expect(
+      getTrainerSpriteUrls(pt, { name: "Alexandra", trainer_class: "Bird Keeper", is_boss: false, badge_number: null })?.primary,
+    ).toBe(showdown("birdkeeper-gen4dp"));
+    expect(
+      getTrainerSpriteUrls(pt, { name: "Mike & Nat", trainer_class: "Young Couple", is_boss: false, badge_number: null })?.primary,
+    ).toBe(showdown("youngcouple-gen4dp"));
+
+    // Named Gen 4 trainers: Cynthia has -gen4; Lance, Clair, Blue, and Red use unversioned PNGs
+    expect(
+      getTrainerSpriteUrls(pt, { name: "Cynthia", trainer_class: "Champion", is_boss: true, badge_number: null })?.primary,
+    ).toBe(showdown("cynthia-gen4"));
+    for (const [name, trainer_class, slug] of [
+      ["Lance", "Champion", "lance"],
+      ["Clair", "Leader", "clair"],
+      ["Blue", "Leader", "blue"],
+      ["Red", "Pokémon Trainer", "red"],
+    ] as const) {
+      expect(
+        getTrainerSpriteUrls({ generation: 4, region: "johto", id: "heartgold" }, { name, trainer_class, is_boss: true, badge_number: null })?.primary,
+      ).toBe(showdown(slug));
+    }
+  });
 });

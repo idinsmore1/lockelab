@@ -1,7 +1,6 @@
 # Wild encounter tables for Pokémon Renegade Platinum,
 # preserving Platinum's story_order and nearby graph.
-# Old vanilla Platinum trainer_ids are cleared so Renegade Platinum's
-# trainers.toml populates them cleanly via location_id.
+# Explicit walkthrough fight order and trainer_sections for Renegade Platinum.
 
 [acuity-lakefront]
 is_encounter_area = true
@@ -36,9 +35,13 @@ poke-radar = [
 ]
 
 [canalave-city]
-trainer_ids = []
 is_encounter_area = true
 story_order = 48
+trainer_ids = [
+  "rival-5-piplup-canalave",
+  "rival-5-turtwig-canalave",
+  "rival-5-chimchar-canalave",
+]
 
 [canalave-city.encounters]
 surf = [
@@ -64,9 +67,13 @@ super-rod = [
 ]
 
 [celestic-town]
-trainer_ids = []
 is_encounter_area = true
 story_order = 42
+trainer_ids = [
+  "galactic-grunt11",
+  "galactic-boss-cyrus-1-celestic",
+  "ace-trainer-grayson",
+]
 
 [celestic-town.encounters]
 surf = [
@@ -120,9 +127,20 @@ gift = [
 ]
 
 [eterna-forest]
-trainer_ids = []
 is_encounter_area = true
 story_order = 19
+trainer_ids = [
+  "story-cheryl-eterna-forest",
+  "bug-catcher-jack",
+  "lass-briana",
+  "psychic-lindsey",
+  "psychic-elijah",
+  "bug-catcher-phillip",
+  "bug-catcher-donald",
+  "psychic-kody",
+  "psychic-rachael",
+  "pkmn-trainer-cheryl",
+]
 
 [[eterna-forest.areas]]
 id = "eterna-forest-interior"
@@ -163,12 +181,24 @@ honey-tree = [
 ]
 
 [fight-area]
-trainer_ids = []
+story_order = 66.5
+trainer_ids = [
+  "tower-tycoon-palmer2",
+  "leader-volkner3",
+  "elite-four-flint3",
+  "pkmn-trainer-barry-fight-area-piplup",
+  "pkmn-trainer-barry-fight-area-turtwig",
+  "pkmn-trainer-barry-fight-area-chimchar",
+]
 
 [floaroma-meadow]
-trainer_ids = []
 is_encounter_area = true
 story_order = 16
+trainer_ids = [
+  "galactic-grunt1",
+  "galactic-grunt2",
+  "lass-sal",
+]
 
 [floaroma-meadow.encounters]
 honey-tree = [
@@ -182,9 +212,10 @@ honey-tree = [
 [floaroma-town]
 name = "Floaroma Town"
 is_encounter_area = true
-trainer_ids = []
-
 story_order = 15
+trainer_ids = [
+  "reporter-jenny",
+]
 
 [floaroma-town.encounters]
 gift = [
@@ -197,9 +228,13 @@ gift = [
 _delete = true
 
 [fuego-ironworks]
-trainer_ids = []
 is_encounter_area = true
 story_order = 43
+trainer_ids = [
+  "worker-dillan",
+  "worker-holden-1",
+  "worker-conrad",
+]
 
 [fuego-ironworks.encounters]
 walk = [
@@ -388,14 +423,50 @@ super-rod = [
 is_encounter_area = false
 encounters = {}
 areas = []
-trainer_ids = []
-
 story_order = 27
+trainer_ids = [
+  "youngster-roland",
+  "lass-carrie",
+  "youngster-norman",
+  "rival-3-piplup-hearthome",
+  "rival-3-turtwig-hearthome",
+  "rival-3-chimchar-hearthome",
+]
 
 [iron-island]
-trainer_ids = []
 is_encounter_area = true
 story_order = 49
+
+[[iron-island.trainer_sections]]
+id = "b1f"
+name = "B1F"
+story_order = 49
+trainer_ids = [
+  "camper-lawrence",
+  "picnicker-summer",
+  "worker-noel",
+  "worker-braden",
+]
+
+[[iron-island.trainer_sections]]
+id = "b2f-riley"
+name = "B2F (with Riley)"
+story_order = 49.5
+trainer_ids = [
+  "story-riley-iron-island",
+  "hiker-damon",
+  "hiker-maurice",
+  "black-belt-kendal",
+  "battle-girl-tyler",
+  "worker-brendon",
+  "worker-quentin",
+  "ace-trainer-jonah",
+  "ace-trainer-brenda",
+  "galactic-grunt49",
+  "galactic-grunt50",
+  "pkmn-trainer-riley",
+  "scientist-julian",
+]
 
 [[iron-island.areas]]
 id = "iron-island-inside-1f-b1f"
@@ -489,10 +560,19 @@ gift-egg = [
 ]
 
 [jubilife-city]
-trainer_ids = []
 is_encounter_area = true
 
 story_order = 7
+trainer_ids = [
+  "galactic-grunt10",
+  "galactic-grunt9",
+  "dawn-jubilife-partner-piplup",
+  "dawn-jubilife-partner-turtwig",
+  "dawn-jubilife-partner-chimchar",
+  "lucas-jubilife-partner-piplup",
+  "lucas-jubilife-partner-turtwig",
+  "lucas-jubilife-partner-chimchar",
+]
 
 [jubilife-city.encounters]
 gift = [
@@ -562,9 +642,14 @@ super-rod = [
 ]
 
 [lake-valor]
-trainer_ids = []
 is_encounter_area = true
 story_order = 50
+trainer_ids = [
+  "galactic-grunt12",
+  "galactic-grunt13",
+  "galactic-grunt20",
+  "commander-saturn-2-lake-valor",
+]
 
 [lake-valor.encounters]
 walk = [
@@ -602,9 +687,15 @@ super-rod = [
 ]
 
 [lake-verity]
-trainer_ids = []
 is_encounter_area = true
 story_order = 4
+trainer_ids = [
+  "galactic-grunt15",
+  "galactic-grunt22",
+  "galactic-grunt14",
+  "galactic-grunt21",
+  "commander-mars-2-lake-verity",
+]
 
 [lake-verity.encounters]
 walk = [
@@ -645,9 +736,36 @@ super-rod = [
 ]
 
 [lost-tower]
-trainer_ids = []
 is_encounter_area = true
 story_order = 29
+
+[[lost-tower.trainer_sections]]
+id = "2f"
+name = "2F"
+story_order = 29
+trainer_ids = [
+  "youngster-oliver",
+  "roughneck-kirby",
+]
+
+[[lost-tower.trainer_sections]]
+id = "3f"
+name = "3F"
+story_order = 29.1
+trainer_ids = [
+  "pokefan-leonard",
+  "pokefan-rebekah",
+]
+
+[[lost-tower.trainer_sections]]
+id = "4f"
+name = "4F"
+story_order = 29.2
+trainer_ids = [
+  "belle-pa-beth-bob",
+  "young-couple-mike-nat",
+  "psychic-ross",
+]
 
 [lost-tower.encounters]
 walk = [
@@ -707,9 +825,39 @@ walk = [
 ]
 
 [mt-coronet]
-trainer_ids = []
 is_encounter_area = true
 story_order = 25
+
+[[mt-coronet.trainer_sections]]
+id = "3f-4f"
+name = "3F–4F"
+story_order = 56.5
+trainer_ids = [
+  "galactic-grunt34",
+  "galactic-grunt35",
+  "galactic-grunt42",
+  "galactic-grunt43",
+]
+
+[[mt-coronet.trainer_sections]]
+id = "tunnel"
+name = "Tunnel"
+story_order = 56.6
+trainer_ids = [
+  "galactic-grunt36",
+  "galactic-grunt37",
+  "galactic-grunt39",
+]
+
+[[mt-coronet.trainer_sections]]
+id = "6f-7f"
+name = "6F–7F"
+story_order = 56.7
+trainer_ids = [
+  "galactic-grunt44",
+  "galactic-grunt45",
+  "galactic-grunt38",
+]
 
 [[mt-coronet.areas]]
 id = "mt-coronet-2f"
@@ -1196,6 +1344,9 @@ _delete = true
 [old-chateau]
 is_encounter_area = true
 story_order = 20
+trainer_ids = [
+  "veteran-egadd",
+]
 
 [old-chateau.encounters]
 walk = [
@@ -1224,10 +1375,13 @@ only-one = [
 ]
 
 [oreburgh-city]
-trainer_ids = []
 is_encounter_area = true
 
 story_order = 10
+trainer_ids = [
+  "reporter-helen",
+  "story-steven-oreburgh",
+]
 
 [oreburgh-city.encounters]
 gift = [
@@ -1245,9 +1399,26 @@ gift = [
 ]
 
 [oreburgh-gate]
-trainer_ids = []
 is_encounter_area = true
 story_order = 9
+
+[[oreburgh-gate.trainer_sections]]
+id = "1f"
+name = "1F"
+story_order = 9
+trainer_ids = [
+  "camper-curtis",
+  "picnicker-diana",
+]
+
+[[oreburgh-gate.trainer_sections]]
+id = "b1f"
+name = "B1F"
+story_order = 42.2
+trainer_ids = [
+  "veteran-grant",
+  "hiker-dexter",
+]
 
 [[oreburgh-gate.areas]]
 id = "oreburgh-gate-1f"
@@ -1304,9 +1475,12 @@ super-rod = [
 ]
 
 [oreburgh-mine]
-trainer_ids = []
 is_encounter_area = true
 story_order = 11
+trainer_ids = [
+  "worker-mason",
+  "worker-colin",
+]
 
 [[oreburgh-mine.areas]]
 id = "oreburgh-mine-1f"
@@ -1359,9 +1533,14 @@ walk = [
 ]
 
 [pastoria-city]
-trainer_ids = []
 is_encounter_area = true
 story_order = 38
+trainer_ids = [
+  "rival-4-piplup-pastoria",
+  "rival-4-turtwig-pastoria",
+  "rival-4-chimchar-pastoria",
+  "scientist-donnie",
+]
 
 [pastoria-city.encounters]
 surf = [
@@ -1458,9 +1637,15 @@ _delete = true
 [sandgem-town]
 name = "Sandgem Town"
 is_encounter_area = true
-trainer_ids = []
-
 story_order = 5
+trainer_ids = [
+  "dawn-post-game-piplup",
+  "dawn-post-game-turtwig",
+  "dawn-post-game-chimchar",
+  "lucas-post-game-piplup",
+  "lucas-post-game-turtwig",
+  "lucas-post-game-chimchar",
+]
 
 [sandgem-town.encounters]
 gift = [
@@ -1472,6 +1657,9 @@ gift = [
 [sendoff-spring]
 is_encounter_area = true
 story_order = 59
+trainer_ids = [
+  "ace-trainer-kimberly",
+]
 
 [sendoff-spring.encounters]
 walk = [
@@ -1517,9 +1705,30 @@ _delete = true
 _delete = true
 
 [sinnoh-pokemon-league]
-trainer_ids = []
 is_encounter_area = true
 story_order = 64
+trainer_ids = [
+  "elite-four-aaron",
+  "elite-four-aaron4",
+  "elite-four-aaron5",
+  "elite-four-aaron6",
+  "elite-four-bertha",
+  "elite-four-bertha3",
+  "elite-four-bertha4",
+  "elite-four-bertha5",
+  "elite-four-flint",
+  "elite-four-flint4",
+  "elite-four-flint5",
+  "elite-four-flint6",
+  "elite-four-lucian",
+  "elite-four-lucian3",
+  "elite-four-lucian4",
+  "elite-four-lucian5",
+  "champion-cynthia",
+  "champion-cynthia3",
+  "champion-cynthia4",
+  "champion-cynthia5",
+]
 
 [sinnoh-pokemon-league.encounters]
 surf = [
@@ -1544,9 +1753,13 @@ super-rod = [
 ]
 
 [sinnoh-route-201]
-trainer_ids = []
 is_encounter_area = true
 story_order = 3
+trainer_ids = [
+  "rival-1-piplup-r201",
+  "rival-1-turtwig-r201",
+  "rival-1-chimchar-r201",
+]
 
 [sinnoh-route-201.encounters]
 walk = [
@@ -1573,9 +1786,20 @@ poke-radar = [
 ]
 
 [sinnoh-route-202]
-trainer_ids = []
 is_encounter_area = true
 story_order = 6
+trainer_ids = [
+  "youngster-tristan",
+  "lass-natalie",
+  "youngster-logan",
+  "dawn-route-202-piplup",
+  "dawn-route-202-turtwig",
+  "dawn-route-202-chimchar",
+  "lucas-route-202-piplup",
+  "lucas-route-202-turtwig",
+  "lucas-route-202-chimchar",
+  "bug-catcher-louie",
+]
 
 [sinnoh-route-202.encounters]
 walk = [
@@ -1606,9 +1830,18 @@ poke-radar = [
 ]
 
 [sinnoh-route-203]
-trainer_ids = []
 is_encounter_area = true
 story_order = 8
+trainer_ids = [
+  "rival-2-chimchar-r203",
+  "rival-2-piplup-r203",
+  "rival-2-turtwig-r203",
+  "youngster-michael",
+  "youngster-dallas",
+  "youngster-sebastian",
+  "lass-kaitlin",
+  "lass-madeline",
+]
 
 [sinnoh-route-203.encounters]
 walk = [
@@ -1655,9 +1888,28 @@ super-rod = [
 ]
 
 [sinnoh-route-204]
-trainer_ids = []
 is_encounter_area = true
 story_order = 12
+
+[[sinnoh-route-204.trainer_sections]]
+id = "south"
+name = "South"
+story_order = 12
+trainer_ids = [
+  "lass-sarah",
+  "youngster-tyler",
+  "lass-samantha",
+]
+
+[[sinnoh-route-204.trainer_sections]]
+id = "north"
+name = "North"
+story_order = 13.5
+trainer_ids = [
+  "aroma-lady-taylor",
+  "bug-catcher-brandon",
+  "twins-liv-liz",
+]
 
 [[sinnoh-route-204.areas]]
 id = "sinnoh-route-204-north"
@@ -1747,9 +1999,33 @@ super-rod = [
 ]
 
 [sinnoh-route-205]
-trainer_ids = []
 is_encounter_area = true
 story_order = 18
+
+[[sinnoh-route-205.trainer_sections]]
+id = "south"
+name = "South"
+story_order = 18
+trainer_ids = [
+  "camper-jacob",
+  "hiker-daniel",
+  "aroma-lady-elizabeth",
+  "camper-zackary",
+  "picnicker-siena",
+  "hiker-nicholas",
+  "battle-girl-kelsey",
+  "picnicker-karina",
+]
+
+[[sinnoh-route-205.trainer_sections]]
+id = "north"
+name = "North"
+story_order = 19.5
+trainer_ids = [
+  "fisherman-joseph",
+  "fisherman-andrew-1",
+  "fisherman-zachary",
+]
 
 [[sinnoh-route-205.areas]]
 id = "sinnoh-route-205-north"
@@ -1860,9 +2136,19 @@ honey-tree = [
 ]
 
 [sinnoh-route-206]
-trainer_ids = []
 is_encounter_area = true
 story_order = 23
+trainer_ids = [
+  "cyclist-axel-1",
+  "cyclist-megan",
+  "cyclist-james",
+  "cyclist-nicole",
+  "cyclist-john",
+  "cyclist-ryan",
+  "cyclist-rachel",
+  "cyclist-kayla",
+  "hiker-theodore",
+]
 
 [sinnoh-route-206.encounters]
 walk = [
@@ -1901,9 +2187,23 @@ honey-tree = [
 ]
 
 [sinnoh-route-207]
-trainer_ids = []
 is_encounter_area = true
 story_order = 14
+trainer_ids = [
+  "camper-anthony",
+  "picnicker-lauren",
+  "hiker-justin",
+  "youngster-austin",
+  "hiker-kevin-1",
+  "battle-girl-helen",
+  "dawn-route-207-piplup",
+  "dawn-route-207-turtwig",
+  "dawn-route-207-chimchar",
+  "lucas-route-207-piplup",
+  "lucas-route-207-turtwig",
+  "lucas-route-207-chimchar",
+  "hiker-hisato",
+]
 
 [sinnoh-route-207.encounters]
 walk = [
@@ -1935,9 +2235,18 @@ honey-tree = [
 ]
 
 [sinnoh-route-208]
-trainer_ids = []
 is_encounter_area = true
 story_order = 26
+trainer_ids = [
+  "hiker-jonathan",
+  "black-belt-kyle",
+  "hiker-robert",
+  "aroma-lady-hannah",
+  "artist-william-1",
+  "fisherman-cody",
+  "hiker-alexander",
+  "story-aaron-route-208",
+]
 
 [sinnoh-route-208.encounters]
 walk = [
@@ -1997,9 +2306,18 @@ honey-tree = [
 ]
 
 [sinnoh-route-209]
-trainer_ids = []
 is_encounter_area = true
 story_order = 28
+trainer_ids = [
+  "pkmn-breeder-albert",
+  "jogger-richard",
+  "twins-ema-lil",
+  "poke-kid-danielle",
+  "jogger-raul",
+  "pkmn-breeder-jennifer",
+  "cowgirl-shelley",
+  "young-couple-ty-sue",
+]
 
 [sinnoh-route-209.encounters]
 walk = [
@@ -2059,9 +2377,50 @@ only-one = [
 ]
 
 [sinnoh-route-210]
-trainer_ids = []
 is_encounter_area = true
 story_order = 31
+
+[[sinnoh-route-210.trainer_sections]]
+id = "south"
+name = "South"
+story_order = 31
+trainer_ids = [
+  "jogger-wyatt",
+  "rancher-marco",
+  "belle-pa-ava-matt",
+  "twins-teri-tia",
+  "pkmn-breeder-kahlil",
+  "pkmn-breeder-amber",
+  "waitress-kati",
+  "collector-edwin",
+  "collector-fernando",
+]
+
+[[sinnoh-route-210.trainer_sections]]
+id = "north"
+name = "North"
+story_order = 41.5
+trainer_ids = [
+  "dawn-route-210-piplup",
+  "dawn-route-210-turtwig",
+  "dawn-route-210-chimchar",
+  "lucas-route-210-piplup",
+  "lucas-route-210-turtwig",
+  "lucas-route-210-chimchar",
+  "ninja-boy-fabian",
+  "ninja-boy-brennan",
+  "ninja-boy-bruce",
+  "ninja-boy-joel",
+  "ace-trainer-alyssa",
+  "double-team-zac-jen",
+  "ace-trainer-ernest",
+  "ninja-boy-davido",
+  "black-belt-adam",
+  "ninja-boy-nathan",
+  "bird-keeper-brianna",
+  "veteran-brian",
+  "dragon-tamer-patrick",
+]
 
 [[sinnoh-route-210.areas]]
 id = "sinnoh-route-210-north"
@@ -2167,9 +2526,29 @@ honey-tree = [
 ]
 
 [sinnoh-route-211]
-trainer_ids = []
 is_encounter_area = true
 story_order = 22
+
+[[sinnoh-route-211.trainer_sections]]
+id = "west"
+name = "West"
+story_order = 22
+trainer_ids = [
+  "ninja-boy-zach-1",
+  "hiker-louis",
+  "bird-keeper-alexandra",
+]
+
+[[sinnoh-route-211.trainer_sections]]
+id = "east"
+name = "East"
+story_order = 41.8
+trainer_ids = [
+  "black-belt-sean",
+  "bird-keeper-katherine",
+  "ruin-maniac-harry",
+  "ninja-boy-nick",
+]
 
 [[sinnoh-route-211.areas]]
 id = "sinnoh-route-211-east"
@@ -2235,9 +2614,42 @@ poke-radar = [
 ]
 
 [sinnoh-route-212]
-trainer_ids = []
 is_encounter_area = true
 story_order = 40
+
+[[sinnoh-route-212.trainer_sections]]
+id = "north"
+name = "North"
+story_order = 27.6
+trainer_ids = [
+  "rich-boy-jason",
+  "lady-melissa",
+  "policeman-caleb",
+  "policeman-bobby",
+  "policeman-alex",
+  "policeman-dylan",
+  "gentleman-jeremy",
+  "socialite-reina",
+]
+
+[[sinnoh-route-212.trainer_sections]]
+id = "south"
+name = "South"
+story_order = 40
+trainer_ids = [
+  "pkmn-ranger-taylor",
+  "scientist-shaun",
+  "parasol-lady-sabrina",
+  "parasol-lady-alexa",
+  "fisherman-juan",
+  "fisherman-josh",
+  "fisherman-travis",
+  "collector-dean",
+  "policeman-danny",
+  "scientist-stefano",
+  "pkmn-ranger-jeffrey",
+  "pkmn-ranger-allison",
+]
 
 [[sinnoh-route-212.areas]]
 id = "sinnoh-route-212-north"
@@ -2357,9 +2769,20 @@ honey-tree = [
 ]
 
 [sinnoh-route-213]
-trainer_ids = []
 is_encounter_area = true
 story_order = 37
+trainer_ids = [
+  "tuber-chelsea",
+  "tuber-jared",
+  "fisherman-kenneth",
+  "beauty-cyndy",
+  "swimmer-haley",
+  "sailor-paul",
+  "swimmer-evan",
+  "swimmer-mary",
+  "swimmer-sheltin-1",
+  "galactic-grunt52",
+]
 
 [sinnoh-route-213.encounters]
 walk = [
@@ -2414,9 +2837,19 @@ honey-tree = [
 ]
 
 [sinnoh-route-214]
-trainer_ids = []
 is_encounter_area = true
 story_order = 34
+trainer_ids = [
+  "psychic-abigail",
+  "pi-carlos",
+  "collector-brady",
+  "beauty-devon-1",
+  "psychic-mitchell",
+  "collector-douglas",
+  "ruin-maniac-ronald",
+  "collector-jamal",
+  "ruin-maniac-bryan",
+]
 
 [sinnoh-route-214.encounters]
 walk = [
@@ -2467,9 +2900,18 @@ honey-tree = [
 ]
 
 [sinnoh-route-215]
-trainer_ids = []
 is_encounter_area = true
 story_order = 32
+trainer_ids = [
+  "ruin-maniac-calvin",
+  "jogger-craig",
+  "black-belt-derek",
+  "black-belt-gregory",
+  "black-belt-nathaniel",
+  "jogger-scott",
+  "ace-trainer-dennis",
+  "ace-trainer-maya",
+]
 
 [sinnoh-route-215.encounters]
 walk = [
@@ -2507,9 +2949,20 @@ honey-tree = [
 ]
 
 [sinnoh-route-216]
-trainer_ids = []
 is_encounter_area = true
 story_order = 51
+trainer_ids = [
+  "ace-trainer-blake",
+  "ace-trainer-maria",
+  "skier-edward",
+  "ace-trainer-laura",
+  "ace-trainer-garrett",
+  "ace-trainer-dalton",
+  "black-belt-philip",
+  "skier-bradley",
+  "skier-kaitlyn",
+  "skier-andrea",
+]
 
 [sinnoh-route-216.encounters]
 walk = [
@@ -2534,9 +2987,18 @@ poke-radar = [
 ]
 
 [sinnoh-route-217]
-trainer_ids = []
 is_encounter_area = true
 story_order = 52
+trainer_ids = [
+  "skier-shawn-1",
+  "ninja-boy-matthew",
+  "skier-madison",
+  "ninja-boy-ethan",
+  "skier-bjorn-1",
+  "skier-lexie",
+  "black-belt-luke",
+  "ace-trainer-olivia",
+]
 
 [sinnoh-route-217.encounters]
 walk = [
@@ -2567,9 +3029,14 @@ poke-radar = [
 ]
 
 [sinnoh-route-218]
-trainer_ids = []
 is_encounter_area = true
 story_order = 47
+trainer_ids = [
+  "fisherman-miguel",
+  "fisherman-luc",
+  "sailor-skyler",
+  "guitarist-tony",
+]
 
 [sinnoh-route-218.encounters]
 walk = [
@@ -2630,9 +3097,13 @@ honey-tree = [
 ]
 
 [sinnoh-route-219]
-trainer_ids = []
 is_encounter_area = true
 story_order = 44
+trainer_ids = [
+  "tuber-mariel",
+  "tuber-trenton",
+  "beauty-tessa",
+]
 
 [sinnoh-route-219.encounters]
 surf = [
@@ -2659,9 +3130,17 @@ super-rod = [
 ]
 
 [sinnoh-route-221]
-trainer_ids = []
 is_encounter_area = true
 story_order = 46
+trainer_ids = [
+  "swimmer-dillon",
+  "swimmer-vanessa",
+  "fisherman-cory",
+  "ace-trainer-shannon",
+  "ace-trainer-jake",
+  "collector-ivan",
+  "story-darach-pal-park",
+]
 
 [sinnoh-route-221.encounters]
 walk = [
@@ -2718,9 +3197,22 @@ honey-tree = [
 ]
 
 [sinnoh-route-222]
-trainer_ids = []
 is_encounter_area = true
 story_order = 60
+trainer_ids = [
+  "rich-boy-trey",
+  "beauty-nicola",
+  "sailor-marc",
+  "tuber-conner-1",
+  "sailor-luther",
+  "fisherman-alec-1",
+  "fisherman-george",
+  "fisherman-brett",
+  "fisherman-cole",
+  "tuber-holly",
+  "poke-kid-janet-1",
+  "policeman-thomas",
+]
 
 [sinnoh-route-222.encounters]
 walk = [
@@ -2781,9 +3273,24 @@ honey-tree = [
 ]
 
 [sinnoh-route-224]
-trainer_ids = []
 is_encounter_area = true
 story_order = 66
+trainer_ids = [
+  "ace-trainer-ruben",
+  "psychic-brittney",
+  "psychic-maxwell",
+  "veteran-armando",
+  "black-belt-carl",
+  "ruin-maniac-larry",
+  "ace-trainer-jamie",
+  "dragon-tamer-hayden",
+  "dawn-route-224-piplup",
+  "dawn-route-224-turtwig",
+  "dawn-route-224-chimchar",
+  "lucas-route-224-piplup",
+  "lucas-route-224-turtwig",
+  "lucas-route-224-chimchar",
+]
 
 [sinnoh-route-224.encounters]
 walk = [
@@ -2834,9 +3341,19 @@ super-rod = [
 ]
 
 [sinnoh-route-225]
-trainer_ids = []
 is_encounter_area = true
 story_order = 67
+trainer_ids = [
+  "bird-keeper-audrey",
+  "psychic-daisy",
+  "pkmn-ranger-dwayne",
+  "ace-trainer-rodolfo",
+  "ace-trainer-quinn",
+  "ace-trainer-deanna",
+  "dragon-tamer-geoffrey",
+  "pkmn-ranger-ashlee",
+  "ace-trainer-heather",
+]
 
 [sinnoh-route-225.encounters]
 walk = [
@@ -2880,9 +3397,16 @@ super-rod = [
 ]
 
 [sinnoh-route-227]
-trainer_ids = []
 is_encounter_area = true
 story_order = 69
+trainer_ids = [
+  "pkmn-ranger-felicia",
+  "ace-trainer-mikayla",
+  "black-belt-griffin",
+  "ace-trainer-saul",
+  "ace-trainer-slythe",
+  "story-buck-route-227",
+]
 
 [sinnoh-route-227.encounters]
 walk = [
@@ -2925,9 +3449,19 @@ super-rod = [
 ]
 
 [sinnoh-route-228]
-trainer_ids = []
 is_encounter_area = true
 story_order = 71
+trainer_ids = [
+  "ace-trainer-jose",
+  "black-belt-davon",
+  "dragon-tamer-keegan",
+  "pkmn-ranger-kyler",
+  "pkmn-ranger-krista",
+  "ace-trainer-meagan",
+  "psychic-corbin",
+  "ace-trainer-moira",
+  "ace-trainer-shade",
+]
 
 [sinnoh-route-228.encounters]
 walk = [
@@ -2973,9 +3507,15 @@ super-rod = [
 ]
 
 [sinnoh-route-229]
-trainer_ids = []
 is_encounter_area = true
 story_order = 72
+trainer_ids = [
+  "ace-trainer-diane",
+  "ace-trainer-butler",
+  "ace-trainer-sandra",
+  "pkmn-ranger-deshawn",
+  "ace-trainer-gene",
+]
 
 [sinnoh-route-229.encounters]
 walk = [
@@ -3024,8 +3564,16 @@ super-rod = [
 is_encounter_area = true
 name = "Sea Route 220"
 areas = []
-trainer_ids = []
 story_order = 45
+trainer_ids = [
+  "swimmer-katelyn",
+  "swimmer-jessica",
+  "swimmer-erica",
+  "swimmer-adrian",
+  "swimmer-vincent",
+  "swimmer-erik",
+  "swimmer-claire",
+]
 
 [sinnoh-sea-route-220.encounters]
 surf = [
@@ -3054,8 +3602,22 @@ super-rod = [
 is_encounter_area = true
 name = "Sea Route 223"
 areas = []
-trainer_ids = []
 story_order = 62
+trainer_ids = [
+  "swimmer-miranda",
+  "swimmer-aubree",
+  "swimmer-oscar",
+  "swimmer-colton",
+  "swimmer-paige",
+  "swimmer-ricardo",
+  "swimmer-wesley",
+  "swimmer-crystal",
+  "sailor-zachariah",
+  "swimmer-gabrielle",
+  "swimmer-cassandra",
+  "swimmer-francisco",
+  "swimmer-troy",
+]
 
 [sinnoh-sea-route-223.encounters]
 surf = [
@@ -3084,8 +3646,16 @@ super-rod = [
 is_encounter_area = true
 name = "Sea Route 226"
 areas = []
-trainer_ids = []
 story_order = 68
+trainer_ids = [
+  "ace-trainer-graham",
+  "bird-keeper-geneva",
+  "dragon-tamer-stanley",
+  "swimmer-lydia",
+  "swimmer-wade",
+  "ace-trainer-wyver",
+  "ace-trainer-edmund",
+]
 
 [sinnoh-sea-route-226.encounters]
 walk = [
@@ -3135,8 +3705,16 @@ super-rod = [
 is_encounter_area = true
 name = "Sea Route 230"
 areas = []
-trainer_ids = []
 story_order = 74
+trainer_ids = [
+  "swimmer-kurt",
+  "swimmer-joanna",
+  "swimmer-mallory",
+  "swimmer-glenn",
+  "swimmer-sophia",
+  "swimmer-sam",
+  "ace-trainer-luna",
+]
 
 [sinnoh-sea-route-230.encounters]
 walk = [
@@ -3186,9 +3764,43 @@ super-rod = [
 ]
 
 [sinnoh-victory-road]
-trainer_ids = []
 is_encounter_area = true
 story_order = 63
+
+[[sinnoh-victory-road.trainer_sections]]
+id = "1f"
+name = "1F"
+story_order = 63
+trainer_ids = [
+  "psychic-bryce",
+  "bird-keeper-hana",
+  "ace-trainer-mariah",
+]
+
+[[sinnoh-victory-road.trainer_sections]]
+id = "2f"
+name = "2F"
+story_order = 63.1
+trainer_ids = [
+  "ace-trainer-omar",
+  "ace-trainer-sydney",
+  "veteran-clayton",
+  "double-team-al-kay",
+  "black-belt-miles",
+  "psychic-valencia",
+]
+
+[[sinnoh-victory-road.trainer_sections]]
+id = "b1f"
+name = "B1F"
+story_order = 63.2
+trainer_ids = [
+  "double-team-jo-pat",
+  "ace-trainer-henry",
+  "dragon-tamer-ondrej",
+  "veteran-edgar",
+  "dragon-tamer-clinton",
+]
 
 [[sinnoh-victory-road.areas]]
 id = "sinnoh-victory-road-1f"
@@ -3404,8 +4016,10 @@ super-rod = [
 ]
 
 [snowpoint-city]
-trainer_ids = []
 story_order = 54
+trainer_ids = [
+  "ace-trainer-hazel",
+]
 
 [snowpoint-temple]
 is_encounter_area = true
@@ -3442,6 +4056,10 @@ walk = [
 [solaceon-ruins]
 is_encounter_area = true
 story_order = 30
+trainer_ids = [
+  "ruin-maniac-karl",
+  "psychic-frasier",
+]
 
 [solaceon-ruins.encounters]
 walk = [
@@ -3451,11 +4069,19 @@ walk = [
 ]
 
 [spear-pillar]
-trainer_ids = []
 is_encounter_area = true
 areas = []
 
 story_order = 57
+trainer_ids = [
+  "galactic-grunt40",
+  "galactic-grunt46",
+  "commander-mars-3-spear-pillar",
+  "commander-jupiter-2-spear-pillar",
+  "pkmn-trainer-barry-spear-pillar-piplup",
+  "pkmn-trainer-barry-spear-pillar-turtwig",
+  "pkmn-trainer-barry-spear-pillar-chimchar",
+]
 
 [spear-pillar.encounters]
 only-one = [
@@ -3465,9 +4091,42 @@ only-one = [
 ]
 
 [stark-mountain]
-trainer_ids = []
 is_encounter_area = true
 story_order = 70
+
+[[stark-mountain.trainer_sections]]
+id = "entrance"
+name = "Entrance / Exterior"
+story_order = 70
+trainer_ids = [
+  "dragon-tamer-darien",
+  "commander-mars4",
+  "commander-jupiter3",
+]
+
+[[stark-mountain.trainer_sections]]
+id = "interior"
+name = "Interior (with Buck)"
+story_order = 70.5
+trainer_ids = [
+  "ace-trainer-abel",
+  "ace-trainer-monique",
+  "ace-trainer-keenan",
+  "ace-trainer-kassandra",
+  "ace-trainer-stefan",
+  "ace-trainer-jasmin",
+  "bird-keeper-krystal",
+  "black-belt-ray",
+  "psychic-chelsey",
+  "psychic-sterling",
+  "veteran-harlan",
+  "dragon-tamer-kenny",
+  "ace-trainer-skylar",
+  "ace-trainer-natasha",
+  "dragon-tamer-drake",
+  "black-belt-jarrett",
+  "pkmn-trainer-buck",
+]
 
 [[stark-mountain.areas]]
 id = "stark-mountain-entrance"
@@ -3576,9 +4235,12 @@ gift = [
 ]
 
 [sunyshore-city]
-trainer_ids = []
 is_encounter_area = true
 story_order = 61
+trainer_ids = [
+  "arcade-star-dahlia2",
+  "guitarist-elton",
+]
 
 [sunyshore-city.encounters]
 surf = [
@@ -3606,9 +4268,17 @@ super-rod = [
 _delete = true
 
 [trophy-garden]
-trainer_ids = []
 is_encounter_area = true
 story_order = 41
+trainer_ids = [
+  "maid-belinda",
+  "maid-sophie",
+  "maid-emily",
+  "maid-elena",
+  "maid-clare",
+  "rich-boy-liam",
+  "lady-celeste",
+]
 
 [trophy-garden.encounters]
 walk = [
@@ -3702,9 +4372,14 @@ gift = [
 _delete = true
 
 [valley-windworks]
-trainer_ids = []
 is_encounter_area = true
 story_order = 17
+trainer_ids = [
+  "galactic-grunt4",
+  "galactic-grunt51",
+  "galactic-grunt3",
+  "commander-mars-1-valley-windworks",
+]
 
 [valley-windworks.encounters]
 walk = [
@@ -3794,14 +4469,37 @@ poke-radar = [
 is_encounter_area = false
 encounters = {}
 areas = []
-trainer_ids = []
-
 story_order = 33
+trainer_ids = [
+  "dragon-tamer-nils",
+  "galactic-grunt53",
+  "galactic-grunt54",
+  "dawn-veilstone-partner-piplup",
+  "dawn-veilstone-partner-turtwig",
+  "dawn-veilstone-partner-chimchar",
+  "lucas-veilstone-partner-piplup",
+  "lucas-veilstone-partner-turtwig",
+  "lucas-veilstone-partner-chimchar",
+  "black-belt-randy",
+]
 
 [wayward-cave]
-trainer_ids = []
 is_encounter_area = true
 story_order = 24
+trainer_ids = [
+  "hiker-reginald",
+  "hiker-lorenzo",
+  "lass-cassidy",
+  "youngster-wayne",
+  "picnicker-tori",
+  "camper-diego",
+  "picnicker-ana",
+  "camper-parker",
+  "collector-terry",
+  "ruin-maniac-gerald",
+  "story-mira-wayward-cave",
+  "pkmn-trainer-mira",
+]
 
 [wayward-cave.encounters]
 walk = [
@@ -3835,117 +4533,359 @@ only-one = [
 ]
 
 [solaceon-town]
+story_order = 29.5
 name = "Solaceon Town"
 is_encounter_area = false
-trainer_ids = []
+trainer_ids = [
+  "cowgirl-traynee-2",
+  "cowgirl-traynee2-2",
+  "cowgirl-traynee3-2",
+  "cowgirl-traynee4-2",
+  "cowgirl-traynee5-2",
+  "cowgirl-traynee6-2",
+  "cowgirl-traynee7-2",
+  "cowgirl-traynee8-2",
+  "cowgirl-traynee9-2",
+  "cowgirl-traynee10-2",
+  "cowgirl-traynee11-2",
+  "cowgirl-traynee12-2",
+  "cowgirl-traynee13-2",
+  "cowgirl-traynee14-2",
+  "cowgirl-traynee15-2",
+  "cowgirl-traynee16-2",
+  "cowgirl-traynee17-2",
+  "cowgirl-traynee18-2",
+  "cowgirl-traynee19-2",
+  "cowgirl-traynee20-2",
+  "cowgirl-traynee21-2",
+  "cowgirl-traynee22-2",
+  "cowgirl-traynee23-2",
+  "cowgirl-traynee24-2",
+  "cowgirl-traynee25-2",
+]
 
 [survival-area]
+story_order = 74.5
 name = "Survival Area"
 is_encounter_area = false
-trainer_ids = []
-
 # Sub-locations (Gyms, Facilities, & Story Interiors)
+trainer_ids = [
+  "galactic-boss-cyrus5",
+  "pkmn-trainer-barry-post-game-piplup",
+  "pkmn-trainer-barry-post-game-turtwig",
+  "pkmn-trainer-barry-post-game-chimchar",
+  "ace-trainer-dray",
+]
 
 [oreburgh-gym]
+story_order = 11.5
 name = "Oreburgh Gym"
 is_encounter_area = false
-trainer_ids = []
+trainer_ids = [
+  "youngster-jonathon",
+  "youngster-darius",
+  "leader-roark",
+]
 
 [eterna-gym]
+story_order = 21.2
 name = "Eterna Gym"
 is_encounter_area = false
-trainer_ids = []
+trainer_ids = [
+  "beauty-lindsay",
+  "lass-caroline",
+  "aroma-lady-jenna",
+  "aroma-lady-angela",
+  "leader-gardenia",
+]
 
 [tg-eterna-bldg]
+story_order = 21.5
 name = "Team Galactic Eterna Building"
 is_encounter_area = false
-trainer_ids = []
+trainer_ids = [
+  "galactic-grunt16",
+  "galactic-grunt17",
+  "galactic-grunt18",
+  "galactic-grunt5",
+  "galactic-grunt55",
+  "galactic-grunt7",
+  "scientist-travon",
+  "commander-jupiter-1-eterna",
+]
 
 [hearthome-gym]
+story_order = 27.5
 name = "Hearthome Gym"
 is_encounter_area = false
-trainer_ids = []
+trainer_ids = [
+  "school-kid-chance-1",
+  "school-kid-mackenzie-1",
+  "youngster-donny-1",
+  "camper-drew-1",
+  "picnicker-cheyenne",
+  "lass-molly",
+  "ace-trainer-allen",
+  "ace-trainer-catherine",
+  "leader-fantina",
+]
 
 [veilstone-gym]
+story_order = 33.5
 name = "Veilstone Gym"
 is_encounter_area = false
-trainer_ids = []
+trainer_ids = [
+  "black-belt-colby",
+  "black-belt-darren",
+  "black-belt-rafael",
+  "black-belt-jeffery",
+  "leader-maylene",
+]
 
 [galactic-hq]
+story_order = 56.2
 name = "Team Galactic HQ"
 is_encounter_area = false
-trainer_ids = []
+trainer_ids = [
+  "galactic-grunt23",
+  "galactic-grunt25",
+  "scientist-fredrick",
+  "galactic-grunt26",
+  "galactic-grunt32",
+  "galactic-grunt41",
+  "galactic-grunt27",
+  "galactic-grunt28",
+  "scientist-darrius",
+  "galactic-grunt29",
+  "galactic-grunt31",
+  "galactic-grunt33",
+  "galactic-boss-cyrus-2-hq",
+  "commander-saturn-3-hq",
+]
 
 [pastoria-gym]
+story_order = 38.5
 name = "Pastoria Gym"
 is_encounter_area = false
-trainer_ids = []
+trainer_ids = [
+  "tuber-jacky",
+  "fisherman-walter",
+  "sailor-damian",
+  "tuber-caitlyn",
+  "fisherman-erick",
+  "sailor-samson",
+  "leader-wake",
+]
 
 [canalave-gym]
+story_order = 48.5
 name = "Canalave Gym"
 is_encounter_area = false
-trainer_ids = []
+trainer_ids = [
+  "black-belt-ricky",
+  "worker-gary",
+  "worker-jackson",
+  "ace-trainer-cesar",
+  "worker-gerardo",
+  "black-belt-david",
+  "ace-trainer-breanna",
+  "leader-byron",
+]
 
 [snowpoint-gym]
+story_order = 54.5
 name = "Snowpoint Gym"
 is_encounter_area = false
-trainer_ids = []
+trainer_ids = [
+  "ace-trainer-anton",
+  "ace-trainer-alicia",
+  "ace-trainer-savannah",
+  "ace-trainer-sergio",
+  "ace-trainer-brenna",
+  "ace-trainer-isaiah",
+  "ace-trainer-aran",
+  "ace-trainer-nephenee",
+  "leader-candice",
+]
 
 [sunyshore-gym]
+story_order = 61.5
 name = "Sunyshore Gym"
 is_encounter_area = false
-trainer_ids = []
+trainer_ids = [
+  "school-kid-tiera",
+  "school-kid-forrest-1",
+  "guitarist-jerry",
+  "poke-kid-meghan-1",
+  "guitarist-lonnie",
+  "ace-trainer-destiny",
+  "guitarist-preston",
+  "ace-trainer-zachery",
+  "leader-volkner",
+]
 
 [trainers-school]
+story_order = 7.5
 name = "Trainers' School"
 is_encounter_area = false
-trainer_ids = []
+trainer_ids = [
+  "school-kid-harrison",
+  "school-kid-christine",
+]
 
 [seven-stars-restaurant]
+story_order = 36.5
 name = "Seven Stars Restaurant"
 is_encounter_area = false
-trainer_ids = []
+trainer_ids = [
+  "artist-ismael",
+  "beauty-harley",
+  "lass-blythe",
+  "veteran-emanuel",
+  "collector-eugene",
+  "aroma-lady-alison",
+  "school-kid-esteban",
+  "pokefan-meredith",
+  "scientist-emilio",
+  "pkmn-breeder-kaylee",
+  "pi-kendrick",
+  "beauty-gabriella",
+  "gentleman-leonardo",
+  "socialite-rebecca",
+  "cameraman-darryl",
+  "reporter-valerie",
+  "rich-boy-roman",
+  "lady-kylie",
+]
 
 [distortion-world]
 name = "Distortion World"
 is_encounter_area = false
 story_order = 58
-trainer_ids = []
+trainer_ids = [
+  "galactic-boss-cyrus-3-distortion",
+  "galactic-boss-cyrus4",
+]
 
 [sinnoh-victory-road-postgame]
+story_order = 65.5
 name = "Victory Road (Post-Game / Marley)"
 is_encounter_area = false
-trainer_ids = []
+trainer_ids = [
+  "story-marley-victory-road",
+  "ace-trainer-arthur",
+  "ace-trainer-clarice",
+  "ace-trainer-micah",
+  "ace-trainer-brandi",
+  "psychic-desiree",
+  "psychic-landon",
+  "black-belt-eddie",
+  "veteran-terrell",
+  "dragon-tamer-joe",
+  "bird-keeper-autumn",
+  "psychic-deandre",
+  "psychic-kendra",
+  "black-belt-willie",
+  "veteran-brenden",
+  "pkmn-trainer-marley",
+]
 
 [pokemon-league-entrance]
+story_order = 63.5
 name = "Pokémon League Entrance"
 is_encounter_area = false
-trainer_ids = []
+trainer_ids = [
+  "rival-6-piplup-league",
+  "rival-6-turtwig-league",
+  "rival-6-chimchar-league",
+  "bird-keeper-thea",
+]
 
 [jubilife-tv]
+story_order = 7.6
 name = "Jubilife TV"
 is_encounter_area = false
-trainer_ids = []
+trainer_ids = [
+  "reporter-kayla",
+  "cameraman-tevin",
+  "clown-lee",
+  "guitarist-arturo",
+  "idol-grace",
+  "interviewers-roxy-oli",
+  "poke-kid-ariel-1",
+  "reporter-kinsey",
+]
 
 [sinnoh-pokemon-league-rematch]
+story_order = 75.5
 name = "Pokémon League (Rematch)"
 is_encounter_area = false
-trainer_ids = []
+trainer_ids = [
+  "elite-four-aaron2",
+  "elite-four-bertha2",
+  "elite-four-flint2",
+  "elite-four-lucian2",
+  "champion-cynthia2",
+]
 
 [hearthome-johto-leaders]
+story_order = 42.5
 name = "Hearthome City (Johto Leaders)"
 is_encounter_area = false
-trainer_ids = []
+trainer_ids = [
+  "bird-keeper-falkner",
+  "bug-catcher-bugsy",
+  "idol-whitney",
+  "ace-trainer-morty",
+  "black-belt-chuck",
+  "lass-jasmine",
+  "veteran-pryce",
+  "ace-trainer-clair",
+]
 
 [pokemon-mansion]
+story_order = 27.8
 name = "Pokémon Mansion (Team Galactic)"
 is_encounter_area = false
-trainer_ids = []
+trainer_ids = [
+  "galactic-grunt57",
+  "galactic-grunt65",
+  "galactic-grunt67",
+  "galactic-grunt56",
+  "galactic-grunt59",
+  "galactic-grunt60",
+  "galactic-grunt64",
+  "galactic-grunt58",
+  "galactic-grunt61",
+  "galactic-grunt62",
+  "galactic-grunt63",
+  "galactic-grunt66",
+  "gentleman-backlot",
+  "commander-saturn-1-backlot",
+]
 
 [battleground]
+story_order = 75
 name = "Battleground"
 is_encounter_area = false
-trainer_ids = []
+trainer_ids = [
+  "leader-roark2",
+  "leader-gardenia2",
+  "leader-fantina2",
+  "leader-maylene2",
+  "leader-wake2",
+  "leader-byron2",
+  "leader-candice2",
+  "leader-volkner2",
+  "pkmn-trainer-cheryl2",
+  "pkmn-trainer-mira2",
+  "pkmn-trainer-riley2",
+  "pkmn-trainer-marley2",
+  "pkmn-trainer-buck2",
+  "commander-mars5",
+  "commander-jupiter4",
+  "commander-saturn4",
+]
 
 [sinnoh-vs-seeker-rematches]
 _delete = true

@@ -39,6 +39,12 @@ gift = [
 [pallet-town]
 story_order = 2
 is_encounter_area = true
+trainer_ids = [
+  "rival-blue",
+  "rival-blue-pallet-town-oaks-lab",
+  "rival-blue-328",
+]
+
 [pallet-town.encounters]
 good-rod = [
   { pokemon_id = "barboach", min_level = 27, max_level = 29, rate = 60 },
@@ -131,7 +137,11 @@ surf = [
 
 [kanto-route-22]
 story_order = 5
-trainer_ids = []
+trainer_ids = [
+  "rival-blue-route-22-1",
+  "rival-blue-route-22-2",
+  "rival-blue-route-22-3",
+]
 is_encounter_area = true
 [kanto-route-22.encounters]
 good-rod = [
@@ -209,7 +219,16 @@ grass = [
 
 [viridian-forest]
 story_order = 7
-trainer_ids = []
+trainer_ids = [
+  "pkmn-trainer-brendan-viridian-forest",
+  "bug-catcher-rick",
+  "bug-catcher-doug",
+  "bug-catcher-anthony",
+  "bug-catcher-charlie",
+  "bug-catcher-sammy",
+  "ace-trainer-nelle",
+  "lass-anne",
+]
 is_encounter_area = true
 [[viridian-forest.areas]]
 id = "main"
@@ -300,7 +319,16 @@ grass = [
 
 [kanto-route-3]
 story_order = 9
-trainer_ids = []
+trainer_ids = [
+  "youngster-ben",
+  "youngster-calvin",
+  "bug-catcher-colton",
+  "bug-catcher-greg",
+  "bug-catcher-james",
+  "lass-janice",
+  "lass-sally",
+  "lass-robin",
+]
 is_encounter_area = true
 [kanto-route-3.encounters]
 grass = [
@@ -330,8 +358,35 @@ grass = [
 
 [mt-moon]
 story_order = 10
-trainer_ids = []
 is_encounter_area = true
+
+[[mt-moon.trainer_sections]]
+id = "1f"
+name = "1F"
+story_order = 10
+trainer_ids = [
+  "bug-catcher-kent",
+  "lass-iris",
+  "super-nerd-jovan",
+  "bug-catcher-robby",
+  "lass-miriam",
+  "youngster-josh",
+  "hiker-marcos",
+]
+
+[[mt-moon.trainer_sections]]
+id = "b2f"
+name = "B2F"
+story_order = 10.2
+trainer_ids = [
+  "team-rocket-grunt-mt-moon-b2f",
+  "team-rocket-grunt-352",
+  "team-rocket-grunt-353",
+  "team-rocket-grunt-354",
+  "super-nerd-miguel",
+  "rocket-admin-archer-mt-moon",
+]
+
 [[mt-moon.areas]]
 id = "1f"
 name = "1F"
@@ -415,7 +470,9 @@ grass = [
 
 [kanto-route-4]
 story_order = 11
-trainer_ids = []
+trainer_ids = [
+  "lass-crissy",
+]
 is_encounter_area = true
 [kanto-route-4.encounters]
 grass = [
@@ -447,7 +504,13 @@ gift = [
 
 [cerulean-city]
 story_order = 12
-trainer_ids = []
+trainer_ids = [
+  "friendly-pkmnmaniac",
+  "rival-blue-cerulean-1",
+  "rival-blue-cerulean-2",
+  "rival-blue-cerulean-3",
+  "team-rocket-grunt-cerulean-city",
+]
 is_encounter_area = true
 [cerulean-city.encounters]
 good-rod = [
@@ -475,7 +538,15 @@ gift = [
 
 [kanto-route-24]
 story_order = 13
-trainer_ids = []
+trainer_ids = [
+  "youngster-timmy",
+  "bug-catcher-cale",
+  "lass-reli",
+  "lass-ali",
+  "camper-shane",
+  "camper-ethan",
+  "team-rocket-grunt-route-24",
+]
 is_encounter_area = true
 [kanto-route-24.encounters]
 good-rod = [
@@ -522,7 +593,19 @@ surf = [
 
 [kanto-route-25]
 story_order = 14
-trainer_ids = []
+trainer_ids = [
+  "youngster-joey",
+  "youngster-dan",
+  "lass-haley",
+  "picnicker-kelsey",
+  "hiker-franklin",
+  "hiker-nob",
+  "hiker-wayne",
+  "camper-flint",
+  "youngster-chad",
+  "leader-bugsy-route-25",
+  "leader-bugsy",
+]
 is_encounter_area = true
 [kanto-route-25.encounters]
 good-rod = [
@@ -571,6 +654,10 @@ surf = [
 [kanto-route-5]
 story_order = 15
 is_encounter_area = true
+trainer_ids = [
+  "gentleman-komodo",
+]
+
 [kanto-route-5.encounters]
 grass = [
   { pokemon_id = "hatenna", min_level = 18, max_level = 20, rate = 20, conditions = ["time-day"] },
@@ -598,7 +685,14 @@ gift = [
 
 [kanto-route-6]
 story_order = 16
-trainer_ids = []
+trainer_ids = [
+  "bug-catcher-keigo",
+  "bug-catcher-elijah",
+  "camper-ricky",
+  "camper-jeff",
+  "picnicker-nancy",
+  "picnicker-isabelle",
+]
 is_encounter_area = true
 [kanto-route-6.encounters]
 good-rod = [
@@ -682,8 +776,53 @@ gift = [
 
 [ss-anne]
 story_order = 18
-trainer_ids = []
 is_encounter_area = true
+
+[[ss-anne.trainer_sections]]
+id = "1f"
+name = "1F"
+story_order = 18
+trainer_ids = [
+  "gentleman-thomas",
+  "gentleman-arthur",
+  "lass-ann",
+  "youngster-tyler",
+]
+
+[[ss-anne.trainer_sections]]
+id = "b1f"
+name = "B1F"
+story_order = 18.1
+trainer_ids = [
+  "fisherman-barny",
+  "sailor-phillip",
+  "sailor-huey",
+  "sailor-dylan",
+  "sailor-duncan",
+  "sailor-leonard",
+]
+
+[[ss-anne.trainer_sections]]
+id = "deck"
+name = "Deck"
+story_order = 18.2
+trainer_ids = [
+  "sailor-trevor",
+  "sailor-edmond",
+]
+
+[[ss-anne.trainer_sections]]
+id = "2f"
+name = "2F & Brendan"
+story_order = 18.3
+trainer_ids = [
+  "fisherman-dale",
+  "gentleman-brooks",
+  "lass-dawn",
+  "gentleman-lamar",
+  "pkmn-trainer-brendan-ss-anne",
+]
+
 [ss-anne.encounters]
 good-rod = [
   { pokemon_id = "veluza", min_level = 27, max_level = 29, rate = 60 },
@@ -697,7 +836,19 @@ old-rod = [
 
 [kanto-route-11]
 story_order = 19
-trainer_ids = []
+trainer_ids = [
+  "leader-whitney-route-11",
+  "youngster-eddie",
+  "youngster-dillon",
+  "youngster-yasu",
+  "youngster-dave",
+  "engineer-braxton",
+  "engineer-bernie",
+  "gambler-hugo",
+  "gambler-jasper",
+  "gambler-dirk",
+  "gambler-darian",
+]
 is_encounter_area = true
 [kanto-route-11.encounters]
 good-rod = [
@@ -795,7 +946,17 @@ grass = [
 
 [kanto-route-9]
 story_order = 21
-trainer_ids = []
+trainer_ids = [
+  "bug-catcher-brent",
+  "bug-catcher-conner",
+  "camper-chris",
+  "camper-drew",
+  "picnicker-alicia",
+  "picnicker-caitlin",
+  "hiker-alan",
+  "hiker-brice",
+  "hiker-jeremy",
+]
 is_encounter_area = true
 [kanto-route-9.encounters]
 grass = [
@@ -821,7 +982,14 @@ grass = [
 
 [kanto-route-10]
 story_order = 22
-trainer_ids = []
+trainer_ids = [
+  "picnicker-heidi",
+  "picnicker-carol",
+  "pokemaniac-herman",
+  "hiker-trent",
+  "hiker-clark",
+  "pokemaniac-mark",
+]
 is_encounter_area = true
 [kanto-route-10.encounters]
 good-rod = [
@@ -865,8 +1033,37 @@ surf = [
 
 [rock-tunnel]
 story_order = 23
-trainer_ids = []
 is_encounter_area = true
+
+[[rock-tunnel.trainer_sections]]
+id = "1f"
+name = "1F"
+story_order = 23
+trainer_ids = [
+  "hiker-lenny",
+  "hiker-oliver",
+  "hiker-lucas",
+  "pokemaniac-ashton",
+  "picnicker-leah",
+  "picnicker-ariana",
+  "picnicker-dana",
+]
+
+[[rock-tunnel.trainer_sections]]
+id = "b1f"
+name = "B1F"
+story_order = 23.2
+trainer_ids = [
+  "picnicker-sofia",
+  "pokemaniac-winston",
+  "picnicker-martha",
+  "pokemaniac-steve",
+  "hiker-allen",
+  "hiker-eric",
+  "hiker-dudley",
+  "pokemaniac-cooprt",
+]
+
 [[rock-tunnel.areas]]
 id = "1f"
 name = "1F"
@@ -950,11 +1147,26 @@ rock-smash = [
 name = "Lavender Town"
 story_order = 24
 is_encounter_area = false
-trainer_ids = []
-
+trainer_ids = [
+  "leader-morty-lavender",
+]
 [kanto-route-8]
 story_order = 25
-trainer_ids = []
+trainer_ids = [
+  "lass-julia",
+  "gambler-rich",
+  "biker-ricardo",
+  "biker-jaren",
+  "lass-megan",
+  "super-nerd-glenn",
+  "super-nerd-leslie",
+  "lass-paige",
+  "lass-andrea",
+  "super-nerd-aidan",
+  "gambler-stan",
+  "twins-eli-anne",
+  "pkmn-trainer-cole",
+]
 is_encounter_area = true
 [kanto-route-8.encounters]
 grass = [
@@ -1001,7 +1213,11 @@ grass = [
 
 [celadon-city]
 story_order = 27
-trainer_ids = []
+trainer_ids = [
+  "team-rocket-grunt-celadon-city-game-corner",
+  "pkmn-trainer-sam",
+  "pkmn-trainer-shelly",
+]
 is_encounter_area = true
 [celadon-city.encounters]
 good-rod = [
@@ -1058,12 +1274,102 @@ gift-egg = [
 
 [rocket-hideout]
 story_order = 28
-trainer_ids = []
+
+[[rocket-hideout.trainer_sections]]
+id = "b1f"
+name = "B1F"
+story_order = 28
+trainer_ids = [
+  "team-rocket-grunt-rocket-hideout-b1f",
+  "team-rocket-grunt-359",
+  "team-rocket-grunt-360",
+  "team-rocket-grunt-361",
+  "team-rocket-grunt-362",
+]
+
+[[rocket-hideout.trainer_sections]]
+id = "b2f"
+name = "B2F"
+story_order = 28.1
+trainer_ids = [
+  "team-rocket-grunt-rocket-hideout-b2f",
+]
+
+[[rocket-hideout.trainer_sections]]
+id = "b3f"
+name = "B3F"
+story_order = 28.2
+trainer_ids = [
+  "team-rocket-grunt-rocket-hideout-b3f",
+  "team-rocket-grunt-365",
+]
+
+[[rocket-hideout.trainer_sections]]
+id = "b4f"
+name = "B4F"
+story_order = 28.3
+trainer_ids = [
+  "team-rocket-grunt-rocket-hideout-b4f",
+  "team-rocket-grunt-367",
+  "team-rocket-grunt-368",
+  "boss-giovanni-rocket-hideout",
+]
 
 [pokemon-tower]
 story_order = 29
-trainer_ids = []
 is_encounter_area = true
+
+[[pokemon-tower.trainer_sections]]
+id = "3f"
+name = "3F"
+story_order = 29
+trainer_ids = [
+  "channeler-hope",
+  "channeler-patricia",
+  "channeler-carly",
+]
+
+[[pokemon-tower.trainer_sections]]
+id = "4f"
+name = "4F"
+story_order = 29.1
+trainer_ids = [
+  "channeler-laurel",
+  "channeler-jody",
+  "channeler-paula",
+]
+
+[[pokemon-tower.trainer_sections]]
+id = "5f"
+name = "5F"
+story_order = 29.2
+trainer_ids = [
+  "channeler-ruth",
+  "channeler-karina",
+  "channeler-janae",
+]
+
+[[pokemon-tower.trainer_sections]]
+id = "6f"
+name = "6F"
+story_order = 29.3
+trainer_ids = [
+  "channeler-angelica",
+  "channeler-jennifer",
+  "channeler-emilia",
+  "ghost",
+]
+
+[[pokemon-tower.trainer_sections]]
+id = "7f"
+name = "7F"
+story_order = 29.4
+trainer_ids = [
+  "team-rocket-grunt-pokemon-tower-7f",
+  "team-rocket-grunt-370",
+  "team-rocket-grunt-371",
+]
+
 [[pokemon-tower.areas]]
 id = "3f"
 name = "3F"
@@ -1225,7 +1531,9 @@ grass = [
 
 [saffron-city]
 story_order = 30
-trainer_ids = []
+trainer_ids = [
+  "dumbass-kid",
+]
 is_encounter_area = true
 areas = []
 [saffron-city.encounters]
@@ -1237,8 +1545,87 @@ gift = [
 
 [silph-co]
 story_order = 31
-trainer_ids = []
 is_encounter_area = true
+
+[[silph-co.trainer_sections]]
+id = "2f-3f"
+name = "2F – 3F"
+story_order = 31
+trainer_ids = [
+  "team-rocket-grunt-silph-co-2f",
+  "team-rocket-grunt-374",
+  "scientist-jerry",
+  "scientist-connor",
+  "team-rocket-grunt-silph-co-3f",
+  "scientist-jose",
+]
+
+[[silph-co.trainer_sections]]
+id = "4f-5f"
+name = "4F – 5F"
+story_order = 31.1
+trainer_ids = [
+  "team-rocket-grunt-silph-co-4f",
+  "team-rocket-grunt-377",
+  "scientist-rodney",
+  "team-rocket-grunt-silph-co-5f",
+  "team-rocket-grunt-379",
+  "juggler-dalton",
+  "scientist-beau",
+]
+
+[[silph-co.trainer_sections]]
+id = "6f-7f"
+name = "6F – 7F"
+story_order = 31.2
+trainer_ids = [
+  "team-rocket-grunt-silph-co-6f",
+  "team-rocket-grunt-381",
+  "scientist-taylor",
+  "team-rocket-grunt-silph-co-7f",
+  "team-rocket-grunt-384",
+  "team-rocket-grunt-385",
+  "team-rocket-grunt-386",
+  "scientist-joshua",
+]
+
+[[silph-co.trainer_sections]]
+id = "8f-10f"
+name = "8F – 10F"
+story_order = 31.3
+trainer_ids = [
+  "team-rocket-grunt-silph-co-8f",
+  "scientist-parkker",
+  "team-rocket-grunt-silph-co-9f",
+  "team-rocket-grunt-388",
+  "scientist-ed",
+  "team-rocket-grunt-silph-co-10f",
+  "scientist-travis",
+]
+
+[[silph-co.trainer_sections]]
+id = "7f-rival"
+name = "7F (Rival)"
+story_order = 31.4
+trainer_ids = [
+  "rival-blue-silph-co-1",
+  "rival-blue-silph-co-2",
+  "rival-blue-silph-co-3",
+]
+
+[[silph-co.trainer_sections]]
+id = "11f"
+name = "11F (Admins & Giovanni)"
+story_order = 31.5
+trainer_ids = [
+  "team-rocket-grunt-silph-co-11f",
+  "team-rocket-grunt-391",
+  "pkmn-trainer-brendan-silph-co",
+  "rocket-admin-archer-silph-co",
+  "rocket-admin-ariana-silph-co",
+  "boss-giovanni-silph-co",
+]
+
 [silph-co.encounters]
 gift = [
   { pokemon_id = "lapras", min_level = 25, max_level = 25, rate = 100 },
@@ -1247,6 +1634,31 @@ gift = [
 [cerulean-cave]
 story_order = 48
 is_encounter_area = true
+
+[[cerulean-cave.trainer_sections]]
+id = "1f-2f"
+name = "1F – 2F"
+story_order = 48
+trainer_ids = [
+  "team-rocket-grunt",
+  "team-rocket-grunt-cerulean-cave-1f",
+  "team-rocket-grunt-cerulean-cave-2f",
+  "team-rocket-grunt-73",
+  "pkmn-trainer-ketchup",
+  "pkmn-trainer-ketchup-cerulean-cave-2f",
+]
+
+[[cerulean-cave.trainer_sections]]
+id = "bosses"
+name = "Admins & Giovanni"
+story_order = 48.2
+trainer_ids = [
+  "champion-lance",
+  "rocket-admin-archer-cerulean-cave",
+  "rocket-admin-ariana-cerulean-cave",
+  "boss-giovanni-cerulean-cave",
+]
+
 [[cerulean-cave.areas]]
 id = "1f"
 name = "1F"
@@ -1357,7 +1769,15 @@ only-one = [
 
 [kanto-route-16]
 story_order = 32
-trainer_ids = []
+trainer_ids = [
+  "young-couple-lea-jed",
+  "biker-lao",
+  "biker-hideo",
+  "biker-ruben",
+  "cue-ball-koji",
+  "cue-ball-luke",
+  "cue-ball-camron",
+]
 is_encounter_area = true
 [kanto-route-16.encounters]
 grass = [
@@ -1388,7 +1808,17 @@ only-one = [
 
 [kanto-route-17]
 story_order = 33
-trainer_ids = []
+trainer_ids = [
+  "biker-billy",
+  "biker-nikolas",
+  "biker-jaxon",
+  "cue-ball-raul",
+  "cue-ball-isaiah",
+  "cue-ball-zeek",
+  "cue-ball-jamal",
+  "cue-ball-corey",
+  "biker-virgil",
+]
 is_encounter_area = true
 [kanto-route-17.encounters]
 grass = [
@@ -1414,7 +1844,12 @@ grass = [
 
 [kanto-route-18]
 story_order = 34
-trainer_ids = []
+trainer_ids = [
+  "biker-william",
+  "ace-trainer-wilton",
+  "dragon-tamer-ramiro",
+  "bird-keeper-jacob",
+]
 is_encounter_area = true
 [kanto-route-18.encounters]
 grass = [
@@ -1442,7 +1877,17 @@ grass = [
 
 [kanto-route-12]
 story_order = 35
-trainer_ids = []
+trainer_ids = [
+  "camper-justin",
+  "fisherman-ned",
+  "fisherman-chip",
+  "fisherman-hank",
+  "channeler-tammy",
+  "fisherman-elliot",
+  "young-couple-gia-jes",
+  "fisherman-andrew",
+  "rocker-luca",
+]
 is_encounter_area = true
 [kanto-route-12.encounters]
 good-rod = [
@@ -1493,7 +1938,18 @@ only-one = [
 
 [kanto-route-13]
 story_order = 36
-trainer_ids = []
+trainer_ids = [
+  "biker-jared",
+  "beauty-lola",
+  "beauty-sheila",
+  "bird-keeper-sebastian",
+  "bird-keeper-perry",
+  "bird-keeper-robert",
+  "picnicker-alma",
+  "picnicker-susie",
+  "picnicker-valerie",
+  "picnicker-gwen",
+]
 is_encounter_area = true
 [kanto-route-13.encounters]
 good-rod = [
@@ -1540,7 +1996,19 @@ surf = [
 
 [kanto-route-14]
 story_order = 37
-trainer_ids = []
+trainer_ids = [
+  "biker-malik",
+  "biker-lukas",
+  "biker-isaac",
+  "biker-gerald",
+  "bird-keeper-donald",
+  "bird-keeper-benny",
+  "bird-keeper-carter",
+  "bird-keeper-mitch",
+  "bird-keeper-beck",
+  "bird-keeper-marlon",
+  "twins-kiri-jan",
+]
 is_encounter_area = true
 [kanto-route-14.encounters]
 grass = [
@@ -1562,7 +2030,20 @@ grass = [
 
 [kanto-route-15]
 story_order = 38
-trainer_ids = []
+trainer_ids = [
+  "biker-alex",
+  "biker-ernest",
+  "beauty-grace",
+  "beauty-olivia",
+  "bird-keeper-chester",
+  "bird-keeper-edwin",
+  "picnicker-yazmin",
+  "picnicker-kindra",
+  "picnicker-becky",
+  "picnicker-celia",
+  "crush-kin-ron-mya",
+  "pkmn-trainer-haley",
+]
 is_encounter_area = true
 [kanto-route-15.encounters]
 grass = [
@@ -1588,7 +2069,9 @@ grass = [
 
 [fuchsia-city]
 story_order = 39
-trainer_ids = []
+trainer_ids = [
+  "pkmn-trainer-brendan-fuchsia",
+]
 is_encounter_area = true
 areas = []
 [fuchsia-city.encounters]
@@ -1825,6 +2308,10 @@ only-one = [
 [power-plant]
 story_order = 41
 is_encounter_area = true
+trainer_ids = [
+  "dumbass-jojo-fan-power-plant",
+]
+
 [power-plant.encounters]
 grass = [
   { pokemon_id = "ampharos", min_level = 63, max_level = 65, rate = 20, conditions = ["time-day"] },
@@ -1849,7 +2336,19 @@ only-one = [
 
 [kanto-sea-route-19]
 story_order = 42
-trainer_ids = []
+trainer_ids = [
+  "swimmerm-richard",
+  "swimmerm-reece",
+  "swimmerm-matthew",
+  "swimmerm-douglas",
+  "swimmerm-david",
+  "swimmerm-tony",
+  "swimmerm-axle",
+  "swimmerf-anya",
+  "swimmerf-alice",
+  "swimmerf-connie",
+  "sis-and-bro-lia-luc",
+]
 is_encounter_area = true
 [kanto-sea-route-19.encounters]
 good-rod = [
@@ -1875,7 +2374,19 @@ surf = [
 
 [kanto-sea-route-20]
 story_order = 43
-trainer_ids = []
+trainer_ids = [
+  "swimmerm-barry",
+  "swimmerm-dean",
+  "swimmerm-darrin",
+  "swimmerf-tiffany",
+  "swimmerf-nora",
+  "swimmerf-melissa",
+  "swimmerf-shirley",
+  "bird-keeper-roger",
+  "picnicker-missy",
+  "picnicker-irene",
+  "leader-pryce-route-20-1",
+]
 is_encounter_area = true
 [kanto-sea-route-20.encounters]
 good-rod = [
@@ -1903,6 +2414,10 @@ surf = [
 [seafoam-islands]
 story_order = 44
 is_encounter_area = true
+trainer_ids = [
+  "leader-pryce-seafoam-islands-kyogres-chamber",
+]
+
 [[seafoam-islands.areas]]
 id = "b1f"
 name = "B1F"
@@ -2031,7 +2546,9 @@ only-one = [
 
 [cinnabar-island]
 story_order = 45
-trainer_ids = []
+trainer_ids = [
+  "pkmn-trainer-may-cinnabar",
+]
 is_encounter_area = true
 [cinnabar-island.encounters]
 good-rod = [
@@ -2057,8 +2574,45 @@ surf = [
 
 [pokemon-mansion]
 story_order = 46
-trainer_ids = []
 is_encounter_area = true
+
+[[pokemon-mansion.trainer_sections]]
+id = "1f"
+name = "1F"
+story_order = 46
+trainer_ids = [
+  "youngster-johnson",
+  "scientist-ted",
+]
+
+[[pokemon-mansion.trainer_sections]]
+id = "2f"
+name = "2F"
+story_order = 46.1
+trainer_ids = [
+  "burglar-arnie",
+]
+
+[[pokemon-mansion.trainer_sections]]
+id = "3f"
+name = "3F"
+story_order = 46.2
+trainer_ids = [
+  "burglar-simon",
+  "scientist-braydon",
+]
+
+[[pokemon-mansion.trainer_sections]]
+id = "b1f"
+name = "B1F"
+story_order = 46.3
+trainer_ids = [
+  "burglar-lewis",
+  "scientist-ivan",
+  "burglar-max",
+  "burglar-anson",
+]
+
 [[pokemon-mansion.areas]]
 id = "1f"
 name = "1F"
@@ -2184,8 +2738,31 @@ grass = [
 
 [kanto-sea-route-21]
 story_order = 47
-trainer_ids = []
 is_encounter_area = true
+
+[[kanto-sea-route-21.trainer_sections]]
+id = "south"
+name = "South (Cinnabar)"
+story_order = 47
+trainer_ids = [
+  "swimmerm-jerome",
+  "swimmerm-roland",
+  "swimmerm-jack",
+  "fisherman-nolan",
+  "fisherman-claude",
+]
+
+[[kanto-sea-route-21.trainer_sections]]
+id = "north"
+name = "North (Pallet)"
+story_order = 47.2
+trainer_ids = [
+  "swimmerm-spencer",
+  "sis-and-bro-lil-ian",
+  "fisherman-ronald",
+  "fisherman-wade",
+]
+
 [[kanto-sea-route-21.areas]]
 id = "north"
 name = "North"
@@ -2257,6 +2834,10 @@ surf = [
 [kanto-route-23]
 story_order = 49
 is_encounter_area = true
+trainer_ids = [
+  "pkmn-trainer-brendan-route-23",
+]
+
 [kanto-route-23.encounters]
 good-rod = [
   { pokemon_id = "poliwag", min_level = 27, max_level = 29, rate = 60 },
@@ -2296,8 +2877,41 @@ surf = [
 
 [kanto-victory-road-2]
 story_order = 50
-trainer_ids = []
 is_encounter_area = true
+
+[[kanto-victory-road-2.trainer_sections]]
+id = "1f"
+name = "1F"
+story_order = 50
+trainer_ids = [
+  "ace-trainer-naomi",
+  "ace-trainer-rolando",
+]
+
+[[kanto-victory-road-2.trainer_sections]]
+id = "2f"
+name = "2F"
+story_order = 50.2
+trainer_ids = [
+  "black-belt-daisuke",
+  "juggler-nelson",
+  "tamer-vincent",
+  "juggler-gregory",
+  "pokemaniac-dawson",
+]
+
+[[kanto-victory-road-2.trainer_sections]]
+id = "3f"
+name = "3F"
+story_order = 50.4
+trainer_ids = [
+  "ace-trainer-george",
+  "ace-trainer-alexa",
+  "ace-trainer-colby",
+  "ace-trainer-caroline",
+  "cool-couple-ray-tyra",
+]
+
 [[kanto-victory-road-2.areas]]
 id = "1f"
 name = "1F"
@@ -2365,18 +2979,34 @@ grass = [
 
 [indigo-plateau]
 story_order = 51
-trainer_ids = []
-
+trainer_ids = [
+  "elite-four-lorelei-snow",
+  "elite-four-lorelei-rain",
+  "elite-four-bruno-1",
+  "elite-four-bruno-2",
+  "elite-four-agatha-1",
+  "elite-four-agatha-2",
+  "elite-four-lance-1",
+  "elite-four-lance-2",
+  "champion-blue-1",
+  "champion-blue-2",
+  "champion-blue-3",
+]
 [one-island]
 name = "One Island"
 story_order = 52
 is_encounter_area = false
-trainer_ids = []
+trainer_ids = [
+  "dumbass-jojo-fan",
+]
 encounters = {}
 
 [treasure-beach]
 story_order = 53
-trainer_ids = []
+trainer_ids = [
+  "pkmn-trainer-red-postgame",
+  "swimmerf-amara",
+]
 is_encounter_area = true
 [treasure-beach.encounters]
 good-rod = [
@@ -2418,7 +3048,21 @@ gift = [
 
 [kindle-road]
 story_order = 54
-trainer_ids = []
+trainer_ids = [
+  "leader-bugsy-kindle-road",
+  "crush-girl-sharon",
+  "swimmerf-maria",
+  "swimmerf-abigail",
+  "swimmerm-finn",
+  "swimmerm-garrett",
+  "fisherman-tommy",
+  "crush-girl-tanya",
+  "black-belt-shea",
+  "black-belt-hugh",
+  "camper-bryce",
+  "picnicker-claire",
+  "crush-kin-mik-kia",
+]
 is_encounter_area = true
 [kindle-road.encounters]
 good-rod = [
@@ -2460,8 +3104,27 @@ gift = [
 
 [mt-ember]
 story_order = 55
-trainer_ids = []
 is_encounter_area = true
+
+[[mt-ember.trainer_sections]]
+id = "exterior"
+name = "Exterior"
+story_order = 55
+trainer_ids = [
+  "pkmn-ranger-beth",
+  "crush-girl-jocelyn",
+  "gatekeeper-logan",
+]
+
+[[mt-ember.trainer_sections]]
+id = "admins"
+name = "Rocket Admins (Post-Game)"
+story_order = 55.2
+trainer_ids = [
+  "rocket-admin-ariana",
+  "rocket-admin-archer",
+]
+
 [[mt-ember.areas]]
 id = "exterior"
 name = "Exterior"
@@ -2508,10 +3171,18 @@ grass = [
 name = "Two Island"
 story_order = 56
 is_encounter_area = false
+trainer_ids = [
+  "ace-trainer-andrew",
+  "leader-whitney",
+]
 
 [cape-brink]
 story_order = 57
 is_encounter_area = true
+trainer_ids = [
+  "channeler-rachel",
+]
+
 [cape-brink.encounters]
 good-rod = [
   { pokemon_id = "corsola-galar", min_level = 83, max_level = 85, rate = 60 },
@@ -2575,10 +3246,23 @@ grass = [
 name = "Three Island"
 story_order = 59
 is_encounter_area = false
+trainer_ids = [
+  "biker-goon",
+  "biker-goon-three-island",
+  "biker-goon-529",
+  "cue-ball-paxton",
+]
 
 [bond-bridge]
 story_order = 60
-trainer_ids = []
+trainer_ids = [
+  "tuber-amira",
+  "aroma-lady-nikki",
+  "aroma-lady-violet",
+  "tuber-alexis",
+  "twins-joy-meg",
+  "swimmerf-tisha",
+]
 is_encounter_area = true
 [bond-bridge.encounters]
 good-rod = [
@@ -2619,6 +3303,14 @@ surf = [
 [berry-forest]
 story_order = 61
 is_encounter_area = true
+trainer_ids = [
+  "ace-trainer-nick",
+  "ace-trainer-barry",
+  "ace-trainer-sharon",
+  "ace-trainer-janny",
+  "gatekeeper-owen",
+]
+
 [berry-forest.encounters]
 good-rod = [
   { pokemon_id = "corsola-galar", min_level = 83, max_level = 85, rate = 60 },
@@ -2749,79 +3441,170 @@ _delete = true
 
 [pewter-gym]
 name = "Pewter Gym"
+story_order = 8.5
 is_encounter_area = false
-trainer_ids = []
-
+trainer_ids = [
+  "camper-liam",
+  "leader-brock",
+]
 [cerulean-gym]
 name = "Cerulean Gym"
+story_order = 12.5
 is_encounter_area = false
-trainer_ids = []
-
+trainer_ids = [
+  "picnicker-diana",
+  "swimmerm-luis",
+  "leader-misty",
+]
 [vermilion-gym]
 name = "Vermilion Gym"
+story_order = 18.5
 is_encounter_area = false
-trainer_ids = []
-
+trainer_ids = [
+  "sailor-dwayne",
+  "engineer-baily",
+  "gentleman-tucker",
+  "leader-lt-surge",
+]
 [celadon-gym]
 name = "Celadon Gym"
+story_order = 27.5
 is_encounter_area = false
-trainer_ids = []
-
+trainer_ids = [
+  "lass-kay",
+  "lass-lisa",
+  "picnicker-tina",
+  "beauty-bridget",
+  "beauty-tamia",
+  "beauty-lori",
+  "ace-trainer-mary",
+  "leader-erika",
+]
 [fuchsia-gym]
 name = "Fuchsia Gym"
+story_order = 39.5
 is_encounter_area = false
-trainer_ids = []
-
+trainer_ids = [
+  "juggler-kirk",
+  "juggler-shawn",
+  "juggler-kayden",
+  "juggler-nate",
+  "tamer-phil",
+  "tamer-edgar",
+  "leader-koga",
+]
 [saffron-gym]
 name = "Saffron Gym"
+story_order = 31.5
 is_encounter_area = false
-trainer_ids = []
-
+trainer_ids = [
+  "psychic-johan",
+  "psychic-tyron",
+  "psychic-cameron",
+  "psychic-preston",
+  "channeler-amanda",
+  "channeler-stacy",
+  "channeler-tasha",
+  "leader-sabrina",
+]
 [cinnabar-gym]
 name = "Cinnabar Gym"
+story_order = 46.5
 is_encounter_area = false
-trainer_ids = []
-
+trainer_ids = [
+  "super-nerd-erik",
+  "super-nerd-aavery",
+  "ace-trainer-derek",
+  "ace-trainer-zac",
+  "burglar-quinn",
+  "burglar-ramon",
+  "ace-trainer-lucy",
+  "leader-blaine",
+]
 [viridian-gym]
 name = "Viridian Gym"
+story_order = 48.5
 is_encounter_area = false
-trainer_ids = []
-
+trainer_ids = [
+  "leader-clair",
+]
 [fighting-dojo]
 name = "Fighting Dojo"
+story_order = 30.5
 is_encounter_area = false
-trainer_ids = []
-
+trainer_ids = [
+  "leader-chuck-saffron-dojo",
+  "black-belt-mike",
+  "black-belt-hideki",
+  "black-belt-aaron",
+  "black-belt-hitoshi",
+]
 [kanto-route-22-rematch]
 name = "Route 22 (Pre-League)"
+story_order = 48.8
 is_encounter_area = false
-trainer_ids = []
-
+trainer_ids = [
+  "rival-blue-victory-road-1",
+  "rival-blue-victory-road-2",
+  "rival-blue-victory-road-3",
+]
 [gym-rematches]
 name = "Gym Leader Rematches"
+story_order = 40.5
 is_encounter_area = false
-trainer_ids = []
-
+trainer_ids = [
+  "leader-misty-rematch",
+  "leader-lt-surge-rematch",
+  "leader-brock-rematch",
+  "leader-erika-rematch",
+]
 [pewter-museum]
 name = "Pewter Museum"
+story_order = 8.2
 is_encounter_area = false
-trainer_ids = []
-
+trainer_ids = [
+  "leader-falkner-pewter-museum",
+]
 [lavender-ev-training]
 name = "Lavender Town (EV/EXP Training)"
+story_order = 24.5
 is_encounter_area = false
-trainer_ids = []
-
+trainer_ids = [
+  "friendly-coach",
+  "friendly-coach-lavender-town-exp-farm",
+  "friendly-coach-11",
+  "friendly-coach-12",
+  "friendly-coach-13",
+  "friendly-coach-27",
+]
 [cinnabar-lab]
 name = "Cinnabar Lab"
+story_order = 46.3
 is_encounter_area = false
-trainer_ids = []
-
+trainer_ids = [
+  "leader-jasmine-cinnabar-1",
+  "leader-jasmine",
+  "leader-jasmine-cinnabar-island-lab",
+]
 [post-game-battles]
 name = "Kanto Post-Game Battles"
+story_order = 62
 is_encounter_area = false
-trainer_ids = []
-
+trainer_ids = [
+  "friendly-teacher",
+  "dumbass-gambler",
+  "dumbass-creator",
+  "leader-morty",
+  "leader-misty-cerulean-city-gym",
+  "dumbass-gian",
+  "leader-clair-viridian-city-gym",
+  "leader-falkner",
+  "ace-trainer-samantha",
+  "ace-trainer-symes",
+  "ace-trainer-runan",
+  "professor-oak-postgame-1",
+  "professor-oak",
+]
 # Unused FireRed sub-locations removed in Radical Red
 
 [rocket-warehouse]

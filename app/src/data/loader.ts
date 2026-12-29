@@ -92,6 +92,7 @@ export function decodeGameBundle(raw: unknown): GameBundle {
         : EMPTY_ARR,
       encounters: l.enc ? decodeEncounters(l.enc) : EMPTY_OBJ,
       ...(l.ar ? { areas: l.ar.map(([id, name, enc]) => ({ id, name, encounters: decodeEncounters(enc) })) } : {}),
+      ...(l.ts ? { trainer_sections: l.ts.map(([id, name, trainer_ids, so]) => ({ id, name, story_order: so ?? null, trainer_ids })) } : {}),
       trainer_ids: l.tr ?? EMPTY_ARR,
     })),
     trainers: mapRecord(v2.trainers, (t) => ({

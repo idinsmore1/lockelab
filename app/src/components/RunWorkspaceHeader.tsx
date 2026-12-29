@@ -5,18 +5,21 @@ import {
   type ActiveLevelCapInfo,
   type DerivedDexIndex,
 } from "../data/dex";
+import { getDualTrainerSpriteUrls, getTrainerSpriteUrls } from "../data/sprites";
 import { summarizeRunCounts } from "../state/runQueries";
 import { useIsLab } from "../state/settingsStore";
-import type { TrainerEntry } from "../types/bundle";
+import type { GameMeta, TrainerEntry } from "../types/bundle";
 import { BUNDLE_STARTER_LOCATION_ID, STARTER_LOCATION_ID, type RunState } from "../types/run";
 import { getBossSpineColor } from "./BossesSection";
 import { RunRulesBadge } from "./RunRulesBadge";
+import { TrainerSprite } from "./TrainerSprite";
 import { FOCUS_RING } from "./ui";
 
 export type RunWorkspaceHeaderTab = "run" | "bosses" | "roster";
 
 export interface RunWorkspaceHeaderProps {
   tabKind: RunWorkspaceHeaderTab;
+  gameMeta: Pick<GameMeta, "generation"> & Partial<Pick<GameMeta, "region" | "id">>;
   dexIndex: DerivedDexIndex;
   run: RunState;
   badgesEarned: number;
@@ -30,6 +33,7 @@ export interface RunWorkspaceHeaderProps {
 
 export const RunWorkspaceHeader = memo(function RunWorkspaceHeader({
   tabKind,
+  gameMeta,
   dexIndex,
   run,
   badgesEarned,
@@ -136,6 +140,10 @@ export const RunWorkspaceHeader = memo(function RunWorkspaceHeader({
     const upNextSpineColor = upNextTrainer
       ? (upNextTrainer.specialty_type?.trim() ? getBossSpineColor(upNextTrainer) : "var(--ce-accent)")
       : "var(--ce-accent)";
+    const upNextHasSprite = Boolean(
+      upNextTrainer &&
+      (getDualTrainerSpriteUrls(gameMeta, upNextTrainer) || getTrainerSpriteUrls(gameMeta, upNextTrainer)),
+    );
 
     return (
       <header className={`shrink-0 ${isCompact ? "mb-2 px-3 md:mb-3 md:px-0" : "mb-2.5 px-3 md:mb-4 md:px-0"}`}>
@@ -166,12 +174,16 @@ export const RunWorkspaceHeader = memo(function RunWorkspaceHeader({
                 className="w-1 shrink-0 self-stretch"
                 style={{ backgroundColor: upNextSpineColor }}
               />
-              <span
-                aria-hidden="true"
-                className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-[var(--ce-accent-border)] bg-[var(--ce-accent-soft)] text-[var(--ce-accent-text)]"
-              >
-                <Shield className="h-3.5 w-3.5" />
-              </span>
+              {upNextHasSprite ? (
+                <TrainerSprite meta={gameMeta} trainer={upNextTrainer} size={32} zoom className="!rounded-md" />
+              ) : (
+                <span
+                  aria-hidden="true"
+                  className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-[var(--ce-accent-border)] bg-[var(--ce-accent-soft)] text-[var(--ce-accent-text)]"
+                >
+                  <Shield className="h-3.5 w-3.5" />
+                </span>
+              )}
               <div className="text-left leading-tight">
                 <div className="text-[10px] font-semibold tracking-wider text-[var(--ce-text-muted)] uppercase">Up Next</div>
                 <div className="font-bold text-[var(--ce-text)]">{formatTrainerDisplayName(upNextTrainer)}</div>

@@ -185,6 +185,26 @@ nearby = [
   { location_id = "hoenn-route-105", direction = "South" },
 ]
 
+[[hoenn-route-104.trainer_sections]]
+id = "south"
+name = "South"
+story_order = 8
+trainer_ids = [
+  "youngster-billy",
+  "lady-cindy",
+]
+
+[[hoenn-route-104.trainer_sections]]
+id = "north"
+name = "North"
+story_order = 9.5
+trainer_ids = [
+  "rich-boy-winston",
+  "lass-haley",
+  "twins-gina-and-mia-double",
+  "fisherman-ivan",
+]
+
 [hoenn-route-104.encounters]
 grass = [
   { pokemon_id = "zigzagoon", min_level = 2, max_level = 5, rate = 40 },
@@ -465,11 +485,33 @@ nearby = [
   { location_id = "mauville-city", direction = "North" },
   { location_id = "new-mauville", direction = "East" },
 ]
+
+[[hoenn-route-110.trainer_sections]]
+id = "main"
+name = "Main (Lower Road)"
+story_order = 22
 trainer_ids = [
   "poke-fan-isabel",
+  "youngster-timmy",
+  "collector-edwin",
+  "psychic-edward",
+  "fisherman-dale",
+  "beauty-melissa",
   "rival-2-mudkip-r110",
   "rival-2-treecko-r110",
   "rival-2-torchic-r110",
+]
+
+[[hoenn-route-110.trainer_sections]]
+id = "cycling-road"
+name = "Cycling Road"
+story_order = 23.5
+trainer_ids = [
+  "triathlete-sloan",
+  "triathlete-jacob",
+  "triathlete-anthony",
+  "triathlete-benjamin",
+  "triathlete-dolph",
 ]
 
 [hoenn-route-110.encounters]
@@ -580,8 +622,44 @@ nearby = [
   { location_id = "hoenn-route-113", direction = "North-West" },
   { location_id = "desert-ruins", direction = "South" },
 ]
+
+[[hoenn-route-111.trainer_sections]]
+id = "south"
+name = "South"
+story_order = 26
+trainer_ids = [
+  "winstrate-victor",
+  "winstrate-victoria",
+  "winstrate-vivi",
+  "winstrate-vicky",
+  "interviewers-gabby-and-ty-double",
+  "picnicker-irene",
+  "camper-travis",
+]
+
+[[hoenn-route-111.trainer_sections]]
+id = "north"
+name = "North"
+story_order = 28.5
 trainer_ids = [
   "ace-trainer-wilton",
+  "ace-trainer-brooke",
+  "backpacker-emory",
+  "fairy-tale-girl-cece",
+  "backpacker-deon",
+]
+
+[[hoenn-route-111.trainer_sections]]
+id = "desert"
+name = "Desert (Go-Goggles)"
+story_order = 36.4
+trainer_ids = [
+  "camper-cliff",
+  "picnicker-heidi",
+  "camper-drew",
+  "ruin-maniac-dusty",
+  "picnicker-becky",
+  "black-belt-daisuke",
 ]
 
 [hoenn-route-111.encounters]
@@ -904,7 +982,34 @@ nearby = [
   { location_id = "hoenn-route-118", direction = "South" },
   { location_id = "fortree-city", direction = "North" },
 ]
+
+[[hoenn-route-119.trainer_sections]]
+id = "south"
+name = "South / Lower"
+story_order = 39
 trainer_ids = [
+  "bug-catcher-kent",
+  "bug-maniac-donald",
+  "bug-catcher-greg",
+  "bug-maniac-taylor",
+  "bug-catcher-doug",
+  "bug-maniac-brent",
+  "fisherman-eugene",
+  "pokemon-ranger-catherine",
+  "brains-and-brawn-jael-and-kael-double",
+  "pokemon-ranger-jackson",
+  "bird-keeper-phil",
+]
+
+[[hoenn-route-119.trainer_sections]]
+id = "north"
+name = "North / Upper"
+story_order = 39.7
+trainer_ids = [
+  "ninja-boy-takashi",
+  "bird-keeper-hugh",
+  "ninja-boy-yasu",
+  "ninja-boy-hideo",
   "rival-3-mudkip-r119",
   "rival-3-treecko-r119",
   "rival-3-torchic-r119",
@@ -1060,6 +1165,27 @@ super-rod = [
 name = "Mt. Pyre"
 story_order = 46
 nearby = [{ location_id = "hoenn-route-122", direction = "Exit" }]
+
+[[mt-pyre.trainer_sections]]
+id = "interior"
+name = "Interior (1F–6F)"
+story_order = 46
+trainer_ids = [
+  "poke-maniac-mark",
+  "young-couple-dez-and-luke-double",
+  "psychic-william",
+  "hex-maniac-tasha",
+  "fairy-tale-girl-momo",
+  "mysterious-sisters-elle-and-aya-double",
+  "hex-maniac-valerie",
+  "backpacker-darnell",
+  "black-belt-atsushi",
+]
+
+[[mt-pyre.trainer_sections]]
+id = "summit"
+name = "Exterior / Summit"
+story_order = 46.5
 trainer_ids = [
   "a-grunt-1-mt-pyre",
   "a-grunt-2-mt-pyre",
@@ -1142,6 +1268,10 @@ trainer_ids = [
   "a-grunt-1-aqua-hideout",
   "a-grunt-2-aqua-hideout",
   "a-grunt-3-aqua-hideout",
+  "a-grunt-4-aqua-hideout",
+  "a-grunt-5-aqua-hideout",
+  "a-grunt-6-aqua-hideout",
+  "a-grunt-7-aqua-hideout",
   "matt-3-aqua-hideout",
 ]
 
@@ -1364,6 +1494,10 @@ story_order = 56
 nearby = [{ location_id = "hoenn-route-128", direction = "Exit" }]
 trainer_ids = [
   "a-grunt-1-seafloor-cavern",
+  "a-grunt-2-seafloor-cavern",
+  "a-grunt-3-seafloor-cavern",
+  "a-grunt-4-seafloor-cavern",
+  "a-grunt-5-seafloor-cavern",
   "archie-2-seafloor-cavern",
 ]
 
@@ -1490,11 +1624,36 @@ nearby = [
   { location_id = "ever-grande-city", direction = "South" },
   { location_id = "hoenn-pokemon-league", direction = "North" },
 ]
+
+[[hoenn-victory-road.trainer_sections]]
+id = "1f"
+name = "1F"
+story_order = 69
 trainer_ids = [
   "ace-trainer-hope",
-  "expert-bryn",
   "ace-trainer-edgar",
+  "ace-trainer-albert",
+  "street-thug-regan",
+]
+
+[[hoenn-victory-road.trainer_sections]]
+id = "b1f"
+name = "B1F"
+story_order = 69.2
+trainer_ids = [
+  "expert-bryn",
   "expert-theodore",
+  "ace-duo-jude-and-rory-double",
+  "ace-trainer-vito",
+]
+
+[[hoenn-victory-road.trainer_sections]]
+id = "b2f"
+name = "B2F & Exit"
+story_order = 69.4
+trainer_ids = [
+  "dragon-tamer-egon",
+  "brains-and-brawn-aden-and-finn-double",
   "wally-2-victory-road",
 ]
 
@@ -1669,6 +1828,26 @@ story_order = 33
 nearby = [
   { location_id = "rustboro-city", direction = "South" },
   { location_id = "meteor-falls", direction = "East" },
+]
+
+[[hoenn-route-115.trainer_sections]]
+id = "south"
+name = "South"
+story_order = 33
+trainer_ids = [
+  "black-belt-nob",
+  "collector-hector",
+  "battle-girl-cyndy",
+]
+
+[[hoenn-route-115.trainer_sections]]
+id = "north"
+name = "North (Surf)"
+story_order = 36.8
+trainer_ids = [
+  "ruin-maniac-hayes",
+  "black-belt-koichi",
+  "expert-timothy",
 ]
 
 [hoenn-route-115.encounters]
@@ -2232,8 +2411,10 @@ gift = [
 
 [mauville-space-center]
 name = "Mossdeep Space Center"
+story_order = 70.5
 is_encounter_area = false
 trainer_ids = [
+  "a-grunts-space-center",
   "matt-5-space-center",
 ]
 
@@ -2268,23 +2449,30 @@ story_order = 81
 
 [weather-institute]
 name = "Weather Institute"
+story_order = 39.4
 is_encounter_area = false
 trainer_ids = [
   "a-grunt-1-weather-institute",
   "a-grunt-2-weather-institute",
+  "a-grunt-3-weather-institute",
+  "a-grunt-4-weather-institute",
   "shelly-3-weather-institute",
 ]
 
 [rustboro-gym]
 name = "Rustboro Gym"
+story_order = 10.5
 is_encounter_area = false
 trainer_ids = [
+  "youngster-josh",
+  "youngster-tommy",
   "schoolkid-georgia",
   "leader-roxanne",
 ]
 
 [dewford-gym]
 name = "Dewford Gym"
+story_order = 15.5
 is_encounter_area = false
 trainer_ids = [
   "battle-girl-laura",
@@ -2295,55 +2483,92 @@ trainer_ids = [
 
 [mauville-gym]
 name = "Mauville Gym"
+story_order = 25.5
 is_encounter_area = false
 trainer_ids = [
   "guitarist-kirk",
   "youngster-ben",
   "guitarist-shawn",
+  "battle-girl-vivian",
   "leader-wattson",
 ]
 
 [lavaridge-gym]
 name = "Lavaridge Gym"
+story_order = 36.2
 is_encounter_area = false
 trainer_ids = [
+  "kindler-cole",
+  "ninja-boy-hiromichi",
+  "ninja-boy-shoji",
   "kindler-andy",
+  "kindler-axle",
+  "ace-trainer-zane",
+  "battle-girl-sadie",
   "leader-flannery",
 ]
 
 [petalburg-gym]
 name = "Petalburg Gym"
+story_order = 36.6
 is_encounter_area = false
 trainer_ids = [
+  "ace-trainer-randall",
   "ace-trainer-mary",
+  "ace-trainer-parker",
   "ace-trainer-george",
+  "ace-trainer-lori",
+  "ace-trainer-jody",
   "ace-trainer-burke",
   "leader-norman",
 ]
 
 [fortree-gym]
 name = "Fortree Gym"
+story_order = 40.5
 is_encounter_area = false
 trainer_ids = [
+  "bird-keeper-jared",
+  "camper-terrell",
+  "picnicker-kylee",
+  "bird-keeper-will",
+  "bird-keeper-bran",
   "leader-winona",
 ]
 
 [mossdeep-gym]
 name = "Mossdeep Gym"
+story_order = 51.5
 is_encounter_area = false
 trainer_ids = [
+  "psychic-preston",
+  "psychic-joshua",
+  "psychic-fritz",
+  "hex-maniac-kindra",
+  "hex-maniac-patricia",
+  "psychic-virgil",
   "leader-tate-and-liza",
 ]
 
 [sootopolis-gym]
 name = "Sootopolis Gym"
+story_order = 59.5
 is_encounter_area = false
 trainer_ids = [
+  "lass-crissy",
+  "lady-brianna",
+  "beauty-tiffany",
+  "lass-andrea",
+  "poke-fan-marissa",
+  "beauty-olivia",
+  "beauty-connie",
+  "beauty-bridget",
   "leader-wallace",
 ]
 
 [slateport-oceanic-museum]
 name = "Oceanic Museum"
+story_order = 21.5
 is_encounter_area = false
 trainer_ids = [
   "a-grunt-1-museum",

@@ -1118,6 +1118,7 @@ export function WorkspaceShell({
                 <>
                   <RunWorkspaceHeader
                     tabKind={activeTab.kind}
+                    gameMeta={bundle.meta}
                     dexIndex={dexIndex}
                     run={activeRun}
                     badgesEarned={badgesEarned}

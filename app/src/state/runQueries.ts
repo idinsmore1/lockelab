@@ -1,7 +1,12 @@
 import type { DerivedDexIndex } from "../data/dex";
-import { getGameStarterSlugs, getTrainerStarterVariant, isMajorStoryBattle } from "../data/dex";
+import {
+  formatTrainerDisplayName,
+  getGameStarterSlugs,
+  getTrainerStarterVariant,
+  isMajorStoryBattle,
+} from "../data/dex";
 import { stripLeadingTrainerClass } from "../data/format";
-import type { GameBundle, TrainerEntry } from "../types/bundle";
+import type { GameBundle, LocationEntry, TrainerEntry } from "../types/bundle";
 import type { EncounterRecord, PlayerGender, RunState, TrainerProgress } from "../types/run";
 import {
   BUNDLE_STARTER_LOCATION_ID,
@@ -28,6 +33,17 @@ export interface BossDisplayEntry {
 
 export interface TrainerRouteQueue {
   title: string;
+  trainerIds: string[];
+}
+
+export interface TrainerLocationGroup {
+  id: string;
+  locationId: string | null;
+  locationName: string;
+  sectionId: string | null;
+  sectionName: string | null;
+  title: string;
+  storyOrder: number | null;
   trainerIds: string[];
 }
 
@@ -916,6 +932,230 @@ export function getUpNextBossAfterDefeat(
   return pick ? { id: pick.id, trainer: pick.trainer } : null;
 }
 
+export function formatTrainerSectionTitle(locationName: string, sectionName: string): string {
+  const loc = locationName.trim();
+  const sec = sectionName.trim();
+  if (!sec) return loc;
+  if (!loc) return sec;
+  if (sec.toLowerCase().startsWith(loc.toLowerCase())) return sec;
+  return `${loc} (${sec})`;
+}
+
+function filterGroupTrainerIds(
+  bundle: GameBundle,
+  dexIndex: DerivedDexIndex,
+  run: RivalFilterRunContext,
+  rawTrainerIds: string[],
+  selectedTrainerId?: string | null,
+): string[] {
+  const visible = filterTrainersForStarter(bundle, dexIndex, run, rawTrainerIds);
+  if (
+    !selectedTrainerId ||
+    !bundle.trainers[selectedTrainerId] ||
+    !rawTrainerIds.includes(selectedTrainerId) ||
+    visible.includes(selectedTrainerId)
+  ) {
+    return visible;
+  }
+  const visibleSet = new Set(visible);
+  return rawTrainerIds.filter((id) => id === selectedTrainerId || visibleSet.has(id));
+}
+
+function getGroupMinAceLevel(bundle: GameBundle, trainerIds: readonly string[]): number {
+  let minLevel = 9999;
+  for (const tid of trainerIds) {
+    const trainer = bundle.trainers[tid];
+    if (!trainer) continue;
+    const ace = getTrainerAceLevel(trainer);
+    if (ace !== null && ace < minLevel) minLevel = ace;
+  }
+  return minLevel;
+}
+
+function resolveGroupSortOrder(
+  bundle: GameBundle,
+  location: LocationEntry,
+  rawStoryOrder: number | null,
+  trainerIds: readonly string[],
+): { sortKey: number; hasStoryOrder: boolean } {
+  if (rawStoryOrder !== null) {
+    return { sortKey: rawStoryOrder, hasStoryOrder: true };
+  }
+  let minNeighborOrder = Infinity;
+  for (const nearby of location.nearby) {
+    const neighborOrder = bundle.locations[nearby.location_id]?.story_order;
+    if (neighborOrder != null && neighborOrder < minNeighborOrder) {
+      minNeighborOrder = neighborOrder;
+    }
+  }
+  if (Number.isFinite(minNeighborOrder)) {
+    return { sortKey: minNeighborOrder + 0.1, hasStoryOrder: true };
+  }
+  let minTrainerOrder = Infinity;
+  for (const tid of trainerIds) {
+    const trainerOrder = bundle.trainers[tid]?.story_order;
+    if (trainerOrder != null && trainerOrder < minTrainerOrder) {
+      minTrainerOrder = trainerOrder;
+    }
+  }
+  if (Number.isFinite(minTrainerOrder)) {
+    return { sortKey: minTrainerOrder, hasStoryOrder: true };
+  }
+  return { sortKey: Infinity, hasStoryOrder: false };
+}
+
+export function getOrderedTrainerLocationGroups(
+  bundle: GameBundle,
+  dexIndex: DerivedDexIndex,
+  run: RivalFilterRunContext,
+  options?: { selectedTrainerId?: string | null },
+): TrainerLocationGroup[] {
+  const selectedTrainerId = options?.selectedTrainerId ?? null;
+  const assignedTrainerIds = new Set<string>();
+
+  interface SortableGroup extends TrainerLocationGroup {
+    sortKey: number;
+    hasStoryOrder: boolean;
+    sectionIndex: number | null;
+    minAceLevel: number;
+  }
+
+  const groups: SortableGroup[] = [];
+
+  for (const [locationId, location] of Object.entries(bundle.locations)) {
+    for (const tid of location.trainer_ids) assignedTrainerIds.add(tid);
+
+    if (location.trainer_sections && location.trainer_sections.length > 0) {
+      location.trainer_sections.forEach((section, sectionIndex) => {
+        for (const tid of section.trainer_ids) assignedTrainerIds.add(tid);
+        const trainerIds = filterGroupTrainerIds(
+          bundle,
+          dexIndex,
+          run,
+          section.trainer_ids,
+          selectedTrainerId,
+        );
+        if (trainerIds.length === 0) return;
+        const rawStoryOrder = section.story_order ?? location.story_order;
+        const { sortKey, hasStoryOrder } = resolveGroupSortOrder(
+          bundle,
+          location,
+          rawStoryOrder,
+          trainerIds,
+        );
+        groups.push({
+          id: `${locationId}:${section.id}`,
+          locationId,
+          locationName: location.name,
+          sectionId: section.id,
+          sectionName: section.name,
+          title: formatTrainerSectionTitle(location.name, section.name),
+          storyOrder: rawStoryOrder,
+          trainerIds,
+          sortKey,
+          hasStoryOrder,
+          sectionIndex,
+          minAceLevel: getGroupMinAceLevel(bundle, trainerIds),
+        });
+      });
+    } else if (location.trainer_ids.length > 0) {
+      const trainerIds = filterGroupTrainerIds(
+        bundle,
+        dexIndex,
+        run,
+        location.trainer_ids,
+        selectedTrainerId,
+      );
+      if (trainerIds.length === 0) continue;
+      const { sortKey, hasStoryOrder } = resolveGroupSortOrder(
+        bundle,
+        location,
+        location.story_order,
+        trainerIds,
+      );
+      groups.push({
+        id: locationId,
+        locationId,
+        locationName: location.name,
+        sectionId: null,
+        sectionName: null,
+        title: location.name,
+        storyOrder: location.story_order,
+        trainerIds,
+        sortKey,
+        hasStoryOrder,
+        sectionIndex: null,
+        minAceLevel: getGroupMinAceLevel(bundle, trainerIds),
+      });
+    }
+  }
+
+  groups.sort((a, b) => {
+    if (a.sortKey !== b.sortKey) {
+      return a.sortKey - b.sortKey;
+    }
+    if (
+      a.locationId !== null &&
+      a.locationId === b.locationId &&
+      a.sectionIndex !== null &&
+      b.sectionIndex !== null
+    ) {
+      return a.sectionIndex - b.sectionIndex;
+    }
+    if (a.minAceLevel !== b.minAceLevel) {
+      return a.minAceLevel - b.minAceLevel;
+    }
+    return a.title.localeCompare(b.title);
+  });
+
+  const result: TrainerLocationGroup[] = groups.map(
+    ({ id, locationId, locationName, sectionId, sectionName, title, storyOrder, trainerIds }) => ({
+      id,
+      locationId,
+      locationName,
+      sectionId,
+      sectionName,
+      title,
+      storyOrder,
+      trainerIds,
+    }),
+  );
+
+  const orphanIds = Object.keys(bundle.trainers).filter((tid) => !assignedTrainerIds.has(tid));
+  if (orphanIds.length > 0) {
+    const visibleOrphans = filterGroupTrainerIds(
+      bundle,
+      dexIndex,
+      run,
+      orphanIds,
+      selectedTrainerId,
+    ).sort((a, b) => {
+      const ta = bundle.trainers[a];
+      const tb = bundle.trainers[b];
+      const lvA = ta ? (getTrainerAceLevel(ta) ?? 9999) : 9999;
+      const lvB = tb ? (getTrainerAceLevel(tb) ?? 9999) : 9999;
+      if (lvA !== lvB) return lvA - lvB;
+      return (ta ? formatTrainerDisplayName(ta) : a).localeCompare(
+        tb ? formatTrainerDisplayName(tb) : b,
+      );
+    });
+    if (visibleOrphans.length > 0) {
+      result.push({
+        id: "__other__",
+        locationId: null,
+        locationName: "Other Trainers",
+        sectionId: null,
+        sectionName: null,
+        title: "Other Trainers",
+        storyOrder: null,
+        trainerIds: visibleOrphans,
+      });
+    }
+  }
+
+  return result;
+}
+
 export function getTrainerRouteQueue(
   bundle: GameBundle,
   dexIndex: DerivedDexIndex,
@@ -961,6 +1201,18 @@ export function getTrainerRouteQueue(
     (resolvedLocId ? bundle.locations[resolvedLocId] : undefined) ??
     Object.values(bundle.locations).find((loc) => loc.trainer_ids.includes(trainerId));
   if (!location || location.trainer_ids.length === 0) return null;
+
+  if (location.trainer_sections && location.trainer_sections.length > 0) {
+    const section = location.trainer_sections.find((s) => s.trainer_ids.includes(trainerId));
+    if (section) {
+      const visibleIds = filterTrainersForStarter(bundle, dexIndex, run, section.trainer_ids);
+      if (visibleIds.length === 0) return null;
+      return {
+        title: formatTrainerSectionTitle(location.name, section.name),
+        trainerIds: visibleIds.includes(trainerId) ? visibleIds : [trainerId, ...visibleIds],
+      };
+    }
+  }
 
   const visibleIds = filterTrainersForStarter(bundle, dexIndex, run, location.trainer_ids);
   if (visibleIds.length === 0) return null;

@@ -8,11 +8,12 @@ import {
 } from "../data/calcState";
 import { usePopoverDismiss } from "../hooks/usePopoverDismiss";
 import {
+  filterTrainersForStarter,
   formatTrainerDisplayName,
-  getExcludedRivalCounterparts,
+  formatTrainerSectionTitle,
   getNextBoss,
+  getOrderedTrainerLocationGroups,
   getTrainerRouteQueue,
-  isTrainerExcludedByRivalCounterpart,
   type DerivedDexIndex,
 } from "../data/dex";
 import { getNextEvolutions, type NextEvolutionOption } from "../data/evolutions";
@@ -67,7 +68,7 @@ type SideKey = "playerSide" | "opponentSide";
 type SideBoolKey = Exclude<keyof CalcSideField, "spikes">;
 type FieldTab = "screens" | "hazards" | "more";
 type TeamPickerTab = "roster" | "custom";
-interface ComboboxOption { value: string; label: string; meta?: string; group?: string; searchText?: string; normLabel?: string; normSearch?: string }
+interface ComboboxOption { value: string; label: string; meta?: string; group?: string; isBeaten?: boolean; searchText?: string; normLabel?: string; normSearch?: string }
 
 const EMPTY_COMBO_OPTIONS: ReadonlyArray<ComboboxOption> = [];
 const EMPTY_ALIVE_CAUGHT: ReturnType<typeof getAliveCaughtEncounters> = [];
@@ -218,7 +219,6 @@ function buildCatalog(b: GameBundle) {
     itemComboOptions,
     pokemonComboOptions,
     natureOptions,
-    sortedAllTrainers: Object.entries(b.trainers).map(([id, trainer]) => ({ id, trainer })).sort(byLabel((x) => formatTrainerDisplayName(x.trainer))),
   };
 }
 
@@ -510,9 +510,12 @@ function FilterableCombobox({ ariaLabel, value, options, onChange, placeholder =
     if (!normQuery) return clearItem.length > 0 ? [...clearItem, ...options] : options;
     const tokens = normQuery.split(/\s+/).filter(Boolean);
     const pfx: ComboboxOption[] = []; const rest: ComboboxOption[] = [];
+    const seenValues = new Set<string>();
     for (const o of options) {
+      if (seenValues.has(o.value)) continue;
       const nSearch = o.normSearch ?? normFilter(o.searchText ?? `${o.label} ${o.meta ?? ""}`);
       if (tokens.every((t) => nSearch.includes(t))) {
+        seenValues.add(o.value);
         const nLabel = o.normLabel ?? normFilter(o.label);
         (nLabel.startsWith(normQuery) ? pfx : rest).push(o);
       }
@@ -592,8 +595,8 @@ function FilterableCombobox({ ariaLabel, value, options, onChange, placeholder =
             if (!normQuery && opt.group) lastGroup = opt.group;
             const isSel = opt.value === value;
             return (
-              <div key={`${opt.group ?? "base"}:${opt.value || "empty"}`}>
-                {showGroup && <div role="presentation" className={`border-t px-2.5 pt-1.5 pb-0.5 text-[10px] font-semibold tracking-wide uppercase first:border-t-0 ${isLab ? "border-ce-border text-ce-text-muted" : "border-slate-100 text-slate-400"}`}>{opt.group}</div>}
+              <div key={`${opt.group ?? "base"}:${opt.value || "empty"}:${idx}`}>
+                {showGroup && <div role="presentation" className={`${idx > 0 ? "border-t" : ""} px-2.5 pt-1.5 pb-0.5 text-[10px] font-semibold tracking-wide uppercase ${isLab ? "border-ce-border text-ce-text-muted" : "border-slate-100 text-slate-400"}`}>{opt.group}</div>}
                 <button
                   id={`${listboxId}-opt-${idx}`} type="button" role="option" aria-selected={isSel} data-combo-idx={idx}
                   onMouseDown={(e) => e.preventDefault()} onMouseEnter={() => setActiveIndex(idx)} onClick={() => commit(opt.value)}
@@ -603,7 +606,14 @@ function FilterableCombobox({ ariaLabel, value, options, onChange, placeholder =
                       : `flex w-full cursor-pointer items-center justify-between gap-2 px-2.5 py-1.5 text-left text-xs transition ${idx === activeIndex ? "bg-indigo-50 text-indigo-900" : isSel ? "bg-slate-50 font-semibold text-slate-900" : "text-slate-700 hover:bg-slate-50"}`
                   }
                 >
-                  <span className="flex min-w-0 items-center gap-1.5">{isSel && <Check className={`h-3 w-3 shrink-0 ${isLab ? "text-ce-accent-text" : "text-indigo-600"}`} aria-hidden="true" />}<span className={`truncate ${isSel ? "font-semibold" : ""}`}>{opt.label}</span></span>
+                  <span className="flex min-w-0 items-center gap-1.5">
+                    {isSel ? (
+                      <Check className={`h-3 w-3 shrink-0 ${isLab ? "text-ce-accent-text" : "text-indigo-600"}`} aria-hidden="true" />
+                    ) : opt.isBeaten ? (
+                      <span className="h-1.5 w-1.5 shrink-0 rounded-[2px] bg-emerald-500" title="Defeated" aria-hidden="true" />
+                    ) : null}
+                    <span className={`truncate ${isSel ? "font-semibold" : ""} ${opt.isBeaten && !isSel ? "opacity-75" : ""}`}>{opt.label}</span>
+                  </span>
                   {opt.meta && <span className={`shrink-0 text-[10px] ${isLab ? "text-ce-text-muted" : "text-slate-400"}`}>{opt.meta}</span>}
                 </button>
               </div>
@@ -759,6 +769,27 @@ const CalcSidePanel = memo(function CalcSidePanel({
   const labNumCls = "w-16 sm:w-14 rounded-[var(--ce-radius-control,8px)] border border-ce-border bg-ce-surface px-1.5 py-1 sm:py-0.5 font-mono text-base sm:text-xs font-medium text-ce-text tabular-nums focus:border-ce-accent focus:outline-none";
   const primaryTitle = state.label?.trim() || pokemon?.display_name || fmtFallback(state.pokemonSlug) || "Unknown";
 
+  const maxHp = actualStats?.hp ?? null;
+  const hpToPercent = (hp: number, max: number): number =>
+    hp >= max ? 100 : Math.max(1, Math.min(99, Math.round((hp / max) * 100)));
+  const percentToHp = (pct: number, max: number): number =>
+    pct >= 100 ? max : Math.max(1, Math.min(max, Math.round((pct / 100) * max)));
+  const playerCurHp = maxHp !== null
+    ? (state.curHp !== undefined ? Math.max(1, Math.min(maxHp, state.curHp)) : percentToHp(state.curHpPercent, maxHp))
+    : null;
+  const playerCurPct = maxHp !== null && playerCurHp !== null
+    ? (state.curHp !== undefined ? hpToPercent(playerCurHp, maxHp) : state.curHpPercent)
+    : state.curHpPercent;
+  const commitPlayerCurHp = (nextHp: number) => {
+    if (maxHp === null) return;
+    if (nextHp >= maxHp) set({ curHp: undefined, curHpPercent: 100 });
+    else set({ curHp: nextHp, curHpPercent: hpToPercent(nextHp, maxHp) });
+  };
+  const commitPlayerHpPercent = (curHpPercent: number) => {
+    set({ curHp: undefined, curHpPercent });
+  };
+  const isPlayerFullHp = maxHp !== null && playerCurHp !== null && playerCurHp >= maxHp && playerCurPct >= 100;
+
   if (isLab) {
     const spineCls = side === "player" ? LAB_CALC_STYLE.playerSpine : LAB_CALC_STYLE.opponentSpine;
     const chipCls = side === "player" ? LAB_CALC_STYLE.playerChip : LAB_CALC_STYLE.opponentChip;
@@ -860,14 +891,58 @@ const CalcSidePanel = memo(function CalcSidePanel({
                   {STATUS_OPTIONS.map(([v, l]) => <option key={v || "healthy"} value={v}>{l}</option>)}
                 </select>
               </label>
-              <label className="inline-flex items-center gap-1 text-ce-text-muted">
-                <span className="font-medium">HP%</span>
-                <BufferedNumberInput value={state.curHpPercent} min={1} max={100} fallback={100} onCommit={(curHpPercent) => set({ curHpPercent })} ariaLabel={aria("HP percent")} className={labNumCls} />
-              </label>
+              {side === "opponent" || maxHp === null || playerCurHp === null ? (
+                <label className="inline-flex items-center gap-1 text-ce-text-muted">
+                  <span className="font-medium">HP%</span>
+                  <BufferedNumberInput value={state.curHpPercent} min={1} max={100} fallback={100} onCommit={(curHpPercent) => set({ curHpPercent })} ariaLabel={aria("HP percent")} className={labNumCls} />
+                </label>
+              ) : null}
               {side === "player" && nextEvolutions.length > 0 && (
                 <CalcEvolveButton isLab options={nextEvolutions} onEvolve={(targetSlug) => onChange(evolveCalcPokemonState(bundle, state, targetSlug))} />
               )}
             </div>
+            {side === "player" && maxHp !== null && playerCurHp !== null && (
+              <div className="flex flex-wrap items-center gap-2 border-t border-ce-border/70 pt-1.5 text-xs">
+                <label className="inline-flex items-center gap-1 text-ce-text-muted">
+                  <span className="font-medium">HP</span>
+                  <span className="inline-flex items-center gap-0.5 rounded-[var(--ce-radius-control,8px)] border border-ce-border bg-ce-surface px-1.5 py-1 sm:py-0.5 focus-within:border-ce-accent">
+                    <BufferedNumberInput
+                      value={playerCurHp}
+                      min={1}
+                      max={maxHp}
+                      fallback={maxHp}
+                      onCommit={commitPlayerCurHp}
+                      ariaLabel={aria("current HP")}
+                      className="w-11 sm:w-10 bg-transparent text-right font-mono text-base sm:text-xs font-medium text-ce-text tabular-nums focus:outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                    />
+                    <span className="font-mono text-xs sm:text-[11px] text-ce-text-muted tabular-nums">/{maxHp}</span>
+                  </span>
+                </label>
+                <label className="inline-flex items-center gap-1 text-ce-text-muted">
+                  <span className="inline-flex items-center gap-0.5 rounded-[var(--ce-radius-control,8px)] border border-ce-border bg-ce-surface px-1.5 py-1 sm:py-0.5 focus-within:border-ce-accent">
+                    <BufferedNumberInput
+                      value={playerCurPct}
+                      min={1}
+                      max={100}
+                      fallback={100}
+                      onCommit={commitPlayerHpPercent}
+                      ariaLabel={aria("HP percent")}
+                      className="w-10 sm:w-9 bg-transparent text-right font-mono text-base sm:text-xs font-medium text-ce-text tabular-nums focus:outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                    />
+                    <span className="font-mono text-xs sm:text-[11px] text-ce-text-muted">%</span>
+                  </span>
+                </label>
+                <button
+                  type="button"
+                  disabled={isPlayerFullHp}
+                  onClick={() => set({ curHp: undefined, curHpPercent: 100 })}
+                  title="Restore to full HP"
+                  className="rounded-md border border-ce-border bg-ce-surface px-1.5 py-1 sm:py-0.5 text-[11px] font-semibold text-ce-text-muted transition hover:border-ce-accent hover:text-ce-accent-text disabled:cursor-default disabled:opacity-45 cursor-pointer"
+                >
+                  Full
+                </button>
+              </div>
+            )}
           </div>
         </div>
 
@@ -1089,11 +1164,55 @@ const CalcSidePanel = memo(function CalcSidePanel({
                 {STATUS_OPTIONS.map(([v, l]) => <option key={v || "healthy"} value={v}>{l}</option>)}
               </select>
             </label>
-            <label className="inline-flex items-center gap-1 text-xs text-slate-600"><span className="font-medium">HP%</span><BufferedNumberInput value={state.curHpPercent} min={1} max={100} fallback={100} onCommit={(curHpPercent) => set({ curHpPercent })} ariaLabel={aria("HP percent")} className={NUM_CLS} /></label>
+            {side === "opponent" || maxHp === null || playerCurHp === null ? (
+              <label className="inline-flex items-center gap-1 text-xs text-slate-600"><span className="font-medium">HP%</span><BufferedNumberInput value={state.curHpPercent} min={1} max={100} fallback={100} onCommit={(curHpPercent) => set({ curHpPercent })} ariaLabel={aria("HP percent")} className={NUM_CLS} /></label>
+            ) : null}
             {side === "player" && nextEvolutions.length > 0 && (
               <CalcEvolveButton options={nextEvolutions} onEvolve={(targetSlug) => onChange(evolveCalcPokemonState(bundle, state, targetSlug))} />
             )}
           </div>
+          {side === "player" && maxHp !== null && playerCurHp !== null && (
+            <div className="mt-1.5 flex flex-wrap items-center gap-2 border-t border-slate-200/80 pt-1.5 text-xs">
+              <label className="inline-flex items-center gap-1 text-slate-600">
+                <span className="font-medium">HP</span>
+                <span className="inline-flex items-center gap-0.5 rounded-md border border-slate-300 bg-white px-1.5 py-1 sm:py-0.5 focus-within:border-indigo-500">
+                  <BufferedNumberInput
+                    value={playerCurHp}
+                    min={1}
+                    max={maxHp}
+                    fallback={maxHp}
+                    onCommit={commitPlayerCurHp}
+                    ariaLabel={aria("current HP")}
+                    className="w-11 sm:w-10 bg-transparent text-right font-mono text-base sm:text-xs font-medium text-slate-900 tabular-nums focus:outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                  />
+                  <span className="font-mono text-xs sm:text-[11px] text-slate-500 tabular-nums">/{maxHp}</span>
+                </span>
+              </label>
+              <label className="inline-flex items-center gap-1 text-slate-600">
+                <span className="inline-flex items-center gap-0.5 rounded-md border border-slate-300 bg-white px-1.5 py-1 sm:py-0.5 focus-within:border-indigo-500">
+                  <BufferedNumberInput
+                    value={playerCurPct}
+                    min={1}
+                    max={100}
+                    fallback={100}
+                    onCommit={commitPlayerHpPercent}
+                    ariaLabel={aria("HP percent")}
+                    className="w-10 sm:w-9 bg-transparent text-right font-mono text-base sm:text-xs font-medium text-slate-900 tabular-nums focus:outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                  />
+                  <span className="font-mono text-xs sm:text-[11px] text-slate-500">%</span>
+                </span>
+              </label>
+              <button
+                type="button"
+                disabled={isPlayerFullHp}
+                onClick={() => set({ curHp: undefined, curHpPercent: 100 })}
+                title="Restore to full HP"
+                className="rounded-md border border-slate-300 bg-white px-1.5 py-1 sm:py-0.5 text-[11px] font-semibold text-slate-600 transition hover:border-indigo-400 hover:text-indigo-700 disabled:cursor-default disabled:opacity-45 cursor-pointer"
+              >
+                Full
+              </button>
+            </div>
+          )}
         </div>
       </div>
 
@@ -1532,16 +1651,29 @@ export const DamageCalcWorkspace = memo(function DamageCalcWorkspace({
   const { pokemonComboOptions } = catalog;
   const trainerComboOptions = useMemo<ReadonlyArray<ComboboxOption>>(() => {
     if (!isActive) return EMPTY_COMBO_OPTIONS;
-    const excludedRivals = getExcludedRivalCounterparts(bundle, run);
-    const keepCounterpart = (item: { id: string; trainer: TrainerEntry }) =>
-      item.id === selectedTrainerId ||
-      !isTrainerExcludedByRivalCounterpart(bundle, item.id, run, excludedRivals);
-    const bosses = excludedRivals.size > 0 ? dexIndex.bosses.filter(keepCounterpart) : dexIndex.bosses;
-    const all = excludedRivals.size > 0 ? catalog.sortedAllTrainers.filter(keepCounterpart) : catalog.sortedAllTrainers;
-    const bossIds = new Set(bosses.map(({ id }) => id));
-    const toOption = (id: string, trainer: TrainerEntry, group: string): ComboboxOption => {
+    const visibleBossIdSet = new Set(
+      filterTrainersForStarter(
+        bundle,
+        dexIndex,
+        run,
+        dexIndex.bosses.map((b) => b.id),
+      ),
+    );
+    const bosses = dexIndex.bosses.filter(
+      ({ id }) => id === selectedTrainerId || visibleBossIdSet.has(id),
+    );
+
+    const resolveBossLocationTitle = (id: string, trainer: TrainerEntry): string | undefined => {
+      const locId = trainer.location_id ?? dexIndex.locationByTrainerId[id];
+      const loc = locId ? bundle.locations[locId] : undefined;
+      if (!loc) return undefined;
+      const section = loc.trainer_sections?.find((s) => s.trainer_ids.includes(id));
+      return section ? formatTrainerSectionTitle(loc.name, section.name) : loc.name;
+    };
+
+    const opts: ComboboxOption[] = bosses.map(({ id, trainer }) => {
       const display = formatTrainerDisplayName(trainer);
-      const loc = locationName(trainer);
+      const loc = resolveBossLocationTitle(id, trainer);
       const capLabel = trainer.level_cap !== null ? ` (Cap ${trainer.level_cap})` : "";
       const label = `${display}${capLabel}`;
       const searchText = `${display} ${trainer.name} ${trainer.trainer_class} ${loc ?? ""} ${trainer.level_cap !== null ? `cap ${trainer.level_cap}` : ""} ${id}`;
@@ -1549,19 +1681,40 @@ export const DamageCalcWorkspace = memo(function DamageCalcWorkspace({
         value: id,
         label,
         meta: loc,
-        group,
+        group: "Bosses (Gyms & E4)",
+        isBeaten: Boolean(run.beatenTrainers[id]?.beaten),
         searchText,
         normLabel: normFilter(label),
         normSearch: normFilter(searchText),
       };
-    };
-    const opts: ComboboxOption[] = bosses.map(({ id, trainer }) => toOption(id, trainer, "Bosses (Gyms & E4)"));
-    for (const { id, trainer } of all) {
-      if (!bossIds.has(id)) opts.push(toOption(id, trainer, "Other Trainers"));
+    });
+
+    const locationGroups = getOrderedTrainerLocationGroups(bundle, dexIndex, run, { selectedTrainerId });
+    for (const group of locationGroups) {
+      for (const id of group.trainerIds) {
+        const trainer = bundle.trainers[id];
+        if (!trainer) continue;
+        const display = formatTrainerDisplayName(trainer);
+        const capLabel = trainer.level_cap !== null ? ` (Cap ${trainer.level_cap})` : "";
+        const label = `${display}${capLabel}`;
+        const maxLevel = trainer.party.length > 0 ? Math.max(...trainer.party.map((m) => m.level)) : null;
+        const meta = trainer.level_cap !== null ? `Cap ${trainer.level_cap}` : maxLevel ? `Lv. ${maxLevel}` : undefined;
+        const searchText = `${display} ${trainer.name} ${trainer.trainer_class} ${group.title} ${group.locationName} ${trainer.level_cap !== null ? `cap ${trainer.level_cap}` : ""} ${id}`;
+        opts.push({
+          value: id,
+          label,
+          meta,
+          group: group.title,
+          isBeaten: Boolean(run.beatenTrainers[id]?.beaten),
+          searchText,
+          normLabel: normFilter(label),
+          normSearch: normFilter(searchText),
+        });
+      }
     }
     return opts;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isActive, bundle, dexIndex.bosses, catalog.sortedAllTrainers, run.beatenTrainers, run.playerGender, selectedTrainerId]);
+  }, [isActive, bundle, dexIndex, run.encounters, run.beatenTrainers, run.playerGender, selectedTrainerId]);
 
   const mismatchedLocIds = useMemo(
     () => (isActive ? getMismatchedCalcLocationIds(bundle, run, calcDrafts, { locationId: selectedLocId, state: playerState }) : EMPTY_STRING_SET),
@@ -1703,9 +1856,9 @@ export const DamageCalcWorkspace = memo(function DamageCalcWorkspace({
           : "ce-well text-ce-text";
     const labSpeedFullText =
       matchup.fasterSide === "player"
-        ? `${playerState.label} (Spe ${matchup.playerSpeed}) outspeeds ${opponentState.label} (${matchup.opponentSpeed})`
+        ? `${playerState.label} (${matchup.playerSpeed}) outspeeds ${opponentState.label} (${matchup.opponentSpeed})`
         : matchup.fasterSide === "opponent"
-          ? `${opponentState.label} (Spe ${matchup.opponentSpeed}) outspeeds ${playerState.label} (${matchup.playerSpeed})`
+          ? `${opponentState.label} (${matchup.opponentSpeed}) outspeeds ${playerState.label} (${matchup.playerSpeed})`
           : `Speed tie: ${playerState.label} & ${opponentState.label} (Spe ${matchup.playerSpeed})`;
 
     return (
@@ -1943,9 +2096,11 @@ export const DamageCalcWorkspace = memo(function DamageCalcWorkspace({
                         title={`Jump to any trainer in ${effectiveQueue.title}`}
                         className={`inline-flex max-w-full cursor-pointer items-center gap-1.5 rounded-md px-2 py-0.5 text-[11px] font-semibold transition hover:brightness-95 ${LAB_CALC_STYLE.opponentChip}`}
                       >
-                        <span className="max-w-[160px] truncate">{effectiveQueue.title}</span>
-                        <span className="shrink-0 font-mono text-[10px] font-medium opacity-80 tabular-nums">
-                          {Math.max(activeQueueIndex, 0) + 1}/{validQueueIds.length}
+                        <span className="inline-flex min-w-0 items-baseline gap-1.5">
+                          <span className="max-w-[160px] truncate">{effectiveQueue.title}</span>
+                          <span className="shrink-0 font-medium opacity-75 tabular-nums">
+                            {Math.max(activeQueueIndex, 0) + 1}/{validQueueIds.length}
+                          </span>
                         </span>
                         <ChevronDown className={`h-3 w-3 shrink-0 opacity-75 transition-transform ${queuePopoverOpen ? "rotate-180" : ""}`} aria-hidden="true" />
                       </button>
@@ -1989,10 +2144,10 @@ export const DamageCalcWorkspace = memo(function DamageCalcWorkspace({
                       )}
                     </div>
                   ) : (
-                    <span className={`inline-flex max-w-full items-center gap-1.5 rounded-md px-2 py-0.5 text-[11px] font-semibold ${LAB_CALC_STYLE.opponentChip}`}>
+                    <span className={`inline-flex max-w-full items-baseline gap-1.5 rounded-md px-2 py-0.5 text-[11px] font-semibold ${LAB_CALC_STYLE.opponentChip}`}>
                       <span className="max-w-[160px] truncate">{effectiveQueue.title}</span>
                       {validQueueIds.length > 1 && (
-                        <span className="shrink-0 font-mono text-[10px] font-medium opacity-80 tabular-nums">
+                        <span className="shrink-0 font-medium opacity-75 tabular-nums">
                           {Math.max(activeQueueIndex, 0) + 1}/{validQueueIds.length}
                         </span>
                       )}
@@ -2132,14 +2287,7 @@ export const DamageCalcWorkspace = memo(function DamageCalcWorkspace({
 
         {/* Band 2: Unified Matchup Ledger (.ce-sheet with shared Speed Check header + inline bars + tonal Roll Ledger footer) */}
         <section aria-label="Matchup ledger" className="ce-sheet overflow-hidden">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-ce-border px-3.5 py-2">
-            <div className={`flex min-w-0 items-center gap-2 text-xs font-bold ${LAB_CALC_STYLE.playerText}`}>
-              <span className="truncate">{playerState.label}</span>
-              <span className="shrink-0 font-mono text-[11px] font-medium text-ce-text-muted tabular-nums">
-                HP {matchup.playerMaxHp}
-              </span>
-            </div>
-
+          <div className="flex items-center justify-center border-b border-ce-border px-3.5 py-2">
             <div className={`inline-flex max-w-full items-center gap-1.5 rounded-md px-2.5 py-0.5 text-[11px] font-semibold tabular-nums ${labSpeedChipCls}`}>
               <Zap className="h-3 w-3 shrink-0" aria-hidden="true" />
               <span className="sr-only">Speed Check: </span>
@@ -2152,13 +2300,6 @@ export const DamageCalcWorkspace = memo(function DamageCalcWorkspace({
                 {matchup.opponentSpeed}
               </span>
             </div>
-
-            <div className={`flex min-w-0 items-center gap-2 text-xs font-bold ${LAB_CALC_STYLE.opponentText}`}>
-              <span className="shrink-0 font-mono text-[11px] font-medium text-ce-text-muted tabular-nums">
-                HP {matchup.opponentMaxHp}
-              </span>
-              <span className="truncate">{opponentState.label}</span>
-            </div>
           </div>
 
           <div className="grid grid-cols-1 divide-y divide-ce-border lg:grid-cols-2 lg:divide-x lg:divide-y-0">
@@ -2166,13 +2307,8 @@ export const DamageCalcWorkspace = memo(function DamageCalcWorkspace({
               const moves = side === "player" ? matchup.playerMoves : matchup.opponentMoves;
               return (
                 <div key={side} className="space-y-1.5 p-2.5">
-                  <div className="flex items-center justify-between gap-2 px-0.5">
-                    <h3 className={`truncate text-[11px] font-bold tracking-wide ${side === "player" ? LAB_CALC_STYLE.playerText : LAB_CALC_STYLE.opponentText}`}>
-                      {state.label} → {side === "player" ? opponentState.label : playerState.label}
-                    </h3>
-                    <span className="shrink-0 font-mono text-[10px] text-ce-text-muted tabular-nums">
-                      Target HP: {side === "player" ? matchup.opponentMaxHp : matchup.playerMaxHp}
-                    </span>
+                  <div className={`truncate px-0.5 text-center text-xs font-bold ${side === "player" ? LAB_CALC_STYLE.playerText : LAB_CALC_STYLE.opponentText}`}>
+                    {state.label}
                   </div>
                   {moves.length === 0 ? (
                     <p className="ce-well px-2.5 py-2 text-xs text-ce-text-muted">No moves selected</p>
@@ -2585,9 +2721,11 @@ export const DamageCalcWorkspace = memo(function DamageCalcWorkspace({
                       title={`Jump to any trainer in ${effectiveQueue.title}`}
                       className={`inline-flex max-w-full cursor-pointer items-center gap-1.5 rounded-md border px-2 py-0.5 text-[11px] font-semibold transition hover:brightness-95 ${THEME.opponent.badge}`}
                     >
-                      <span className="truncate">{effectiveQueue.title}</span>
-                      <span className="shrink-0 font-mono text-[10px] font-medium opacity-75 tabular-nums">
-                        {Math.max(activeQueueIndex, 0) + 1}/{validQueueIds.length}
+                      <span className="inline-flex min-w-0 items-baseline gap-1.5">
+                        <span className="truncate">{effectiveQueue.title}</span>
+                        <span className="shrink-0 font-medium opacity-75 tabular-nums">
+                          {Math.max(activeQueueIndex, 0) + 1}/{validQueueIds.length}
+                        </span>
                       </span>
                       <ChevronDown className={`h-3 w-3 shrink-0 opacity-75 transition-transform ${queuePopoverOpen ? "rotate-180" : ""}`} aria-hidden="true" />
                     </button>
@@ -2631,10 +2769,10 @@ export const DamageCalcWorkspace = memo(function DamageCalcWorkspace({
                     )}
                   </div>
                 ) : (
-                  <span className={`inline-flex max-w-full items-center gap-1.5 rounded-md border px-2 py-0.5 text-[11px] font-semibold ${THEME.opponent.badge}`}>
+                  <span className={`inline-flex max-w-full items-baseline gap-1.5 rounded-md border px-2 py-0.5 text-[11px] font-semibold ${THEME.opponent.badge}`}>
                     <span className="truncate">{effectiveQueue.title}</span>
                     {validQueueIds.length > 1 && (
-                      <span className="shrink-0 font-mono text-[10px] font-medium opacity-75 tabular-nums">
+                      <span className="shrink-0 font-medium opacity-75 tabular-nums">
                         {Math.max(activeQueueIndex, 0) + 1}/{validQueueIds.length}
                       </span>
                     )}

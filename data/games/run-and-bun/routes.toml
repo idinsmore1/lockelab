@@ -2,8 +2,16 @@
 
 [abandoned-ship]
 story_order = 42
-trainer_ids = []
 is_encounter_area = true
+trainer_ids = [
+  "ruin-maniac-garrison-jani",
+  "beauty-thalia",
+  "youngster-demetrius",
+  "sailor-duncan",
+  "tuber-charlie",
+  "young-couple-kira-dan",
+]
+
 [[abandoned-ship.areas]]
 id = "abandoned-ship-rooms-b1f"
 name = "Rooms B1F"
@@ -44,11 +52,34 @@ walk = [
 
 [aqua-hideout]
 story_order = 55
-trainer_ids = []
 is_encounter_area = true
 nearby = [
   { location_id = "lilycove-city", direction = "West" },
 ]
+
+[[aqua-hideout.trainer_sections]]
+id = "1f-b1f"
+name = "1F–B1F"
+story_order = 55
+trainer_ids = [
+  "team-aqua-grunt-aqua-hideout-1",
+  "team-aqua-grunt-aqua-hideout-2",
+  "team-aqua-grunt-aqua-hideout-3",
+  "team-aqua-grunt-aqua-hideout-4",
+  "team-aqua-grunt-aqua-hideout-5",
+]
+
+[[aqua-hideout.trainer_sections]]
+id = "b2f"
+name = "B2F (Submarine Dock)"
+story_order = 55.2
+trainer_ids = [
+  "team-aqua-grunt-aqua-hideout-6",
+  "team-aqua-grunt-aqua-hideout-7",
+  "team-aqua-grunt-aqua-hideout-8",
+  "aqua-admin-matt-aqua-hideout",
+]
+
 [aqua-hideout.encounters]
 only-one = [
   { pokemon_id = "electrode-hisui", min_level = 75, max_level = 75, rate = 100 },
@@ -139,8 +170,20 @@ super-rod = [
 
 [ever-grande-city]
 story_order = 74
-trainer_ids = []
 is_encounter_area = true
+trainer_ids = [
+  "dumbass-soupercell",
+  "elite-four-sidney",
+  "elite-four-sidneydouble",
+  "elite-four-phoebe",
+  "elite-four-phoebedouble",
+  "elite-four-glacia",
+  "elite-four-glaciadouble",
+  "elite-four-drake",
+  "elite-four-drakedouble",
+  "champion-wallace",
+]
+
 [ever-grande-city.encounters]
 walk = [
   { pokemon_id = "togekiss", min_level = 85, max_level = 85, rate = 20 },
@@ -170,6 +213,10 @@ super-rod = [
 [fallarbor-town]
 story_order = 29
 is_encounter_area = true
+trainer_ids = [
+  "winstrate-vito-fallarbor",
+]
+
 [fallarbor-town.encounters]
 walk = [
   { pokemon_id = "copperajah", min_level = 40, max_level = 40, rate = 20 },
@@ -288,8 +335,14 @@ walk = [
 
 [hoenn-route-102]
 story_order = 6
-trainer_ids = []
 is_encounter_area = true
+trainer_ids = [
+  "youngster-calvin",
+  "bug-catcher-rick",
+  "youngster-allen",
+  "lass-tiana",
+]
+
 [hoenn-route-102.encounters]
 walk = [
   { pokemon_id = "starly", min_level = 5, max_level = 5, rate = 30 },
@@ -314,8 +367,15 @@ super-rod = [
 
 [hoenn-route-103]
 story_order = 5
-trainer_ids = []
 is_encounter_area = true
+trainer_ids = [
+  "black-belt-rhett-marcos",
+  "pokefan-miguel",
+  "aroma-lady-daisy",
+  "twins-amy-and-liv",
+  "fisherman-andrew",
+]
+
 [hoenn-route-103.encounters]
 walk = [
   { pokemon_id = "bounsweet", min_level = 2, max_level = 3, rate = 20 },
@@ -341,8 +401,30 @@ super-rod = [
 
 [hoenn-route-104]
 story_order = 8
-trainer_ids = []
 is_encounter_area = true
+
+[[hoenn-route-104.trainer_sections]]
+id = "south"
+name = "South (Pre-Woods)"
+story_order = 8
+trainer_ids = [
+  "triathlete-mikey",
+  "lady-cindy",
+  "fisherman-darian",
+  "team-aqua-grunt-petalburg-woods",
+]
+
+[[hoenn-route-104.trainer_sections]]
+id = "north"
+name = "North (Post-Brawly)"
+story_order = 17
+trainer_ids = [
+  "rich-boy-winston",
+  "fisherman-ivan",
+  "twins-gina-and-mia",
+  "lass-haley",
+]
+
 [hoenn-route-104.encounters]
 walk = [
   { pokemon_id = "paras", min_level = 5, max_level = 5, rate = 20 },
@@ -373,8 +455,16 @@ super-rod = [
 
 [hoenn-route-105]
 story_order = 40
-trainer_ids = []
 is_encounter_area = true
+trainer_ids = [
+  "bird-keeper-josue-andres",
+  "swimmer-imani",
+  "swimmer-dominik",
+  "ruin-maniac-foster",
+  "swimmer-beverly",
+  "swimmer-luis",
+]
+
 [hoenn-route-105.encounters]
 walk = [
   { pokemon_id = "corviknight", min_level = 50, max_level = 50, rate = 20 },
@@ -407,8 +497,26 @@ super-rod = [
 
 [hoenn-route-106]
 story_order = 11
-trainer_ids = []
 is_encounter_area = true
+
+[[hoenn-route-106.trainer_sections]]
+id = "beach"
+name = "Beach (Early)"
+story_order = 11
+trainer_ids = [
+  "fisherman-elliot",
+  "ruin-maniac-georgie",
+]
+
+[[hoenn-route-106.trainer_sections]]
+id = "water"
+name = "Water (Surf)"
+story_order = 40.5
+trainer_ids = [
+  "swimmer-douglas",
+  "swimmer-kyla",
+]
+
 [hoenn-route-106.encounters]
 surf = [
   { pokemon_id = "sealeo", min_level = 50, max_level = 50, rate = 30 },
@@ -426,8 +534,16 @@ super-rod = [
 
 [hoenn-route-107]
 story_order = 10
-trainer_ids = []
 is_encounter_area = true
+trainer_ids = [
+  "swimmer-denise",
+  "swimmer-tony",
+  "sis-and-bro-lisa-ray",
+  "swimmer-darrin",
+  "swimmer-beth",
+  "triathlete-camron",
+]
+
 [hoenn-route-107.encounters]
 surf = [
   { pokemon_id = "kingdra", min_level = 50, max_level = 50, rate = 30 },
@@ -444,8 +560,15 @@ super-rod = [
 
 [hoenn-route-108]
 story_order = 41
-trainer_ids = []
 is_encounter_area = true
+trainer_ids = [
+  "cool-trainer-carolina-cory",
+  "swimmer-missy",
+  "swimmer-matthew",
+  "swimmer-tara",
+  "swimmer-jerome",
+]
+
 [hoenn-route-108.encounters]
 surf = [
   { pokemon_id = "arrokuda", min_level = 5, max_level = 50, rate = 30 },
@@ -467,8 +590,38 @@ super-rod = [
 
 [hoenn-route-109]
 story_order = 13
-trainer_ids = []
 is_encounter_area = true
+
+[[hoenn-route-109.trainer_sections]]
+id = "beach"
+name = "Beach (Early)"
+story_order = 13
+trainer_ids = [
+  "tuber-gwen",
+  "tuber-austina",
+  "tuber-chandler",
+  "tuber-lola",
+  "sailor-edmond",
+  "tuber-ricky",
+  "tuber-hailey",
+  "fisherman-bill",
+]
+
+[[hoenn-route-109.trainer_sections]]
+id = "water"
+name = "Water (Surf)"
+story_order = 41.2
+trainer_ids = [
+  "bird-keeper-elijah",
+  "fisherman-carter",
+  "swimmer-alice",
+  "swimmer-david",
+  "tuber-simon",
+  "beauty-johanna",
+  "sailor-dwayne",
+  "young-couple-mel-paul",
+]
+
 [hoenn-route-109.encounters]
 surf = [
   { pokemon_id = "wailord", min_level = 50, max_level = 50, rate = 40 },
@@ -487,8 +640,38 @@ super-rod = [
 
 [hoenn-route-110]
 story_order = 15
-trainer_ids = []
 is_encounter_area = true
+
+[[hoenn-route-110.trainer_sections]]
+id = "main"
+name = "Main (Lower Road)"
+story_order = 15
+trainer_ids = [
+  "camper-gavi",
+  "fisherman-dale",
+  "psychic-edward",
+  "psychic-jaclyn",
+  "pokefan-isabel-kaleb",
+  "guitarist-brian",
+  "collector-edwin",
+]
+
+[[hoenn-route-110.trainer_sections]]
+id = "cycling-road"
+name = "Cycling Road"
+story_order = 24.6
+trainer_ids = [
+  "triathlete-abigail",
+  "triathlete-anthony",
+  "triathlete-alyssa",
+  "triathlete-benjamin",
+  "triathlete-jacob",
+  "triathlete-jasmine",
+  "trainer-rival-cycling-road-sceptile",
+  "trainer-rival-cycling-road-blaziken",
+  "trainer-rival-cycling-road-swampert",
+]
+
 [hoenn-route-110.encounters]
 walk = [
   { pokemon_id = "mareep", min_level = 12, max_level = 12, rate = 30 },
@@ -512,8 +695,44 @@ super-rod = [
 
 [hoenn-route-111]
 story_order = 24
-trainer_ids = []
 is_encounter_area = true
+
+[[hoenn-route-111.trainer_sections]]
+id = "south"
+name = "South (Pre-Wattson)"
+story_order = 24
+trainer_ids = [
+  "camper-tyron-celina",
+  "picnicker-bianca",
+  "kindler-hayden",
+]
+
+[[hoenn-route-111.trainer_sections]]
+id = "desert"
+name = "Desert"
+story_order = 26.5
+trainer_ids = [
+  "picnicker-irene",
+  "camper-travis",
+  "ruin-maniac-bryan-celia",
+  "camper-branden",
+  "collector-john",
+  "camper-beau",
+  "ninja-boy-jinra",
+  "ruin-maniac-rigger",
+  "camper-drew",
+]
+
+[[hoenn-route-111.trainer_sections]]
+id = "north"
+name = "North"
+story_order = 27.5
+trainer_ids = [
+  "cool-trainer-wilton",
+  "black-belt-daisuke",
+  "cool-trainer-brooke",
+]
+
 [hoenn-route-111.encounters]
 walk = [
   { pokemon_id = "vibrava", min_level = 32, max_level = 32, rate = 20 },
@@ -550,8 +769,15 @@ super-rod = [
 
 [hoenn-route-112]
 story_order = 33
-trainer_ids = []
 is_encounter_area = true
+trainer_ids = [
+  "kindler-bryant-shayla",
+  "camper-merc",
+  "hiker-trent",
+  "hiker-brice",
+  "picnicker-carol",
+]
+
 [hoenn-route-112.encounters]
 walk = [
   { pokemon_id = "arcanine", min_level = 40, max_level = 40, rate = 30 },
@@ -567,8 +793,20 @@ walk = [
 
 [hoenn-route-113]
 story_order = 28
-trainer_ids = []
 is_encounter_area = true
+trainer_ids = [
+  "pokemaniac-wyatt",
+  "ninja-boy-lao",
+  "picnicker-sophie",
+  "ninja-boy-lung",
+  "rich-boy-santos",
+  "twins-tori-and-tia",
+  "youngster-jaylen",
+  "bird-keeper-coby",
+  "parasol-lady-madeline",
+  "camper-lawrence",
+]
+
 [hoenn-route-113.encounters]
 walk = [
   { pokemon_id = "murkrow", min_level = 32, max_level = 32, rate = 20 },
@@ -587,8 +825,22 @@ walk = [
 
 [hoenn-route-114]
 story_order = 31
-trainer_ids = []
 is_encounter_area = true
+trainer_ids = [
+  "picnicker-charlotte",
+  "rich-boy-braw",
+  "fisherman-nolan",
+  "fisherman-kai",
+  "fisherman-claude",
+  "kindler-bernie",
+  "picnicker-angelina",
+  "expert-nancy",
+  "sr-and-jr-tyra-and-ivy",
+  "pokemaniac-steve",
+  "hiker-lucas",
+  "hiker-lenny",
+]
+
 [hoenn-route-114.encounters]
 walk = [
   { pokemon_id = "cutiefly", min_level = 5, max_level = 40, rate = 20 },
@@ -627,8 +879,32 @@ super-rod = [
 
 [hoenn-route-115]
 story_order = 18
-trainer_ids = []
 is_encounter_area = true
+
+[[hoenn-route-115.trainer_sections]]
+id = "south"
+name = "South (Pre-Surf)"
+story_order = 34
+trainer_ids = [
+  "black-belt-nob",
+  "battle-girl-cyndy",
+  "psychic-marlene",
+  "collector-hector",
+]
+
+[[hoenn-route-115.trainer_sections]]
+id = "north"
+name = "North (Surf / Late-Game)"
+story_order = 72.2
+trainer_ids = [
+  "triathlete-kyra",
+  "battle-girl-helene",
+  "ninja-boy-jack",
+  "psychic-alix",
+  "black-belt-koichi",
+  "expert-timothy",
+]
+
 [hoenn-route-115.encounters]
 walk = [
   { pokemon_id = "gallade", min_level = 90, max_level = 90, rate = 30 },
@@ -660,8 +936,19 @@ super-rod = [
 
 [hoenn-route-116]
 story_order = 19
-trainer_ids = []
 is_encounter_area = true
+trainer_ids = [
+  "youngster-joey",
+  "lass-janice",
+  "rich-boy-dawson",
+  "school-kid-jerry-johnson",
+  "bug-catcher-jose",
+  "lady-sarah",
+  "school-kid-karen",
+  "hiker-clark",
+  "hiker-devan",
+]
+
 [hoenn-route-116.encounters]
 walk = [
   { pokemon_id = "makuhita", min_level = 14, max_level = 14, rate = 20 },
@@ -676,8 +963,19 @@ walk = [
 
 [hoenn-route-117]
 story_order = 22
-trainer_ids = []
 is_encounter_area = true
+trainer_ids = [
+  "breeder-lydia",
+  "breeder-corgi",
+  "psychic-brandi-aisha",
+  "battle-girl-luna",
+  "triathlete-dylan",
+  "triathlete-maria",
+  "breeder-isaac",
+  "sr-and-jr-anna-and-meg",
+  "trainer-chelle-daycare",
+]
+
 [hoenn-route-117.encounters]
 walk = [
   { pokemon_id = "electrike", min_level = 20, max_level = 20, rate = 20 },
@@ -707,8 +1005,15 @@ super-rod = [
 
 [hoenn-route-118]
 story_order = 25
-trainer_ids = []
 is_encounter_area = true
+trainer_ids = [
+  "swimmer-rose-deandre",
+  "fisherman-wade",
+  "fisherman-barny",
+  "guitarist-dalton",
+  "bird-keeper-perry-chester",
+]
+
 [hoenn-route-118.encounters]
 walk = [
   { pokemon_id = "beedrill", min_level = 50, max_level = 50, rate = 20 },
@@ -738,8 +1043,47 @@ super-rod = [
 
 [hoenn-route-119]
 story_order = 43
-trainer_ids = []
 is_encounter_area = true
+
+[[hoenn-route-119.trainer_sections]]
+id = "south"
+name = "South / Lower"
+story_order = 43
+trainer_ids = [
+  "bug-maniac-taylor",
+  "bug-catcher-doug",
+  "ranger-lydian",
+  "bug-catcher-greg",
+  "expert-donald",
+  "ranger-catherine",
+  "ranger-jackson",
+  "bug-catcher-kent",
+  "ninja-boy-takashi-dayton",
+  "bird-keeper-hugh",
+  "parasol-lady-koko",
+]
+
+[[hoenn-route-119.trainer_sections]]
+id = "north"
+name = "North / Upper (Post-Weather Institute)"
+story_order = 44.5
+trainer_ids = [
+  "ninja-boy-yasu-fabian",
+  "ninja-boy-gren",
+  "trainer-rival-bridge-sceptile",
+  "trainer-rival-bridge-blaziken",
+  "trainer-rival-bridge-swampert",
+]
+
+[[hoenn-route-119.trainer_sections]]
+id = "optional-late"
+name = "Optional / Late-Game"
+story_order = 72.5
+trainer_ids = [
+  "bug-maniac-brent",
+  "fisherman-phil",
+]
+
 [hoenn-route-119.encounters]
 walk = [
   { pokemon_id = "escavalier", min_level = 52, max_level = 52, rate = 20 },
@@ -771,8 +1115,22 @@ super-rod = [
 
 [hoenn-route-120]
 story_order = 46
-trainer_ids = []
 is_encounter_area = true
+trainer_ids = [
+  "parasol-lady-clarissa",
+  "bird-keeper-robert",
+  "bird-keeper-colin",
+  "cool-trainer-gian",
+  "cool-trainer-jennifer-callie",
+  "parasol-lady-angelica",
+  "ranger-jenna",
+  "ranger-lorenzo",
+  "bug-maniac-jeffrey",
+  "ruin-maniac-chip",
+  "ninja-boy-keigo",
+  "ninja-boy-riley",
+]
+
 [hoenn-route-120.encounters]
 walk = [
   { pokemon_id = "hawlucha", min_level = 55, max_level = 55, rate = 20 },
@@ -811,8 +1169,19 @@ only-one = [
 
 [hoenn-route-121]
 story_order = 48
-trainer_ids = []
 is_encounter_area = true
+trainer_ids = [
+  "cool-trainer-tammy-cale",
+  "beauty-jessica",
+  "breeder-pat",
+  "breeder-myles",
+  "cool-trainer-gustavo",
+  "cool-trainer-cristin",
+  "young-couple-brian-and-casey",
+  "gentleman-walter",
+  "pokefan-vanessa",
+]
+
 [hoenn-route-121.encounters]
 walk = [
   { pokemon_id = "pidgeot", min_level = 56, max_level = 56, rate = 20 },
@@ -851,8 +1220,20 @@ super-rod = [
 
 [hoenn-route-123]
 story_order = 52
-trainer_ids = []
 is_encounter_area = true
+trainer_ids = [
+  "pokemaniac-hambino",
+  "cool-trainer-wendy-braxton",
+  "ninja-boy-jonas-fredrick",
+  "hex-maniac-gongas",
+  "twins-miu-and-yuki",
+  "bug-catcher-davis",
+  "psychic-jacki-alberto",
+  "black-belt-hawk",
+  "guitarist-fernando-jazmyn",
+  "psychic-cameron-kindra",
+]
+
 [hoenn-route-123.encounters]
 walk = [
   { pokemon_id = "weavile", min_level = 90, max_level = 90, rate = 20 },
@@ -885,8 +1266,22 @@ super-rod = [
 
 [hoenn-route-124]
 story_order = 56
-trainer_ids = []
 is_encounter_area = true
+trainer_ids = [
+  "swimmer-grace-declan",
+  "swimmer-cranberry",
+  "triathlete-aubrey",
+  "sis-and-bro-lila-and-roy",
+  "swimmer-chad",
+  "triathlete-isabella",
+  "swimmer-roland",
+  "swimmer-nolen",
+  "sailor-ernest",
+  "swimmer-sharon",
+  "swimmer-tanya",
+  "swimmer-stan",
+]
+
 [[hoenn-route-124.areas]]
 id = "hoenn-route-124-main"
 name = "Main"
@@ -921,8 +1316,12 @@ surf = [
 
 [hoenn-route-125]
 story_order = 58
-trainer_ids = []
 is_encounter_area = true
+trainer_ids = [
+  "bird-keeper-presley-auron",
+  "sr-and-jr-kim-and-iris",
+]
+
 [hoenn-route-125.encounters]
 surf = [
   { pokemon_id = "avalugg", min_level = 72, max_level = 72, rate = 30 },
@@ -944,8 +1343,18 @@ super-rod = [
 
 [hoenn-route-126]
 story_order = 61
-trainer_ids = []
 is_encounter_area = true
+trainer_ids = [
+  "swimmer-dean",
+  "triathlete-pablo",
+  "swimmer-sienna",
+  "swimmer-leonardo",
+  "triathlete-isobel",
+  "swimmer-brenda",
+  "swimmer-nikki",
+  "swimmer-barry",
+]
+
 [[hoenn-route-126.areas]]
 id = "hoenn-route-126-main"
 name = "Main"
@@ -977,8 +1386,15 @@ surf = [
 
 [hoenn-route-127]
 story_order = 60
-trainer_ids = []
 is_encounter_area = true
+trainer_ids = [
+  "bird-keeper-camden-donny",
+  "bird-keeper-aidan-athena",
+  "fisherman-roger-koji",
+  "fisherman-jonah",
+  "fisherman-henry",
+]
+
 [hoenn-route-127.encounters]
 walk = [
   { pokemon_id = "ludicolo", min_level = 72, max_level = 72, rate = 20 },
@@ -1013,8 +1429,16 @@ super-rod = [
 
 [hoenn-route-128]
 story_order = 63
-trainer_ids = []
 is_encounter_area = true
+trainer_ids = [
+  "swimmer-carlee-harrison",
+  "cool-trainer-alexa",
+  "cool-trainer-ruben",
+  "triathlete-katelyn",
+  "fisherman-wayne",
+  "triathlete-isaiah",
+]
+
 [hoenn-route-128.encounters]
 surf = [
   { pokemon_id = "gorebyss", min_level = 75, max_level = 75, rate = 30 },
@@ -1035,8 +1459,14 @@ super-rod = [
 
 [hoenn-route-129]
 story_order = 64
-trainer_ids = []
 is_encounter_area = true
+trainer_ids = [
+  "swimmer-reed",
+  "triathlete-chase-allison",
+  "swimmer-tisha",
+  "swimmer-clarence",
+]
+
 [hoenn-route-129.encounters]
 surf = [
   { pokemon_id = "barraskewda", min_level = 80, max_level = 80, rate = 30 },
@@ -1055,8 +1485,13 @@ super-rod = [
 
 [hoenn-route-130]
 story_order = 67
-trainer_ids = []
 is_encounter_area = true
+trainer_ids = [
+  "swimmer-rodney",
+  "swimmer-katie",
+  "swimmer-santiago",
+]
+
 [hoenn-route-130.encounters]
 walk = [
   { pokemon_id = "zoroark", min_level = 100, max_level = 100, rate = 30 },
@@ -1083,8 +1518,14 @@ super-rod = [
 
 [hoenn-route-131]
 story_order = 68
-trainer_ids = []
 is_encounter_area = true
+trainer_ids = [
+  "swimmer-zappator",
+  "triathlete-xayah",
+  "sis-and-bro-reli-and-ian",
+  "swimmer-herman",
+]
+
 [hoenn-route-131.encounters]
 surf = [
   { pokemon_id = "aerodactyl", min_level = 80, max_level = 80, rate = 30 },
@@ -1107,8 +1548,20 @@ super-rod = [
 
 [hoenn-route-132]
 story_order = 70
-trainer_ids = []
 is_encounter_area = true
+trainer_ids = [
+  "swimmer-richard",
+  "swimmer-kara",
+  "swimmer-susie",
+  "fisherman-ronald",
+  "expert-paxton",
+  "cool-trainer-darcy",
+  "expert-makayla",
+  "cool-trainer-jonathan",
+  "black-belt-kiyo",
+  "swimmer-dana",
+]
+
 [hoenn-route-132.encounters]
 surf = [
   { pokemon_id = "froslass", min_level = 80, max_level = 80, rate = 40 },
@@ -1126,8 +1579,15 @@ super-rod = [
 
 [hoenn-route-133]
 story_order = 71
-trainer_ids = []
 is_encounter_area = true
+trainer_ids = [
+  "expert-mollie-conor",
+  "swimmer-franklin",
+  "swimmer-debra",
+  "cool-trainer-warren",
+  "bird-keeper-beck",
+]
+
 [hoenn-route-133.encounters]
 surf = [
   { pokemon_id = "lanturn", min_level = 80, max_level = 80, rate = 40 },
@@ -1146,8 +1606,19 @@ super-rod = [
 
 [hoenn-route-134]
 story_order = 38
-trainer_ids = []
 is_encounter_area = true
+trainer_ids = [
+  "sailor-hudson",
+  "battle-girl-reyna",
+  "black-belt-hitoshi",
+  "swimmer-jaiden",
+  "swimmer-laurel",
+  "cool-trainer-marley",
+  "dragon-tamer-aaron",
+  "bird-keeper-alex",
+  "sailor-kelvin",
+]
+
 [hoenn-route-134.encounters]
 surf = [
   { pokemon_id = "barraskewda", min_level = 50, max_level = 50, rate = 30 },
@@ -1253,8 +1724,44 @@ super-rod = [
 
 [hoenn-victory-road]
 story_order = 73
-trainer_ids = []
 is_encounter_area = true
+
+[[hoenn-victory-road.trainer_sections]]
+id = "1f"
+name = "1F"
+story_order = 73
+trainer_ids = [
+  "trainer-wally-vr",
+  "cool-trainer-hope-albert",
+  "cool-trainer-katelynn",
+  "cool-trainer-quincy",
+]
+
+[[hoenn-victory-road.trainer_sections]]
+id = "b1f"
+name = "B1F"
+story_order = 73.2
+trainer_ids = [
+  "cool-trainer-felix",
+  "cool-trainer-julie-dianne",
+  "cool-trainer-samuel",
+  "cool-trainer-caroline",
+  "cool-trainer-michelle",
+  "cool-trainer-halle",
+]
+
+[[hoenn-victory-road.trainer_sections]]
+id = "b2f"
+name = "B2F & Exit"
+story_order = 73.4
+trainer_ids = [
+  "cool-trainer-shannon",
+  "cool-trainer-specter",
+  "cool-trainer-edgar",
+  "triathlete-darren",
+  "winstrate-vito-vr",
+]
+
 [[hoenn-victory-road.areas]]
 id = "hoenn-victory-road-1f"
 name = "1F"
@@ -1327,8 +1834,15 @@ rock-smash = [
 
 [jagged-pass]
 story_order = 36
-trainer_ids = []
 is_encounter_area = true
+trainer_ids = [
+  "hiker-eric-autumn",
+  "triathlete-julio",
+  "camper-ethan",
+  "picnicker-diana",
+  "team-magma-grunt-jagged-pass",
+]
+
 [jagged-pass.encounters]
 walk = [
   { pokemon_id = "turtonator", min_level = 44, max_level = 44, rate = 30 },
@@ -1357,13 +1871,18 @@ gift-egg = [
 
 [lilycove-city]
 story_order = 50
-trainer_ids = []
 is_encounter_area = true
 nearby = [
   { location_id = "hoenn-route-121", direction = "West" },
   { location_id = "aqua-hideout", direction = "Northeast" },
   { location_id = "hoenn-route-124", direction = "East" },
 ]
+trainer_ids = [
+  "trainer-rival-lilycove-sceptile",
+  "trainer-rival-lilycove-blaziken",
+  "trainer-rival-lilycove-swampert",
+]
+
 [lilycove-city.encounters]
 walk = [
   { pokemon_id = "manectric", min_level = 56, max_level = 56, rate = 30 },
@@ -1413,8 +1932,38 @@ super-rod = [
 
 [magma-hideout]
 story_order = 54
-trainer_ids = []
 is_encounter_area = true
+
+[[magma-hideout.trainer_sections]]
+id = "upper"
+name = "Upper Floors (1F–2F)"
+story_order = 54
+trainer_ids = [
+  "team-magma-grunt-magma-hideout-1",
+  "team-magma-grunt-magma-hideout-2",
+  "team-magma-grunt-magma-hideout-3",
+  "team-magma-grunt-magma-hideout-4",
+  "team-magma-grunt-magma-hideout-5",
+  "team-magma-grunt-magma-hideout-6",
+  "magma-grunt-magma-hideout-7-grunt-8",
+]
+
+[[magma-hideout.trainer_sections]]
+id = "lower"
+name = "Lower Floors & Boss (3F–4F)"
+story_order = 54.2
+trainer_ids = [
+  "team-magma-grunt-magma-hideout-9",
+  "team-magma-grunt-magma-hideout-10",
+  "team-magma-grunt-magma-hideout-11",
+  "team-magma-grunt-magma-hideout-12",
+  "team-magma-grunt-magma-hideout-13",
+  "team-magma-grunt-magma-hideout-4teen",
+  "team-magma-grunt-magma-hideout-15",
+  "magma-admin-tabitha-magma-hideout",
+  "magma-leader-maxie-magma-hideout",
+]
+
 [[magma-hideout.areas]]
 id = "magma-hideout-1f"
 name = "1F"
@@ -1535,8 +2084,11 @@ walk = [
 
 [mauville-city]
 story_order = 23
-trainer_ids = []
 is_encounter_area = true
+trainer_ids = [
+  "trainer-wally-mauville",
+]
+
 [mauville-city.encounters]
 gift = [
   { pokemon_id = "smoochum", min_level = 5, max_level = 5, rate = 100 },
@@ -1565,8 +2117,12 @@ gift = [
 
 [meteor-falls]
 story_order = 32
-trainer_ids = []
 is_encounter_area = true
+trainer_ids = [
+  "old-couple-john-and-jay",
+  "dragon-tamer-nicolas",
+]
+
 [[meteor-falls.areas]]
 id = "meteor-falls-b1f-2r"
 name = "B1F 2R"
@@ -1775,8 +2331,13 @@ gift = [
 
 [mt-chimney]
 story_order = 35
-trainer_ids = []
 is_encounter_area = true
+trainer_ids = [
+  "magma-grunt-mt-chimney-2-grunt-one",
+  "magma-admin-tabitha-mt-chimney",
+  "magma-leader-maxie-mt-chimney",
+]
+
 [mt-chimney.encounters]
 walk = [
   { pokemon_id = "lucario", min_level = 40, max_level = 40, rate = 20 },
@@ -1795,8 +2356,33 @@ walk = [
 
 [mt-pyre]
 story_order = 53
-trainer_ids = []
 is_encounter_area = true
+
+[[mt-pyre.trainer_sections]]
+id = "interior-lower"
+name = "Interior (2F–3F)"
+story_order = 53
+trainer_ids = [
+  "young-couple-dez-and-luke",
+  "hex-maniac-leah",
+  "pokemaniac-mark",
+  "psychic-william",
+  "breeder-gabrielle",
+  "black-belt-zander",
+]
+
+[[mt-pyre.trainer_sections]]
+id = "interior-upper"
+name = "Interior (4F–6F)"
+story_order = 53.2
+trainer_ids = [
+  "hex-maniac-tasha",
+  "black-belt-atsushi",
+  "hex-maniac-valerie",
+  "psychic-cedric",
+  "psychic-kayla",
+]
+
 [[mt-pyre.areas]]
 id = "mt-pyre-1f"
 name = "1F"
@@ -2013,8 +2599,12 @@ super-rod = [
 
 [petalburg-woods]
 story_order = 16
-trainer_ids = []
 is_encounter_area = true
+trainer_ids = [
+  "bug-catcher-lyle",
+  "bug-maniac-james",
+]
+
 [petalburg-woods.encounters]
 walk = [
   { pokemon_id = "carnivine", min_level = 14, max_level = 14, rate = 30 },
@@ -2061,8 +2651,11 @@ gift = [
 
 [rusturf-tunnel]
 story_order = 20
-trainer_ids = []
 is_encounter_area = true
+trainer_ids = [
+  "hiker-mike",
+]
+
 [rusturf-tunnel.encounters]
 walk = [
   { pokemon_id = "teddiursa", min_level = 16, max_level = 16, rate = 20 },
@@ -2113,8 +2706,17 @@ super-rod = [
 
 [seafloor-cavern]
 story_order = 65
-trainer_ids = []
 is_encounter_area = true
+trainer_ids = [
+  "team-aqua-grunt-seafloor-cavern-1",
+  "team-aqua-grunt-seafloor-cavern-2",
+  "team-aqua-grunt-seafloor-cavern-3",
+  "team-aqua-grunt-seafloor-cavern-4",
+  "team-aqua-grunt-seafloor-cavern-5",
+  "aqua-admin-shellyseafloorcavern",
+  "aqua-leader-archie-seafloor-cavern",
+]
+
 [[seafloor-cavern.areas]]
 id = "seafloor-cavern-room-1"
 name = "Room 1"
@@ -2549,8 +3151,15 @@ walk = [
 
 [weather-institute]
 story_order = 44
-trainer_ids = []
 is_encounter_area = true
+trainer_ids = [
+  "team-aqua-grunt-weather-inst-1",
+  "team-aqua-grunt-weather-inst-2",
+  "team-aqua-grunt-weather-inst-3",
+  "aqua-grunt-weather-inst-4-grunt-5",
+  "aqua-admin-shelly-weather-institute",
+]
+
 [weather-institute.encounters]
 gift = [
   { pokemon_id = "castform", min_level = 25, max_level = 25, rate = 100 },
@@ -2612,63 +3221,166 @@ _delete = true
 
 [rustboro-gym]
 name = "Rustboro Gym"
+story_order = 19.5
 is_encounter_area = false
-trainer_ids = []
+trainer_ids = [
+  "youngster-josh",
+  "youngster-tommy",
+  "hiker-marc",
+  "leader-roxanne",
+]
 
 [dewford-gym]
 name = "Dewford Gym"
+story_order = 15.5
 is_encounter_area = false
-trainer_ids = []
+trainer_ids = [
+  "battle-girl-laura",
+  "sailor-brenden",
+  "battle-girl-lilith",
+  "black-belt-cristian",
+  "black-belt-takao",
+  "battle-girl-jocelyn",
+  "leader-brawly",
+]
 
 [mauville-gym]
 name = "Mauville Gym"
+story_order = 24.5
 is_encounter_area = false
-trainer_ids = []
+trainer_ids = [
+  "guitarist-kirk",
+  "battle-girl-vivian",
+  "youngster-ben",
+  "guitarist-shawn-angelo",
+  "leader-wattson",
+]
 
 [lavaridge-gym]
 name = "Lavaridge Gym"
+story_order = 36.5
 is_encounter_area = false
-trainer_ids = []
+trainer_ids = [
+  "kindler-jace",
+  "kindler-cole",
+  "cool-trainer-gerald",
+  "kindler-keegan",
+  "kindler-axle",
+  "kindler-jeff",
+  "battle-girl-danielle",
+  "hiker-eli",
+  "leader-flannery",
+]
 
 [petalburg-gym]
 name = "Petalburg Gym"
+story_order = 24.8
 is_encounter_area = false
-trainer_ids = []
+trainer_ids = [
+  "cool-trainer-mary",
+  "cool-trainer-randall",
+  "cool-trainer-george",
+  "cool-trainer-alexia",
+  "cool-trainer-parker",
+  "cool-trainer-berke",
+  "cool-trainer-jody",
+  "leader-norman",
+]
 
 [fortree-gym]
 name = "Fortree Gym"
+story_order = 45.5
 is_encounter_area = false
-trainer_ids = []
+trainer_ids = [
+  "expert-kevin",
+  "picnicker-ashley",
+  "camper-flint-edwardo",
+  "bird-keeper-darius",
+  "bird-keeper-jared",
+  "leader-winona",
+]
 
 [mossdeep-gym]
 name = "Mossdeep Gym"
+story_order = 58.5
 is_encounter_area = false
-trainer_ids = []
+trainer_ids = [
+  "psychic-preston-maura",
+  "psychic-blake-samantha",
+  "psychic-virgil-nate",
+  "psychic-hannah-sylvia",
+  "hex-maniac-kathleen-nicholas",
+  "gentleman-clifford-macey",
+  "leader-tate",
+  "leader-liza",
+]
 
 [sootopolis-gym]
 name = "Sootopolis Gym"
+story_order = 66.5
 is_encounter_area = false
-trainer_ids = []
+trainer_ids = [
+  "lass-andrea-connie",
+  "beauty-bridget",
+  "lady-daphne",
+  "pokefan-bethany",
+  "lass-crissy",
+  "lady-brianna",
+  "lass-pearl",
+  "beauty-tiffany-olivia",
+  "leader-juan",
+]
 
 [slateport-oceanic-museum]
 name = "Oceanic Museum"
+story_order = 13.5
 is_encounter_area = false
-trainer_ids = []
+trainer_ids = [
+  "team-aqua-grunt-museum-1",
+  "team-aqua-grunt-museum-2",
+]
 
 [mossdeep-space-center]
 name = "Mossdeep Space Center"
+story_order = 58.7
 is_encounter_area = false
-trainer_ids = []
+trainer_ids = [
+  "team-magma-grunt-space-center-1",
+  "team-magma-grunt-space-center-2",
+  "team-magma-grunt-space-center-3",
+  "magma-admin-courtney-space-center",
+  "team-magma-grunt-space-center-5",
+  "team-magma-grunt-space-center-6",
+  "team-magma-grunt-space-center-7",
+  "trainer-steven-space-center",
+  "magma-leader-maxie-space-center",
+  "magma-admin-tabitha-space-center",
+]
 
 [winstrate-house]
 name = "Winstrate Family House"
+story_order = 26.1
 is_encounter_area = false
-trainer_ids = []
+trainer_ids = [
+  "winstrate-victor",
+  "winstrate-victoria",
+  "winstrate-vivi",
+  "winstrate-vicky",
+]
 
 [mt-pyre-summit]
 name = "Mt. Pyre Summit"
+story_order = 53.5
 is_encounter_area = false
-trainer_ids = []
+trainer_ids = [
+  "team-aqua-grunt-mt-pyre-1",
+  "team-aqua-grunt-mt-pyre-2",
+  "team-aqua-grunt-mt-pyre-3",
+  "team-aqua-grunt-mt-pyre-4",
+  "team-aqua-grunt-mt-pyre-5-gruntmtpyre6",
+  "trainer-chelle-mt-pyre",
+  "aqua-leader-archie-mt-pyre",
+]
 
 [mt-chimney-post-raid]
 _delete = true

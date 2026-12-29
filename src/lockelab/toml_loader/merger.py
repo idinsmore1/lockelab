@@ -33,6 +33,10 @@ def deep_merge(base: dict[str, Any], override: dict[str, Any]) -> dict[str, Any]
             merged_sub = deep_merge(bv if isinstance(bv := base.get(k), dict) else {}, ov)
             if ("encounters" in ov or "areas" in ov) and "encounters_add" not in ov:
                 merged_sub.pop("encounters_add", None)
+            if "trainer_ids" in ov and "trainer_sections" not in ov:
+                merged_sub.pop("trainer_sections", None)
+            elif "trainer_sections" in ov and "trainer_ids" not in ov:
+                merged_sub.pop("trainer_ids", None)
             res[k] = merged_sub
         elif (
             k in ADDITIVE_LEARNSET_FIELDS

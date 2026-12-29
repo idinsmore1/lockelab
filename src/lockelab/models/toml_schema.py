@@ -102,13 +102,14 @@ class TypePatchToml(b._Strict):
 
 class LocationPatchToml(b._Strict):
     name: str | None = None
-    story_order: int | None = None
+    story_order: float | int | None = None
     is_encounter_area: bool | None = None
     nearby: list[b.NearbyLocation] | None = None
     encounters: dict[str, list[b.EncounterEntry]] | None = None
     encounters_add: dict[str, list[b.EncounterEntry]] | None = None
     areas: list[b.LocationAreaEntry] | None = None
     trainer_ids: list[str] | None = None
+    trainer_sections: list[b.TrainerSectionEntry] | None = None
 
 class TrainerPatchToml(b.TrainerEntry):
     pass

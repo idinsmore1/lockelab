@@ -447,7 +447,12 @@ function buildSmogonPokemon(
     }
   }
   const hpPercent = clampInt(state.curHpPercent, 1, 100);
-  if (hpPercent < 100) mon.originalCurHP = Math.max(1, Math.round((mon.maxHP() * hpPercent) / 100));
+  if (state.curHp !== undefined) {
+    const exactHp = clampInt(state.curHp, 1, mon.maxHP());
+    if (exactHp < mon.maxHP()) mon.originalCurHP = exactHp;
+  } else if (hpPercent < 100) {
+    mon.originalCurHP = Math.max(1, Math.round((mon.maxHP() * hpPercent) / 100));
+  }
   return mon;
 }
 

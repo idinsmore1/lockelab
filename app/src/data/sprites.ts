@@ -96,8 +96,18 @@ const NAME_RESOLVED_TRAINER_CLASSES = new Set(
     "teamrocketboss,teamrocketexecutive,teamskulladmin,teamskullboss,teamskullenforcer,teamstarbigboss,teamstarboss," +
     "titan,totempokemon,ultrabeast").split(","),
 );
-const GEN4_VARIANT_SLUGS = new Set(["cynthia", "lance", "clair", "blue", "red"]);
-const GEN4DP_CLASS_SLUGS = new Set(["bugcatcher"]);
+const GEN4_VARIANT_SLUGS = new Set(["cynthia"]);
+const GEN4DP_CLASS_SLUGS = new Set(["beauty", "birdkeeper", "bugcatcher", "youngcouple"]);
+const GEN4_CLASS_SLUGS = new Set([
+  "acetrainer", "acetrainerf", "artist", "battlegirl", "beauty", "biker",
+  "birdkeeper", "blackbelt", "bugcatcher", "cyclist", "cyclistf", "fisherman",
+  "gentleman", "guitarist", "hiker", "lady", "lass", "madame", "maid",
+  "parasollady", "pokefan", "pokefanf", "pokemonbreeder", "pokemonbreederf",
+  "pokemonranger", "pokemonrangerf", "policeman", "psychic", "psychicf",
+  "richboy", "roughneck", "schoolkid", "schoolkidf", "scientist", "swimmer",
+  "swimmerf", "twins", "veteran", "waiter", "waitress", "worker",
+  "youngcouple", "youngster",
+]);
 
 const BULBAGARDEN_NAMED_OVERWORLD_PATHS: Record<string, string> = {
   roark: "b/bc/Roark_IV_OD.png", gardenia: "e/e7/Gardenia_IV_OD.png", fantina: "0/0c/Fantina_IV_OD.png",
@@ -227,7 +237,9 @@ function resolveClassSpriteUrls(meta: Pick<GameMeta, "generation">, classSlug: s
   if (genOnly) return genOnly;
   const fallback = `${SHOWDOWN_TRAINER_BASE}/${classSlug}.png`;
   return {
-    primary: meta.generation === 4 ? `${SHOWDOWN_TRAINER_BASE}/${classSlug}-${GEN4DP_CLASS_SLUGS.has(classSlug) ? "gen4dp" : "gen4"}.png` : fallback,
+    primary: meta.generation === 4 && GEN4_CLASS_SLUGS.has(classSlug)
+      ? `${SHOWDOWN_TRAINER_BASE}/${classSlug}-${GEN4DP_CLASS_SLUGS.has(classSlug) ? "gen4dp" : "gen4"}.png`
+      : fallback,
     fallback,
   };
 }

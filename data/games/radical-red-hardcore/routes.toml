@@ -1,0 +1,23 @@
+# Pokémon Radical Red Hardcore location trainer overrides (differs from base Radical Red on Cinnabar Lab and Route 20).
+
+[cinnabar-lab]
+trainer_ids = [
+  "leader-jasmine-cinnabar-1",
+]
+
+[kanto-sea-route-20]
+trainer_ids = [
+  "swimmerm-barry",
+  "swimmerm-dean",
+  "swimmerm-darrin",
+  "swimmerf-tiffany",
+  "swimmerf-nora",
+  "swimmerf-melissa",
+  "swimmerf-shirley",
+  "bird-keeper-roger",
+  "picnicker-missy",
+  "picnicker-irene",
+  "leader-pryce-route-20-1",
+  "leader-pryce",
+  "leader-pryce-route-20",
+]

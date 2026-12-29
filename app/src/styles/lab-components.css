@@ -504,69 +504,65 @@
   }
 
   /* --------------------------------------------------------------------------
-   * 13. BattlePrepStickyNote Warm Amber Tokens (Light Amber Paper / Dark Amber Ledger)
+   * 13. BattlePrepStickyNote Theme Tokens (follows active UI style & color theme)
    * -------------------------------------------------------------------------- */
   :root:not([data-ui-style="lab"]) .ce-sticky-amber {
     --ce-sticky-bg: var(--ce-surface);
-    --ce-sticky-header: rgba(255, 251, 235, 0.9);
-    --ce-sticky-border: rgba(252, 211, 77, 0.8);
-    --ce-sticky-header-border: rgba(253, 230, 138, 0.8);
-    --ce-sticky-well: color-mix(in srgb, var(--ce-surface-muted) 70%, transparent);
+    --ce-sticky-header: var(--ce-surface-muted);
+    --ce-sticky-border: var(--ce-border);
+    --ce-sticky-header-border: var(--ce-border);
+    --ce-sticky-well: color-mix(in srgb, var(--ce-surface-muted) 75%, transparent);
     --ce-sticky-text: var(--ce-text);
-    --ce-sticky-muted: var(--color-slate-500, #64748b);
-    --ce-sticky-icon: #d97706;
-    --ce-sticky-badge-bg: rgba(255, 255, 255, 0.8);
-    --ce-sticky-badge-text: #78350f;
-    --ce-sticky-btn-bg: rgba(255, 255, 255, 0.8);
-    --ce-sticky-btn-hover: #ffffff;
-    border-color: var(--ce-sticky-border);
+    --ce-sticky-muted: var(--ce-search-text, #64748b);
+    --ce-sticky-icon: var(--ce-accent);
+    --ce-sticky-badge-bg: var(--ce-accent-soft);
+    --ce-sticky-badge-text: var(--ce-accent-text, var(--ce-accent));
+    --ce-sticky-btn-bg: var(--ce-surface);
+    --ce-sticky-btn-hover: var(--ce-accent-soft);
+    border: 1px solid var(--ce-sticky-border);
     background-color: var(--ce-sticky-bg);
-    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(251, 191, 36, 0.3);
+    color: var(--ce-sticky-text);
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
   }
 
   :root:not([data-ui-style="lab"])[data-theme-mode="dark"] .ce-sticky-amber {
-    --ce-sticky-header: rgba(245, 158, 11, 0.14);
-    --ce-sticky-border: rgba(251, 191, 36, 0.35);
-    --ce-sticky-header-border: rgba(251, 191, 36, 0.28);
-    --ce-sticky-badge-bg: color-mix(in srgb, var(--ce-surface) 80%, transparent);
-    --ce-sticky-badge-text: #fef3c7;
-    --ce-sticky-btn-bg: color-mix(in srgb, var(--ce-surface) 80%, transparent);
+    --ce-sticky-btn-bg: color-mix(in srgb, var(--ce-surface) 85%, transparent);
     --ce-sticky-btn-hover: var(--ce-surface);
   }
 
   [data-ui-style="lab"] .ce-sticky-amber {
-    --ce-sticky-bg: #fffdf4;
-    --ce-sticky-header: #fef3c7;
-    --ce-sticky-border: #e5c675;
-    --ce-sticky-header-border: #ebd18d;
-    --ce-sticky-well: #faf4df;
-    --ce-sticky-text: #2a2112;
-    --ce-sticky-muted: #6b5630;
-    --ce-sticky-icon: #b45309;
-    --ce-sticky-badge-bg: #fffdf4;
-    --ce-sticky-badge-text: #78350f;
-    --ce-sticky-btn-bg: rgba(255, 253, 244, 0.85);
-    --ce-sticky-btn-hover: #fffdf4;
+    --ce-sticky-bg: var(--ce-floating, var(--ce-surface));
+    --ce-sticky-header: var(--ce-well);
+    --ce-sticky-border: var(--ce-border);
+    --ce-sticky-header-border: var(--ce-border);
+    --ce-sticky-well: var(--ce-well);
+    --ce-sticky-text: var(--ce-text);
+    --ce-sticky-muted: var(--ce-text-muted);
+    --ce-sticky-icon: var(--ce-accent-text);
+    --ce-sticky-badge-bg: var(--ce-accent-soft);
+    --ce-sticky-badge-text: var(--ce-accent-text);
+    --ce-sticky-btn-bg: var(--ce-surface);
+    --ce-sticky-btn-hover: var(--ce-accent-soft);
     border: 1px solid var(--ce-sticky-border);
     background-color: var(--ce-sticky-bg);
     color: var(--ce-sticky-text);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72), var(--ce-shadow-floating);
+    box-shadow: var(--ce-shadow-floating);
   }
 
   [data-ui-style="lab"][data-theme-mode="dark"] .ce-sticky-amber {
-    --ce-sticky-bg: #231b0e;
-    --ce-sticky-header: #312410;
-    --ce-sticky-border: #63491d;
-    --ce-sticky-header-border: #4d3917;
-    --ce-sticky-well: #1a140a;
-    --ce-sticky-text: #fef3c7;
-    --ce-sticky-muted: #d9be8a;
-    --ce-sticky-icon: #fbbf24;
-    --ce-sticky-badge-bg: #3e2e14;
-    --ce-sticky-badge-text: #fde68a;
-    --ce-sticky-btn-bg: rgba(26, 20, 10, 0.65);
-    --ce-sticky-btn-hover: #3e2e14;
-    box-shadow: inset 0 1px 0 rgba(253, 230, 138, 0.08), var(--ce-shadow-floating);
+    --ce-sticky-bg: var(--ce-floating, var(--ce-surface));
+    --ce-sticky-header: var(--ce-well);
+    --ce-sticky-border: var(--ce-border);
+    --ce-sticky-header-border: var(--ce-border);
+    --ce-sticky-well: var(--ce-well);
+    --ce-sticky-text: var(--ce-text);
+    --ce-sticky-muted: var(--ce-text-muted);
+    --ce-sticky-icon: var(--ce-accent-text);
+    --ce-sticky-badge-bg: var(--ce-accent-soft);
+    --ce-sticky-badge-text: var(--ce-accent-text);
+    --ce-sticky-btn-bg: var(--ce-surface);
+    --ce-sticky-btn-hover: var(--ce-accent-soft);
+    box-shadow: var(--ce-shadow-floating);
   }
 
   .ce-sticky-header {

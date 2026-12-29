@@ -12,7 +12,7 @@ export const ZERO_BOOSTS: CalcBoosts = { attack: 0, defense: 0, sp_atk: 0, sp_de
 export interface CalcPokemonState {
   pokemonSlug: string; label: string; level: number; ability: string | null; nature: string | null;
   heldItem: string | null; moves: string[]; ivs: StatSpread; evs: StatSpread; boosts: CalcBoosts;
-  status: CalcStatus; curHpPercent: number; abilityOn?: boolean; useZ?: boolean;
+  status: CalcStatus; curHpPercent: number; curHp?: number; abilityOn?: boolean; useZ?: boolean;
 }
 export interface CalcSideField {
   isReflect: boolean; isLightScreen: boolean; isAuroraVeil: boolean; isHelpingHand: boolean;

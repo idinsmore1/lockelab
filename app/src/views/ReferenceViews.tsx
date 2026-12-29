@@ -65,8 +65,8 @@ function useActiveRunCaughtMap(bundle: GameBundle): { isMatchingRun: boolean; ca
   return { isMatchingRun, caughtMap };
 }
 
-function ReferenceLayout({ icon, label, title, badges, isCompact, effectText, effectNote, headerContent, children }: {
-  icon: ReactNode; label: string; title: string; badges?: ReactNode; isCompact: boolean; effectText?: string; effectNote?: string; headerContent?: ReactNode; children: ReactNode;
+function ReferenceLayout({ icon, label, title, badges, isCompact, effectText, headerContent, children }: {
+  icon: ReactNode; label: string; title: string; badges?: ReactNode; isCompact: boolean; effectText?: string; headerContent?: ReactNode; children: ReactNode;
 }): ReactElement {
   return (
     <div className={`mx-auto max-w-5xl ${isCompact ? "space-y-3" : "space-y-5"}`}>
@@ -78,9 +78,8 @@ function ReferenceLayout({ icon, label, title, badges, isCompact, effectText, ef
         </div>
         {headerContent}
         {effectText !== undefined && (
-          <div className={`border-t border-slate-100 lab:border-[var(--ce-border)] ${effectNote ? "space-y-1.5" : ""} ${isCompact ? "mt-3 pt-2.5" : "mt-4 pt-3"}`}>
+          <div className={`border-t border-slate-100 lab:border-[var(--ce-border)] ${isCompact ? "mt-3 pt-2.5" : "mt-4 pt-3"}`}>
             <p className="text-sm leading-relaxed text-slate-700 lab:text-[var(--ce-text)]">{effectText || "No effect description available."}</p>
-            {effectNote && <p className="text-xs text-slate-400 lab:text-[var(--ce-text-muted)]">{effectNote}</p>}
           </div>
         )}
       </Card>
@@ -255,7 +254,7 @@ export const MoveView = memo(function MoveView({ bundle, dexIndex, slug, onOpenT
     <ReferenceLayout
       icon={<Swords className="h-3.5 w-3.5 text-indigo-500" />} label="Move" title={move.name} isCompact={isCompact}
       badges={<><TypeBadge type={move.type} onClick={() => onOpenTab("type", move.type, bundle.types[move.type]?.name ?? titleCaseSlug(move.type))} /><CategoryBadge category={move.category} /></>}
-      effectText={move.short_effect} effectNote={`Values shown are for ${bundle.meta.name}`}
+      effectText={move.short_effect}
       headerContent={
         <div className={`grid grid-cols-2 sm:grid-cols-4 ${isCompact ? "mt-3 gap-2" : "mt-4 gap-3"}`}>
           {stats.map(([lbl, val]) => (

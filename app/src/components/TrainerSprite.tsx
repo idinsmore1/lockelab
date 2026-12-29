@@ -174,9 +174,11 @@ export interface TrainerSpriteProps {
   trainer: Pick<TrainerEntry, "name" | "trainer_class" | "is_boss" | "badge_number" | "specialty_type">;
   size?: number | null;
   className?: string;
+  /** Zoom into the trainer's head and upper body for compact avatar slots. */
+  zoom?: boolean;
 }
 
-export function TrainerSprite({ meta, trainer, size = 88, className = "" }: TrainerSpriteProps): ReactElement | null {
+export function TrainerSprite({ meta, trainer, size = 88, className = "", zoom = false }: TrainerSpriteProps): ReactElement | null {
   const dualUrls = getDualTrainerSpriteUrls(meta, trainer);
   const urls = getTrainerSpriteUrls(meta, trainer);
   const frameClass =
@@ -185,13 +187,16 @@ export function TrainerSprite({ meta, trainer, size = 88, className = "" }: Trai
   const alt = `${trainer.trainer_class ? `${trainer.trainer_class} ` : ""}${trainer.name} portrait`;
 
   if (dualUrls) {
+    const dualImgClass = zoom
+      ? "h-full w-[72%] scale-[1.45] origin-[50%_15%] object-contain object-bottom"
+      : "h-[88%] w-[64%] object-contain object-bottom";
     return (
       <div
         style={size ? { width: size, height: size } : undefined}
         className={`relative flex shrink-0 items-end justify-center overflow-hidden rounded-xl border shadow-xs ${frameClass} ${className}`.trim()}
       >
-        <SpriteImg urls={dualUrls[0]} alt={alt} className="h-[88%] w-[64%] -mr-4 object-contain object-bottom" />
-        <SpriteImg urls={dualUrls[1]} ariaHidden className="h-[88%] w-[64%] -ml-4 object-contain object-bottom" />
+        <SpriteImg urls={dualUrls[0]} alt={alt} className={`-mr-4 ${dualImgClass}`} />
+        <SpriteImg urls={dualUrls[1]} ariaHidden className={`-ml-4 ${dualImgClass}`} />
       </div>
     );
   }
@@ -201,7 +206,18 @@ export function TrainerSprite({ meta, trainer, size = 88, className = "" }: Trai
       style={size ? { width: size, height: size } : undefined}
       className={`relative shrink-0 overflow-hidden rounded-xl border shadow-xs ${frameClass} ${className}`.trim()}
     >
-      <SpriteImg urls={urls} alt={alt} width={size ?? 116} height={size ?? 116} cropToCenter className="h-full w-full object-contain object-center p-1" />
+      <SpriteImg
+        urls={urls}
+        alt={alt}
+        width={size ?? 116}
+        height={size ?? 116}
+        cropToCenter
+        className={
+          zoom
+            ? "h-full w-full scale-[1.85] origin-[50%_20%] object-contain object-center"
+            : "h-full w-full object-contain object-center p-1"
+        }
+      />
     </div>
   );
 }
